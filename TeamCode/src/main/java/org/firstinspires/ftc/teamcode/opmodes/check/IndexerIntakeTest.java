@@ -18,6 +18,7 @@ import org.firstinspires.ftc.teamcode.subsystems.IntakeOverloadGuard;
 
 import java.util.Locale;
 import org.firstinspires.ftc.teamcode.opmodes.Main;
+import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 
 /**
  * Runs the indexer servos and the intake one at a time, at full power in the feeding direction, and shows what
@@ -96,7 +97,7 @@ public class IndexerIntakeTest extends OpMode {
     }
     wasReset = pad.left_bumper;
     intakePowered = x && !intakeOverload.isTripped();
-    intake.setPower(intakePowered ? 1.0 : 0.0);
+    intake.setPower(intakePowered ? IntakeSubsystem.INTAKE_POWER_SIGN : 0.0);
     feeder.setPower(0.0);
 
     if (readClock.seconds() >= READ_PERIOD_S) {

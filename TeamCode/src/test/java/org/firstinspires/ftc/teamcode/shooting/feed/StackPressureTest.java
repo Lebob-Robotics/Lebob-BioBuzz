@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.shooting.feed;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import org.firstinspires.ftc.teamcode.subsystems.IntakeOverloadGuard;
 import org.junit.Test;
 
 public class StackPressureTest {
@@ -22,6 +23,35 @@ public class StackPressureTest {
       t += DT;
     }
     assertTrue("packed at " + packedAt, packedAt < 73.35);
+  }
+
+  @Test
+  public void easesA150919StallBeforeTheOverloadGuardTrips() {
+    // 24 Nov 150919: one ball in, the intake stalled at the stopped last roller; the guard (8 A for 0.25 s) cut it at
+    // 122.34 s
+    double[] t = {121.85, 121.94, 121.98, 122.04, 122.09, 122.15, 122.20, 122.25, 122.29, 122.34};
+    double[] amps = {1.90, 2.45, 7.00, 8.63, 8.90, 9.83, 10.25, 10.26, 10.11, 9.37};
+    StackPressure p = new StackPressure();
+    double packedAt = Double.NaN;
+    for (int i = 0; i < t.length; i++) {
+      if (p.update(t[i], true, amps[i]) && Double.isNaN(packedAt)) {
+        packedAt = t[i];
+      }
+    }
+    double guardTripsAt = 122.04 + IntakeOverloadGuard.SEVERE_SECONDS; // first loop at 8 A or more
+    assertTrue("packed at " + packedAt, packedAt <= 122.09 && packedAt < guardTripsAt - 0.1);
+  }
+
+  @Test
+  public void spinningUpIsNotAStall() {
+    // 24 Nov 150852 at 91.29 s: LT pressed, a 5.6 A spike as the intake spins up, then free
+    double[] amps = {3.33, 5.59, 4.14, 3.42, 3.15, 2.8, 2.7, 2.6, 2.5, 2.7};
+    StackPressure p = new StackPressure();
+    double t = 0;
+    for (double a : amps) {
+      assertFalse(p.update(t, true, a));
+      t += DT;
+    }
   }
 
   @Test

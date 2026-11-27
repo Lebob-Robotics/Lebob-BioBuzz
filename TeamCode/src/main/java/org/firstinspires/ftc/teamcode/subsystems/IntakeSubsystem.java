@@ -23,6 +23,11 @@ public class IntakeSubsystem extends SubsystemBase {
    * rising when it intakes.
    */
   private static final boolean INTAKE_USES_ENCODER = false;
+  /**
+   * Flips which way the intake spins. Done on the power, not with setDirection: the hood's REV Through Bore
+   * is read through IntakeMotor's encoder port, and reversing the motor would flip that reading too.
+   */
+  public static final double INTAKE_POWER_SIGN = -1.0;
   private final GobildaMotor intakeMotor;
   private final DigitalChannel beamBreakTop;
   private final DigitalChannel beamBreakBottom;
@@ -68,7 +73,7 @@ public class IntakeSubsystem extends SubsystemBase {
     }
     int direction = intakeState == IntakeState.INTAKE ? 1 : intakeState == IntakeState.EJECT ? -1 : 0;
     double scale = reversal.update(direction, clock.seconds(), 0);
-    intakeMotor.setPower(direction * scale * (direction > 0 ? intakePower : 1.0));
+    intakeMotor.setPower(INTAKE_POWER_SIGN * direction * scale * (direction > 0 ? intakePower : 1.0));
   }
 
   /** Power for INTAKE, 0-1: lowered while the stack is packed ({@code StackPressure}). */

@@ -96,9 +96,10 @@ final class BallPath {
     }
     Logger.recordOutput("Intake/WheelContactFull", wheelContactFull);
     // Not in the auto, whose intake pushes into the Flower's balls the whole time and has no LT to start over.
-    // Still packed (last roller stopped), a full intake pushing hard again eases again
+    // Still packed (last roller stopped), a full intake pushing hard again eases again. STAGE too: with
+    // LOAD_LAST_ROLLER_COASTS, TeleOp's LT loading runs STAGE, never LOAD, and the intake was never watched
     boolean watchingIntake = StackPressure.ON && loading && !intakeEased && !robot.autoIntake && !robot.tuningMode
-        && (robot.indexer.getIndexerState() == IndexerState.LOAD || stackPacked)
+        && (loadsBalls(robot.indexer.getIndexerState()) || stackPacked)
         && robot.intake.getIntakeState() == IntakeState.INTAKE;
     if (stackPressure.update(robot.clock.seconds(), watchingIntake, robot.intake.getAmps())) {
       stackPacked = true;
