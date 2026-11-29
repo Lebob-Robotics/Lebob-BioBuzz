@@ -149,7 +149,7 @@ public class Main extends PsiKitIterativeOpMode {
     }
   }
 
-  /** Share turns the sticks round for a driver at the far wall, as when practising from the other side. */
+  /** In INIT, Share turns the sticks round for a driver at the far wall, as when practising from the other side. */
   private void pollDriverSide() {
     boolean back = robot.getDriver().back;
     if (back && !wasBack) {
@@ -177,9 +177,10 @@ public class Main extends PsiKitIterativeOpMode {
   @Override
   protected void onPsiKitLoop() {
     robot.addPowerTelemetry(); // First on the Driver Station, for the co-driver
-    pollDriverSide();
+    // The side is picked in INIT only: Share during the match resets the ball count (DriverPad), and a press
+    // here turned the sticks round mid-match
     if (robot.isDriverOnFarSide()) {
-      telemetry.addData("Driving from", "FAR side (Share to change)");
+      telemetry.addData("Driving from", "FAR side (set in INIT)");
     }
     if (volley != null) {
       applyVolleySettings();
