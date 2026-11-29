@@ -25,9 +25,10 @@ public class IntakeSubsystem extends SubsystemBase {
   private static final boolean INTAKE_USES_ENCODER = false;
   /**
    * Flips which way the intake spins. Done on the power, not with setDirection: the hood's REV Through Bore
-   * is read through IntakeMotor's encoder port, and reversing the motor would flip that reading too.
+   * is read through IntakeMotor's encoder port, and reversing the motor would flip that reading too. +1 since the
+   * 29 Nov gear change turned the intake round again.
    */
-  public static final double INTAKE_POWER_SIGN = -1.0;
+  public static final double INTAKE_POWER_SIGN = 1.0;
   private final GobildaMotor intakeMotor;
   private final DigitalChannel beamBreakTop;
   private final DigitalChannel beamBreakBottom;
