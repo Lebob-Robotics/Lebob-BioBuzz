@@ -13,14 +13,14 @@ public class StackPressure {
   /**
    * Was off: on the old intake balls coming in read 4.2-5.1 A too, so it tripped early in loading. Back on 24 Nov:
    * the new intake stalls at 9-10 A on a single ball held at the stopped last roller, and IntakeOverloadGuard cut it
-   * ("severe current", 8 A for 0.25 s) four times in two runs. Off again 26 Nov, at the drivers' request; the stall
+   * ("severe current", then 8 A for 0.25 s) four times in two runs. Off again 26 Nov, at the drivers' request; the stall
    * catch below is ready for when it goes back on.
    */
   public static boolean ON = false;
   public static double PACKED_AMPS = 4.2;
   public static double PACKED_S = 0.4;
   /**
-   * A stall, caught before the overload guard's 8 A / 0.25 s trip: the new intake goes from 2 A free to 9-10 A within
+   * A stall, caught before the overload guard's 8 A / 0.5 s trip: the new intake goes from 2 A free to 9-10 A within
    * 0.1 s (24 Nov 150852, 150919). Two loops over it ease the intake. Spinning up reads at most 5.7 A, a ball coming
    * in on the old intake 6.6 A.
    */

@@ -11,7 +11,7 @@ public class IndexerControlTest {
   @Test public void ltControlsLoadingEvenWhenIntakeProtectionIsLatched() {
     IntakeOverloadGuard intakeGuard = new IntakeOverloadGuard();
     intakeGuard.update(0, true, 9);
-    assertTrue(intakeGuard.update(0.3, true, 9));
+    assertTrue(intakeGuard.update(IntakeOverloadGuard.SEVERE_SECONDS, true, 9));
     assertEquals(IndexerState.LOAD, BallPath.indexerCommand(false, false, false, 1, false, false));
     assertEquals(IndexerState.STOP, BallPath.indexerCommand(false, false, false, 0, false, false));
     assertTrue(intakeGuard.isTripped());

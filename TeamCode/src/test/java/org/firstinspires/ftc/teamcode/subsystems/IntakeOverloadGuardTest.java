@@ -21,7 +21,7 @@ public class IntakeOverloadGuardTest {
     for (int trip = 0; trip < 5; trip++) {
       double t = trip * 2;
       g.update(t, true, 10);
-      assertTrue(g.update(t + 0.3, true, 10));
+      assertTrue(g.update(t + IntakeOverloadGuard.SEVERE_SECONDS, true, 10));
       assertEquals(0, g.cooldownRemaining(t + 0.3), 0);
       assertTrue(g.reset(t + 0.31)); // No cooldown
       assertFalse(g.isTripped());
@@ -36,12 +36,24 @@ public class IntakeOverloadGuardTest {
     }
   }
 
-  @Test public void severeJamCutsOffWithinQuarterSecond() {
+  @Test public void severeJamCutsOffWithinHalfSecond() {
     IntakeOverloadGuard g = new IntakeOverloadGuard();
     assertFalse(g.update(0, true, 10.071));
-    assertFalse(g.update(0.24, true, 10.071));
-    assertTrue(g.update(0.25, true, 10.071));
+    assertFalse(g.update(0.49, true, 10.071));
+    assertTrue(g.update(0.5, true, 10.071));
     assertEquals("severe current", g.getReason());
+  }
+
+  @Test public void jamThatClearsWithinFourTenthsDoesNotTrip() {
+    // 26 Nov 152326 at 1986.37 s and the like: 8-9 A for up to 0.42 s, then the ball goes through and it runs free
+    IntakeOverloadGuard g = new IntakeOverloadGuard();
+    double t = 0;
+    for (; t < 0.42; t += 0.05) {
+      assertFalse(g.update(t, true, 8.8));
+    }
+    for (; t < 2.0; t += 0.05) {
+      assertFalse(g.update(t, true, 2.0));
+    }
   }
 
   @Test public void observedFourAmpLoadNoLongerTripsAtOneAndAHalfSeconds() {
@@ -116,7 +128,7 @@ public class IntakeOverloadGuardTest {
       double t = trip * 40;
       g.update(t, false, 0);
       g.update(t, true, 10);
-      assertTrue(g.update(t + 0.3, true, 10));
+      assertTrue(g.update(t + IntakeOverloadGuard.SEVERE_SECONDS, true, 10));
       g.update(t + 30, false, 0);
       assertEquals(trip < 2, g.reset(t + 30));
     }
@@ -143,7 +155,7 @@ public class IntakeOverloadGuardTest {
   private static IntakeOverloadGuard tripped() {
     IntakeOverloadGuard g = new IntakeOverloadGuard();
     g.update(0, true, 10);
-    assertTrue(g.update(0.3, true, 10));
+    assertTrue(g.update(IntakeOverloadGuard.SEVERE_SECONDS, true, 10));
     return g;
   }
 }

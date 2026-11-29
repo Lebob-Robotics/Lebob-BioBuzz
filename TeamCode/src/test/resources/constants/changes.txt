@@ -10,3 +10,6 @@ org.firstinspires.ftc.teamcode.subsystems.MecanumDriveSubsystem.HEADING_KV = 0.2
 # 24 Nov: eased power for the new intake, which stalls at 9-10 A on one ball; stalled at 0.35 it draws under the
 # overload guard's 4 A load baseline (easing itself stays off, StackPressure.ON = false)
 org.firstinspires.ftc.teamcode.shooting.feed.StackPressure.PACKED_INTAKE_POWER = 0.35
+# 29 Nov: 50 of 53 intake jams since 26 Nov that cleared on their own did so within 0.42 s; a full stall still
+# trips at 0.5 s, and the load budget still cuts any stall at about 2 s
+org.firstinspires.ftc.teamcode.subsystems.IntakeOverloadGuard.SEVERE_SECONDS = 0.5

@@ -5,7 +5,11 @@ public final class IntakeOverloadGuard {
   // Tolerate 3-4 A running and brief 5-7 A ball-handling bursts.
   // These are overload limits, not a measurement of winding temperature.
   public static final double SEVERE_AMPS = 8.0;
-  public static final double SEVERE_SECONDS = 0.25;
+  /**
+   * 0.5 (was 0.25, 29 Nov): of 53 jams since 26 Nov that cleared on their own, 50 did so within 0.42 s; a stall that
+   * holds longer doesn't clear. A full stall (9-10 A) still trips here, and LOAD_BUDGET still cuts any stall at ~2 s.
+   */
+  public static final double SEVERE_SECONDS = 0.5;
   public static final double LOAD_BASELINE_AMPS = 4.0;
   public static final double LOAD_BUDGET = 120.0; // Integral of excess A^2 above the baseline, in A^2 s
   public static final double COOLDOWN_SECONDS = 10.0;
