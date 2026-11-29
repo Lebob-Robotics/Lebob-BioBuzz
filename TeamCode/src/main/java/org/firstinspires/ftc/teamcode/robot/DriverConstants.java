@@ -39,9 +39,10 @@ public final class DriverConstants {
   public static boolean INTAKE_ONLY_ON_LT = true;
   public static double RPM_TRIM_STEP = 50; // Per D-pad press while aiming
   public static double AIM_START_RPM = 2500; // Held while aiming until the first valid shot. Middle of the table
-  // The upstream indexer rollers' power while LT loads. At full power they pushed the front ball past the held-back
-  // feeder into the spinning wheels. The last roller stays at its own gentle load power
-  public static double LOAD_UPSTREAM_POWER = 0.5;
+  // The upstream indexer rollers' power while LT loads. Full since 29 Nov: at full power they once pushed the front
+  // ball past the held-back feeder into the spinning wheels, but that was with the last roller running; LT now stops
+  // it (LOAD_LAST_ROLLER_COASTS). 0.5 if a ball goes out while loading again
+  public static double LOAD_UPSTREAM_POWER = 1.0;
   // LT loading stops the last roller (before the feeder): at 0.3 it pushed the front ball past the held-back feeder
   // into the wheels with 3 balls in. The auto keeps it running to bring its next ball up. Shots run it as before
   public static boolean LOAD_LAST_ROLLER_COASTS = true;
