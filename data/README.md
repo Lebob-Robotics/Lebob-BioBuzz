@@ -32,3 +32,10 @@ adb push data/volley/VolleyTuning_v3_2026-11-15.csv /sdcard/FIRST/VolleyTuning_v
 ```
 
 The unit tests read the same file as `TeamCode/src/test/resources/volley/VolleyTuning_20261115.csv`.
+
+`VolleyTuning_v3_2026-11-29.csv` is the Hub's CSV after the 29 Nov sessions (`20261129_114027`, `_114456`,
+`_115950`): spot 7 and spot 12 only, 83 volleys. Both beam breaks read clear the whole time (BeamBreakT stopped
+changing at about 11:30, BeamBreakB all day), so the wedged-ball unjam never ran and balls 3-4 often stalled on the
+early rollers: 191 of the 412 ball rows are UNSEEN. Of the balls fired, spot 7 went 42/75 IN and spot 12 72/146. Treat these
+sessions as a stalled feed, not as a tuning result. The Hub copy is backed up as
+`/sdcard/FIRST/VolleyTuning_v3_backup_20261129.csv`.
