@@ -3,9 +3,11 @@ package org.firstinspires.ftc.teamcode.tuning;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The last Shot Tuning session, read back from its CSV so a restart carries on where it stopped: the session and
@@ -110,6 +112,51 @@ public final class TuningResume {
       }
     }
     return -1;
+  }
+
+  /**
+   * Spots {@code 0..count-1} listed in {@code list}, as "5" or "1, 5": the numbers after the G. Anything else in the
+   * list, or a number out of range, is ignored.
+   */
+  public static boolean[] skipped(String list, int count) {
+    boolean[] skip = new boolean[count];
+    for (String part : (list == null ? "" : list).split("[,\\s]+")) {
+      try {
+        int g = Integer.parseInt(part.trim().replaceFirst("^[Gg]", ""));
+        if (g >= 0 && g < count) {
+          skip[g] = true;
+        }
+      } catch (NumberFormatException e) {
+        // Not a spot number
+      }
+    }
+    return skip;
+  }
+
+  /** The spots whose search reached CONFIRM or DONE, as {@link #key} gives them. */
+  public Set<String> finishedSpots() {
+    Set<String> keys = new LinkedHashSet<>();
+    for (Map.Entry<String, List<Ball>> e : searchBallsBySpot().entrySet()) {
+      String phase = e.getValue().get(e.getValue().size() - 1).phase();
+      if ("CONFIRM".equals(phase) || "DONE".equals(phase)) {
+        keys.add(e.getKey());
+      }
+    }
+    return keys;
+  }
+
+  /**
+   * True when every front spot not skipped is finished: the session's front pass is over, and a new pass (front, then
+   * backward) starts as a new session.
+   */
+  public boolean frontFinished(int frontSpots, boolean[] frontSkipped) {
+    Set<String> finished = finishedSpots();
+    for (int i = 0; i < frontSpots; i++) {
+      if (!frontSkipped[i] && !finished.contains(key(false, i))) {
+        return false;
+      }
+    }
+    return true;
   }
 
   public static String key(boolean backward, int spot) {

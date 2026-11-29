@@ -19,6 +19,9 @@ public final class ShotTuningSettings {
   public static double BACKWARD_STEEPEN_DEG = 2.0;
   public static double BACKWARD_STEEPEST_DEG = 90; // Straight up
   public static double SEARCH_MOVED_M = 0.15; // Further than this from where the search began, marks no longer feed it
+  // Front spots B passes over, as "5" or "1, 5". G5 was tuned on 29 Nov (3370 rpm, launch 56.0-70.5, middle 63.3,
+  // 12/12 marked in at the middle), so the new session leaves it out
+  public static String SKIP_FRONT_SPOTS = "5";
 
   // ---- Backward spots: the cameras face away from the Cell, so the robot turns them to the Hive to move and to
   // check the spot, then turns around to shoot

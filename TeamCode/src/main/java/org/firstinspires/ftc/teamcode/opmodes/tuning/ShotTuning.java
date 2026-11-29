@@ -54,14 +54,15 @@ import org.firstinspires.ftc.teamcode.field.RouteDriver;
  *   <li>X tapped: the last ball went in. X held, D-pad tapped, X let go: where it missed. Up long, down short,
  *       left, right, as seen from behind the shot; two can be combined. A: it went in and bounced out.</li>
  *   <li>B: drive to the next test spot not yet done for this shot ({@link FieldRoute#GRID}, on the side of the
- *       Cell in use; the backward shot's first {@link #BACKWARD_SPOTS}) and start its search. B again stops it.</li>
+ *       Cell in use; the backward shot's first {@link #BACKWARD_SPOTS}) and start its search, passing over the
+ *       front spots in {@link ShotTuningSettings#SKIP_FRONT_SPOTS}. B again stops it.</li>
  *   <li>Y: turn to the shot, load the table and restart the search from where the robot is.</li>
  *   <li>Start: a moving pass through the spot, firing one ball as it passes: toward the Cell, away, then across
  *       each way, skipping any that would leave the area. Start again stops it.</li>
  *   <li>Left bumper: switch between the hooded shot (front) and the backward shot.</li>
  *   <li>Nothing sets the shot by hand: the search sets the hood (or RPM) and the marks the aim.</li>
  *   <li>During INIT, Y switches between carrying on the CSV's last session (at its spot, with its search) and
- *       starting a new one. It carries on unless changed.</li>
+ *       starting a new one. It carries on unless changed, or unless that session has every front spot finished.</li>
  *   <li>During INIT, X picks blue and B picks red. Blue unless changed; while that alliance's Cell isn't known
  *       it switches to the Cell the cameras see.</li>
  * </ul>
@@ -196,6 +197,8 @@ public class ShotTuning extends TuningOpMode {
     robot.setSticksLocked(true);
     robot.setAllianceFromTags(true); // Tunes on whichever Cell the cameras face
     resumeData = readLastSession();
+    // A session whose front spots are all finished starts a new pass: carried on, B went nowhere on the front
+    resume = resumeData == null || !resumeData.frontFinished(FieldRoute.GRID.length, frontSkipped());
     pushShot();
   }
 
@@ -621,10 +624,19 @@ public class ShotTuning extends TuningOpMode {
         search.scored(), search.balls(), warn, contrary);
   }
 
+  /** {@link ShotTuningSettings#SKIP_FRONT_SPOTS} by spot: B passes over these. */
+  private static boolean[] frontSkipped() {
+    return TuningResume.skipped(ShotTuningSettings.SKIP_FRONT_SPOTS, FieldRoute.GRID.length);
+  }
+
   private String spotsLeft() {
     StringBuilder front = new StringBuilder();
+    boolean[] skipped = frontSkipped();
     for (int i = 0; i < FieldRoute.GRID.length; i++) {
-      if (!found.containsKey("FRONT G" + i)) { front.append(" G").append(i); }
+      if (!found.containsKey("FRONT G" + i) && !skipped[i]) { front.append(" G").append(i); }
+    }
+    for (int i = 0; i < skipped.length; i++) {
+      if (skipped[i]) { front.append(" (G").append(i).append(" skipped)"); }
     }
     StringBuilder back = new StringBuilder();
     for (int i = 0; i < BACKWARD_SPOTS; i++) {
@@ -689,9 +701,9 @@ public class ShotTuning extends TuningOpMode {
       driveStatus = "B needs the Cell known: point the cameras at the Hive";
       return;
     }
-    boolean[] done = new boolean[backward ? BACKWARD_SPOTS : FieldRoute.GRID.length];
+    boolean[] done = backward ? new boolean[BACKWARD_SPOTS] : frontSkipped();
     for (int i = 0; i < done.length; i++) {
-      done[i] = found.containsKey(TuningResume.key(backward, i));
+      done[i] |= found.containsKey(TuningResume.key(backward, i));
     }
     int next = TuningResume.nextSpot(spot, done);
     if (next < 0) {

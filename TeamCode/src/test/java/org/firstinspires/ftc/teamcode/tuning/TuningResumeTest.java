@@ -1,8 +1,14 @@
 package org.firstinspires.ftc.teamcode.tuning;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -112,5 +118,51 @@ public class TuningResumeTest {
         BallMark.miss(false, true, false, true), BallMark.miss(false, false, false, false)}) {
       assertEquals(m, BallMark.parse(m.toString()));
     }
+  }
+
+  @Test
+  public void skipListTakesSpotNumbersWithOrWithoutTheG() {
+    assertArrayEquals(new boolean[] {false, true, false, false, false, true}, TuningResume.skipped("1, G5", 6));
+    assertArrayEquals(new boolean[] {false, false, false}, TuningResume.skipped("", 3));
+    assertArrayEquals(new boolean[] {false, false, false}, TuningResume.skipped("x, 9, -1", 3));
+  }
+
+  @Test
+  public void aSkippedSpotIsPassedOverAsIfDone() {
+    boolean[] done = TuningResume.skipped("5", 10);
+    assertEquals(0, TuningResume.nextSpot(-1, done)); // A new session starts at G0
+    assertEquals(6, TuningResume.nextSpot(4, done)); // G4 done: on to G6, past G5
+  }
+
+  @Test
+  public void aSessionWithEveryFrontSpotFinishedIsOver() {
+    List<String> lines = new ArrayList<>();
+    lines.add(HEADER);
+    ball(lines, "S", 1, "G0", 60, "hood:DONE", "IN");
+    ball(lines, "S", 2, "G1", 60, "hood:CONFIRM", "IN");
+    ball(lines, "S", 3, "G2", 60, "hood:LONG_EDGE", "SHORT");
+    TuningResume r = TuningResume.fromCsv(lines);
+    assertFalse(r.frontFinished(3, new boolean[3])); // G2's search isn't finished
+    assertTrue(r.frontFinished(3, TuningResume.skipped("2", 3)));
+  }
+
+  @Test
+  public void the29NovSessionsFrontIsFinishedSoShotTuningStartsANewOne() throws Exception {
+    // Every front spot of 19700101_085918 had been searched, so B went nowhere on the front
+    TuningResume r = TuningResume.fromCsv(Files.readAllLines(resource("ShotTuning_v2_20261129.csv").toPath(),
+        StandardCharsets.UTF_8));
+    assertEquals("19700101_085918", r.session);
+    assertTrue(r.frontFinished(10, TuningResume.skipped("5", 10)));
+    assertTrue(r.frontFinished(10, new boolean[10]));
+  }
+
+  private static File resource(String name) {
+    for (String base : new String[] {"src/test/resources/tuning", "TeamCode/src/test/resources/tuning"}) {
+      File f = new File(base, name);
+      if (f.exists()) {
+        return f;
+      }
+    }
+    throw new AssertionError(name + " not found");
   }
 }
