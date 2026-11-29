@@ -149,13 +149,15 @@ final class BallPath {
         && (indexerCommand == IndexerState.STAGE || indexerCommand == IndexerState.FEED
             || indexerCommand == IndexerState.LOAD);
     indexerRetry.update(robot.clock.seconds(), retryAllowed, fire.feedGate.ballLeft());
-    // Outside the auto, a volley ball sitting at the beam break past UNJAM_AFTER_S is wedged on the early rollers
-    // (19 Nov Volley Tuning: normally 0.25-0.5 s there, but 6.5 and 11.3 s at full power until pushed by hand)
+    // Outside the auto, a volley ball that doesn't go past UNJAM_AFTER_S is wedged on the early rollers (19 Nov
+    // Volley Tuning: normally 0.25-0.5 s, but 6.5 and 11.3 s at full power until pushed by hand)
     boolean unjamAllowed = !robot.autonomous && VolleyConstants.UNJAM_ON && fire.volleyShot && enabledShot && !ejecting
         && fire.feedGate.feedStarts() > 0
-        && (robot.intake.isBeamBlocked() || beamUnjam.paused()) // The reverse can clear the beam: it still runs out
+        // The reverse can clear the beam or end the feed: the pause still runs out
+        && (volleyBallStuck(beams, robot.intake.isBeamBlocked(), "FEEDING".equals(fire.feedGate.stateName()))
+            || beamUnjam.paused())
         && (indexerCommand == IndexerState.STAGE || indexerCommand == IndexerState.FEED);
-    beamUnjam.update(robot.clock.seconds(), unjamAllowed, false);
+    beamUnjam.update(robot.clock.seconds(), unjamAllowed, unjamRestarts(beams, fire.feedGate.ballLeft()));
     Logger.recordOutput("Indexer/Unjam/Paused", beamUnjam.paused());
     // The pause: a short reverse, to back a stuck ball off before full power forward
     if (indexerRetry.paused() || beamUnjam.paused()) {
@@ -199,6 +201,20 @@ final class BallPath {
       return FeederState.STOP;
     }
     return FeederState.HOLD; // The last roller isolates the moving upstream queue while an aimed shot waits
+  }
+
+  /**
+   * What counts toward the volley unjam's UNJAM_AFTER_S. With beam breaks, a ball sitting in the beam. Without them
+   * (taken off 29 Nov, when balls 3-4 stalled 2 s at a time with the unjam never running), feeding: the clock
+   * restarts on every ball that leaves (see unjamRestarts), so it runs out only when a feed sends nothing.
+   */
+  static boolean volleyBallStuck(boolean beams, boolean beamBlocked, boolean feeding) {
+    return beams ? beamBlocked : feeding;
+  }
+
+  /** Whether a ball leaving restarts the unjam's clock: without beams it is the only sign the feed isn't stuck. */
+  static boolean unjamRestarts(boolean beams, boolean ballLeft) {
+    return !beams && ballLeft;
   }
 
   /** Below this the flywheels count as stopped: a ball pushed into them doesn't fly. */

@@ -5,7 +5,9 @@ import org.firstinspires.ftc.teamcode.subsystems.IndexerSubsystem.IndexerState;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeOverloadGuard;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem.IntakeState;
 import org.junit.Test;
+import org.firstinspires.ftc.teamcode.shooting.feed.IndexerRetry;
 import org.firstinspires.ftc.teamcode.shooting.feed.StackPressure;
+import org.firstinspires.ftc.teamcode.shooting.volley.VolleyConstants;
 
 public class IndexerControlTest {
   @Test public void ltControlsLoadingEvenWhenIntakeProtectionIsLatched() {
@@ -144,5 +146,31 @@ public class IndexerControlTest {
     assertEquals(IndexerState.LOAD, BallPath.agitated(IndexerState.LOAD, false, true));
     assertEquals(IndexerState.FEED, BallPath.agitated(IndexerState.FEED, true, true));
     assertEquals(IndexerState.STOP, BallPath.agitated(IndexerState.STOP, true, true));
+  }
+
+  @Test public void withoutBeamsAFeedThatSendsNothingIsUnjammed() {
+    // 29 Nov Volley Tuning, beams off: balls 3-4 sat 1.8-2.4 s feeding with nothing leaving, and no unjam ran
+    IndexerRetry unjam = new IndexerRetry(VolleyConstants.UNJAM_AFTER_S);
+    double t = 0;
+    for (; t < 0.9; t += 0.02) { // Balls leaving every 0.3 s keep restarting the clock
+      boolean left = Math.abs(t % 0.3) < 0.01;
+      unjam.update(t, BallPath.volleyBallStuck(false, false, true), BallPath.unjamRestarts(false, left));
+      assertFalse(unjam.paused());
+    }
+    double lastBall = 0.9;
+    boolean reversed = false;
+    for (; t < lastBall + VolleyConstants.UNJAM_AFTER_S + 0.05; t += 0.02) { // Then nothing goes
+      unjam.update(t, BallPath.volleyBallStuck(false, false, true), BallPath.unjamRestarts(false, false));
+      reversed |= unjam.paused();
+    }
+    assertTrue("a feed sending nothing for UNJAM_AFTER_S backs the stack off", reversed);
+  }
+
+  @Test public void withBeamsTheUnjamStillWaitsOnTheBeam() {
+    assertTrue(BallPath.volleyBallStuck(true, true, false));
+    assertFalse("feeding alone isn't stuck while the beam sees the ball move", BallPath.volleyBallStuck(true, false, true));
+    assertFalse("the beam, not a ball leaving, restarts it", BallPath.unjamRestarts(true, true));
+    assertTrue(BallPath.unjamRestarts(false, true));
+    assertFalse("not feeding (recovering between balls) is never stuck", BallPath.volleyBallStuck(false, false, false));
   }
 }

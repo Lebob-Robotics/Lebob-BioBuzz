@@ -79,8 +79,9 @@ public final class VolleyConstants {
   // a volley's feed runs until its ball leaves: the indexer pushes a slow ball through, where each pause stopped its
   // last roller and ran the feeder back, and the ball sat there for 4-6 s
   public static boolean VOLLEY_FEED_PULSES = false;
-  // Outside the auto, a volley ball blocking the beam this long is backed off (indexer reversed 0.15 s, see
-  // IndexerRetry) and pushed again, until it moves: a free one clears the beam in 0.25-0.5 s
+  // Outside the auto, a volley ball stuck this long is backed off (indexer reversed 0.15 s, see IndexerRetry) and
+  // pushed again, until it moves. With beam breaks: a ball blocking the beam (a free one clears it in 0.25-0.5 s).
+  // Without them: a feed with no ball leaving, by the flywheel dip
   public static boolean UNJAM_ON = true;
   public static double UNJAM_AFTER_S = 1.0;
   public static double VOLLEY_FEED_PULSE_S = 0.30;
