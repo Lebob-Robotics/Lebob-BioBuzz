@@ -18,10 +18,18 @@ public class VolleyAutoTunerTest {
     tuner.completed(c.balls(), seconds, "four detected balls");
   }
 
+  /** The setting searched after {@code p}: settings that repeat an earlier one are skipped. */
+  private static int next(int p) {
+    do { p++; } while (p < VolleyAutoTuner.profileCount() && VolleyAutoTuner.DUPLICATE[p]);
+    return p;
+  }
+  /** The second setting searched: 2, since setting 1 repeats setting 0 now the indexer is 1 in every setting. */
+  private static final int SECOND = next(0);
+
   /** Runs every setting with one good volley and fills the rest of its trials with bounces. */
   private static VolleyAutoTuner throughAllSettings(String... goodMarks) {
     VolleyAutoTuner t = new VolleyAutoTuner();
-    for (int p = 0; p < VolleyAutoTuner.profileCount(); p++) {
+    for (int p = 0; p < VolleyAutoTuner.profileCount(); p = next(p)) {
       assertEquals(p, t.current().profile);
       trial(t, 2 + p, goodMarks);
       for (int i = 1; i < VolleyAutoTuner.MAX_TRIALS_PER_PROFILE; i++) { trial(t, "BOUNCE", 2); }
@@ -31,7 +39,7 @@ public class VolleyAutoTunerTest {
 
   @Test public void settingsAdvanceAutomaticallyAndNeverCertifyBounces() {
     VolleyAutoTuner t = new VolleyAutoTuner();
-    for (int p = 0; p < VolleyAutoTuner.profileCount(); p++) {
+    for (int p = 0; p < VolleyAutoTuner.profileCount(); p = next(p)) {
       assertEquals(p, t.current().profile);
       // All bounces: a poor setting is dropped after POOR_TRIALS volleys.
       for (int i = 0; i < VolleyAutoTuner.POOR_TRIALS; i++) { trial(t, "BOUNCE", 2); }
@@ -164,11 +172,11 @@ public class VolleyAutoTunerTest {
     for (int i = 1; i < VolleyAutoTuner.MAX_TRIALS_PER_PROFILE; i++) { trial(t, "BOUNCE", 2); }
     trial(t, 9, "IN", "IN", "IN", "IN"); // Setting 2: four IN, slow
     for (int i = 1; i < VolleyAutoTuner.MAX_TRIALS_PER_PROFILE; i++) { trial(t, "BOUNCE", 2); }
-    for (int p = 2; p < VolleyAutoTuner.profileCount(); p++) {
+    for (int p = next(SECOND); p < VolleyAutoTuner.profileCount(); p = next(p)) {
       for (int i = 0; i < VolleyAutoTuner.POOR_TRIALS; i++) { trial(t, "BOUNCE", 2); }
     }
     assertTrue(t.status().startsWith("CONFIRM"));
-    assertEquals(1, t.current().profile);
+    assertEquals(SECOND, t.current().profile);
   }
 
   @Test public void twoConfirmationMissesReopenTheSearch() {
@@ -190,7 +198,7 @@ public class VolleyAutoTunerTest {
     assertTrue(first < 0 && later < 0);
     // Collision marks use up the trials without moving the searches.
     for (int i = 2; i < VolleyAutoTuner.MAX_TRIALS_PER_PROFILE; i++) { trial(t, VolleyCalibration.HIT, 2); }
-    assertEquals(1, t.current().profile);
+    assertEquals(SECOND, t.current().profile);
     assertEquals(first, t.current().firstTrim, 1e-9);
     assertEquals(later, t.current().laterTrim, 1e-9);
     trial(t, "BOUNCE", 2); // A bounce with no IN yet explores around the learned start, not around 0
@@ -203,7 +211,7 @@ public class VolleyAutoTunerTest {
     trial(t, "BOUNCE", 2);
     assertEquals(0, t.current().profile);
     trial(t, 2, "BOUNCE", "LONG", "IN", "BOUNCE");
-    assertEquals(1, t.current().profile);
+    assertEquals(SECOND, t.current().profile);
   }
 
   @Test public void shortAndLongMissesDoNotDropASetting() {
@@ -216,11 +224,12 @@ public class VolleyAutoTunerTest {
 
   @Test public void newSettingStartsFromTheMostSimilarFeed() {
     boolean[] tried = new boolean[VolleyAutoTuner.profileCount()];
-    for (int i = 0; i <= 5; i++) { tried[i] = true; }
-    // Setting 7 (feed 0.8, indexer 0.75, boost 100) learns from setting 3 (0.8, 0.75), not from setting 6 (0.3).
+    for (int i : new int[] {0, 2, 4, 5}) { tried[i] = true; } // The searched settings before 7
+    // Setting 7 (feed 0.8, boost 100) learns from setting 3 (feed 0.8), not from setting 6 (0.3).
     assertEquals(2, VolleyAutoTuner.similarSetting(6, tried));
     tried[2] = false;
-    assertEquals(3, VolleyAutoTuner.similarSetting(6, tried)); // Then the same feeder (0.8/0.5) over 1.0/0.75
+    int next = VolleyAutoTuner.similarSetting(6, tried); // Then feed 1.0 or 0.6, both 0.2 away
+    assertTrue(next == 0 || next == 4);
     assertEquals(-1, VolleyAutoTuner.similarSetting(0, new boolean[VolleyAutoTuner.profileCount()]));
   }
 
@@ -230,7 +239,7 @@ public class VolleyAutoTunerTest {
     for (int i = 1; i < VolleyAutoTuner.MAX_TRIALS_PER_PROFILE - 1; i++) { trial(t, "BOUNCE", 2); }
     assertEquals(0, t.current().profile);
     trial(t, "BOUNCE", 2);
-    assertEquals(1, t.current().profile);
+    assertEquals(SECOND, t.current().profile);
   }
 
   @Test public void estimatePicksTheSettingWithTheBestInRateNotOneLuckyVolley() {
@@ -241,16 +250,16 @@ public class VolleyAutoTunerTest {
     trial(t, 2, "BOUNCE", "SHORT", "LONG", "SHORT");
     trial(t, 2, "BOUNCE", "BOUNCE", "BOUNCE", "BOUNCE");
     trial(t, 2, "BOUNCE", "BOUNCE", "BOUNCE", "BOUNCE");
-    assertEquals(1, t.current().profile);
+    assertEquals(SECOND, t.current().profile);
     // Setting 2: slower, but 3 of 4 each time (two good in a row then end it)
     trial(t, 5, "IN", "IN", "BOUNCE", "IN");
     assertEquals(0, t.best().profile); // The search's best is still the fastest four-IN volley
-    assertEquals(1, t.estimate().profile); // The estimate goes on the IN rate
+    assertEquals(SECOND, t.estimate().profile); // The estimate goes on the IN rate
     assertEquals((3 + 1.0) / (4 + 2.0), t.estimateRate(), 1e-9);
     trial(t, 5, "IN", "IN", "BOUNCE", "IN"); // Good twice in a row: confirmed
     assertTrue(t.done());
-    assertEquals(1, t.best().profile);
-    assertEquals(1, t.estimate().profile);
+    assertEquals(SECOND, t.best().profile);
+    assertEquals(SECOND, t.estimate().profile);
   }
 
   @Test public void seededProgressReplaysIdentically() {
@@ -272,7 +281,7 @@ public class VolleyAutoTunerTest {
       t.completed(c.balls(), 2, "four detected balls");
     }
     VolleyAutoTuner restored = new VolleyAutoTuner(); restored.replay(lines);
-    assertEquals(1, t.current().profile); // One bounce per volley is not poor: setting 2 keeps searching
+    assertEquals(SECOND, t.current().profile); // One bounce per volley is not poor: setting 2 keeps searching
     assertEquals(t.status(), restored.status());
     assertEquals(t.current().firstTrim, restored.current().firstTrim, 0);
     assertEquals(t.current().laterTrim, restored.current().laterTrim, 0);
@@ -322,7 +331,7 @@ public class VolleyAutoTunerTest {
       for (int i = 0; i < 4; i++) { c.mark(VolleyCalibration.UNSEEN); }
       t.completed(c.balls(), 12, "timeout");
     }
-    assertEquals(1, t.current().profile);
+    assertEquals(SECOND, t.current().profile);
     assertFalse(t.done());
   }
 

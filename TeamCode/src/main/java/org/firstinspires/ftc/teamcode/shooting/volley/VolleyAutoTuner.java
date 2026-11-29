@@ -36,12 +36,22 @@ public final class VolleyAutoTuner {
   public static final int POOR_INS = 1;
   public static final int POOR_BOUNCES = 2;
   private static final double[] BOUNCE_SWEEP = {0, 1, -1, 2, -2, 3, -3, 4, -4};
-  // Bounded, measured alternatives: pressure first, then feed rate, boost, and PID recovery.
+  // Bounded, measured alternatives: pressure first, then feed rate, boost, and PID recovery. {feeder, indexer scale,
+  // boost RPM, full recovery}. The indexer is 1 in all: BallPath runs it at full power in every shot (0.75 left balls
+  // sitting 3-6 s, 19 Nov), so the scales once here (0.75, 0.5) were never used. Settings stay numbered as before,
+  // since the CSV's profile column names them: 2 and 4 now repeat 1 and 3 and are skipped (see DUPLICATE)
   private static final double[][] PROFILES = {
-      {1, 1, 0, 1}, {1, .75, 0, 1}, {.8, .75, 0, 1}, {.8, .5, 0, 1},
-      {.6, .5, 0, 1}, {.3, .5, 0, 1}, {.8, .75, 100, 1}, {.8, .75, 200, 1},
-      {.8, .75, 300, 1}, {.8, .75, 0, 0}
+      {1, 1, 0, 1}, {1, 1, 0, 1}, {.8, 1, 0, 1}, {.8, 1, 0, 1},
+      {.6, 1, 0, 1}, {.3, 1, 0, 1}, {.8, 1, 100, 1}, {.8, 1, 200, 1},
+      {.8, 1, 300, 1}, {.8, 1, 0, 0}
   };
+  /** True for a setting identical to an earlier one: searched only at a spot whose CSV already has volleys at it. */
+  static final boolean[] DUPLICATE = new boolean[PROFILES.length];
+  static {
+    for (int i = 0; i < PROFILES.length; i++) {
+      for (int j = 0; j < i; j++) { DUPLICATE[i] |= Arrays.equals(PROFILES[i], PROFILES[j]); }
+    }
+  }
 
   public static final class Settings {
     public final int profile;
@@ -57,6 +67,8 @@ public final class VolleyAutoTuner {
 
   private final VolleyCalibration[] models = new VolleyCalibration[PROFILES.length];
   private final AimTrimSearch[] headings = new AimTrimSearch[PROFILES.length];
+  // Settings with volleys in the replayed CSV: a duplicate one is still searched there, so the spot replays as tuned
+  private final boolean[] recorded = new boolean[PROFILES.length];
   private int profile;
   private int trialsHere;
   private int goodHere;
@@ -192,7 +204,9 @@ public final class VolleyAutoTuner {
   }
 
   private void advance() {
-    profile++; trialsHere = goodHere = poorHere = timeoutsHere = streak = 0;
+    profile++;
+    while (profile < PROFILES.length && DUPLICATE[profile] && !recorded[profile]) { profile++; }
+    trialsHere = goodHere = poorHere = timeoutsHere = streak = 0;
     if (profile >= PROFILES.length) {
       if (best != null) { confirming = true; confirmed = confirmTries = 0; }
       else { profile = 0; rounds++; }
@@ -244,6 +258,21 @@ public final class VolleyAutoTuner {
   }
 
   public static int profileCount() { return PROFILES.length; }
+
+  private boolean searched(int p) { return !DUPLICATE[p] || recorded[p]; }
+
+  /** The current setting's place among the ones this spot searches (duplicates skipped), from 1. */
+  private int settingNumber() {
+    int n = 0;
+    for (int p = 0; p <= profile && p < PROFILES.length; p++) { if (searched(p)) { n++; } }
+    return n;
+  }
+
+  private int settingCount() {
+    int n = 0;
+    for (int p = 0; p < PROFILES.length; p++) { if (searched(p)) { n++; } }
+    return n;
+  }
   /** The best setting found so far, confirmed or not; null before any good volley (or after a failed confirm). */
   public Settings best() { return best; }
   /** Single INs in {@link #best}'s volley; 0 without one. */
@@ -302,7 +331,7 @@ public final class VolleyAutoTuner {
     if (finished(needsSolid)) { return "DONE"; }
     if (done) { return "NEARLY DONE: " + streak + "/" + SOLID_GOOD + " good volleys in a row"; }
     if (confirming) { return "CONFIRMING: " + confirmed + "/" + CONFIRM_GOOD + " good volleys"; }
-    return "SEARCHING: setting " + (profile + 1) + "/" + PROFILES.length + ", volley "
+    return "SEARCHING: setting " + settingNumber() + "/" + settingCount() + ", volley "
         + Math.min(trialsHere + 1, MAX_TRIALS_PER_PROFILE) + "/" + MAX_TRIALS_PER_PROFILE;
   }
   public int confirmed() { return confirmed; }
@@ -311,7 +340,7 @@ public final class VolleyAutoTuner {
       return (solid() ? "SOLID" : done ? "RECHECK " + streak + "/" + SOLID_GOOD + " good in a row" : "CONFIRM " + confirmed + "/" + CONFIRM_GOOD + " good, try "
           + Math.min(confirmTries + 1, CONFIRM_ATTEMPTS) + "/" + CONFIRM_ATTEMPTS) + ": " + status;
     }
-    return "AUTO round " + rounds + ", setting " + (profile + 1) + "/" + PROFILES.length
+    return "AUTO round " + rounds + ", setting " + settingNumber() + "/" + settingCount()
         + ", trial " + (trialsHere + 1) + "/" + MAX_TRIALS_PER_PROFILE + ": " + status;
   }
 
@@ -324,6 +353,12 @@ public final class VolleyAutoTuner {
     for (int i = 0; i < names.length; i++) { cols.put(names[i], i); }
     VolleyCalibration.Ball[] group = new VolleyCalibration.Ball[VolleyTrial.BALLS];
     String groupKey = "";
+    for (String row : lines.subList(1, lines.size())) {
+      try {
+        int id = Integer.parseInt(field(row.split(",", -1), cols, "profile"));
+        if (id >= 0 && id < recorded.length) { recorded[id] = true; }
+      } catch (NumberFormatException ignored) { } // A RESET or cut-short row
+    }
     for (String row : lines.subList(1, lines.size())) {
       String[] c = row.split(",", -1);
       try {

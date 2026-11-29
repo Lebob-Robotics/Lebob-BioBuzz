@@ -64,7 +64,7 @@ public class VolleyTuningDataTest {
     VolleyAutoTuner restored =
         new VolleyAutoTuner();
     restored.replay(VolleyTuning.rowsForSpot(lines, 0));
-    assertEquals(2, tuner.current().profile); // 8 bounce volleys: two poor settings dropped after 3 each
+    assertEquals(4, tuner.current().profile); // 8 bounce volleys: settings 0 and 2 dropped after 3 each (1 and 3 repeat them)
     assertEquals(tuner.current().profile, restored.current().profile);
     assertEquals(tuner.current().firstTrim, restored.current().firstTrim, 0);
   }

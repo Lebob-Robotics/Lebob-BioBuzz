@@ -13,3 +13,6 @@ org.firstinspires.ftc.teamcode.shooting.feed.StackPressure.PACKED_INTAKE_POWER =
 # 29 Nov: 50 of 53 intake jams since 26 Nov that cleared on their own did so within 0.42 s; a full stall still
 # trips at 0.5 s, and the load budget still cuts any stall at about 2 s
 org.firstinspires.ftc.teamcode.subsystems.IntakeOverloadGuard.SEVERE_SECONDS = 0.5
+# 29 Nov: the indexer is 1 in every volley setting; BallPath runs it at full power in every shot, so the old scales
+# (0.75, 0.5) were never used. Settings 1 and 3 now repeat 0 and 2 and are skipped where they have no volleys
+org.firstinspires.ftc.teamcode.shooting.volley.VolleyAutoTuner.PROFILES = [[1.0, 1.0, 0.0, 1.0], [1.0, 1.0, 0.0, 1.0], [0.8, 1.0, 0.0, 1.0], [0.8, 1.0, 0.0, 1.0], [0.6, 1.0, 0.0, 1.0], [0.3, 1.0, 0.0, 1.0], [0.8, 1.0, 100.0, 1.0], [0.8, 1.0, 200.0, 1.0], [0.8, 1.0, 300.0, 1.0], [0.8, 1.0, 0.0, 0.0]]

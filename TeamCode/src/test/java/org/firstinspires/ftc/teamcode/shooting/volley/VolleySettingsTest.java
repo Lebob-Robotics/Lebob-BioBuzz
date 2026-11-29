@@ -71,7 +71,7 @@ public class VolleySettingsTest {
     assertEquals(9, v.spotFor(far, -1.5, -1.5));
     assertFalse(v.isNear(far, -1.5, -1.5, 9));
     assertTrue(v.isConfirmed(6)); // Spot 6 confirmed at feed profile 1 this morning
-    assertEquals(0.75, v.get(6).indexerScale, 1e-9);
+    assertEquals(1.0, v.get(6).indexerScale, 1e-9); // The indexer is 1 in every setting
     assertTrue(v.isConfirmed(VolleySpotDrive.PARK)); // The park is loaded too
   }
 
