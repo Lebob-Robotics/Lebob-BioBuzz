@@ -290,6 +290,21 @@ public final class VolleyAutoTuner {
   /** Confirmed and then good {@link #SOLID_GOOD} volleys in a row. */
   public boolean solid() { return done && streak >= SOLID_GOOD; }
   public int streak() { return streak; }
+
+  /**
+   * Whether Volley Tuning is finished with this spot. needsSolid: a hooded spot is revisited after confirming until
+   * {@link #solid()}; a backward one is finished once confirmed.
+   */
+  public boolean finished(boolean needsSolid) { return needsSolid ? solid() : done; }
+
+  /** One short line for the Driver Station: DONE, or how far the spot is from it. */
+  public String progress(boolean needsSolid) {
+    if (finished(needsSolid)) { return "DONE"; }
+    if (done) { return "NEARLY DONE: " + streak + "/" + SOLID_GOOD + " good volleys in a row"; }
+    if (confirming) { return "CONFIRMING: " + confirmed + "/" + CONFIRM_GOOD + " good volleys"; }
+    return "SEARCHING: setting " + (profile + 1) + "/" + PROFILES.length + ", volley "
+        + Math.min(trialsHere + 1, MAX_TRIALS_PER_PROFILE) + "/" + MAX_TRIALS_PER_PROFILE;
+  }
   public int confirmed() { return confirmed; }
   public String status() {
     if (done || confirming) {

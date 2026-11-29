@@ -81,6 +81,22 @@ public class VolleyAutoTunerTest {
     assertFalse(t.solid());
   }
 
+  @Test public void progressSaysDoneOnlyWhenTheSpotIsFinished() {
+    // Volley Tuning shows this first; 29 Nov "it's not clear when a spot is done"
+    VolleyAutoTuner t = new VolleyAutoTuner();
+    assertTrue(t.progress(true), t.progress(true).startsWith("SEARCHING: setting 1/"));
+    trial(t, 2, "IN", "IN", "BOUNCE", "IN");
+    trial(t, 2, "IN", "IN", "IN", "IN");
+    assertEquals("a backward spot is finished once confirmed", "DONE", t.progress(false));
+    assertTrue(t.finished(false));
+    assertFalse("a hooded spot needs four good in a row", t.finished(true));
+    assertTrue(t.progress(true), t.progress(true).startsWith("NEARLY DONE: "));
+    trial(t, "IN", 2);
+    trial(t, "IN", 2);
+    assertEquals("DONE", t.progress(true));
+    assertTrue(t.finished(true));
+  }
+
   @Test public void unseenVolleysDontBreakOrExtendTheStreak() {
     VolleyAutoTuner t = new VolleyAutoTuner();
     for (int i = 0; i < 3; i++) { trial(t, "IN", 2); }

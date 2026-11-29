@@ -113,11 +113,13 @@ public class VolleyTuning extends Main {
 
   private boolean[] doneSpots() {
     boolean[] done = new boolean[VolleySpotDrive.SPOTS];
-    for (int i = 0; i < done.length; i++) {
-      // Forward spots are revisited after confirming until solid; backward ones aren't tuned that far yet
-      done[i] = VolleySpotDrive.isBackward(i) ? tuner(i).done() : tuner(i).solid();
-    }
+    for (int i = 0; i < done.length; i++) { done[i] = spotDone(i); }
     return done;
+  }
+
+  /** Forward spots are revisited after confirming until solid; backward ones aren't tuned that far yet. */
+  private boolean spotDone(int spot) {
+    return tuner(spot).finished(!VolleySpotDrive.isBackward(spot));
   }
 
   /** L3: the other set of spots, at its first unconfirmed one. Only between volleys, with every ball marked. */
@@ -253,8 +255,13 @@ public class VolleyTuning extends Main {
         VolleySpotDrive.name(selectedSpot), ball.volley, ball.index + 1, text);
     write(ball);
     if (!cal.marksPending()) {
+      boolean wasDone = spotDone(selectedSpot);
       auto.completed(cal.balls(), trialSeconds, trialReason);
       cal = auto.calibration();
+      if (!wasDone && spotDone(selectedSpot)) {
+        lastMarkText = "SPOT " + VolleySpotDrive.name(selectedSpot) + " DONE";
+        gamepad1.rumbleBlips(3); // Three blips: not the full stack's single rumble
+      }
     }
   }
 
@@ -406,22 +413,21 @@ public class VolleyTuning extends Main {
     return -1;
   }
 
+  /** The few lines that matter first: is this spot done, what to press next. The search details go below. */
   private void addTelemetry() {
-    telemetry.addData("SPOTS", backwardMode ? "BACKWARD B1-B4 (each trim deg is -50 RPM; L3: hooded)"
-        : "HOODED (L3: backward B1-B4)");
-    telemetry.addData("POSITION", position.status());
-    telemetry.addData("Spot", "%s of %d; intake %s; full %s", VolleySpotDrive.name(selectedSpot), VolleySpotDrive.SPOTS,
-        robot().getDriver().left_trigger > Robot.TRIGGER_PRESSED ? "loading (LT)" : "automatic", robot().isStackFull());
-    if (trial.active()) {
-      telemetry.addData("VOLLEY", "Hold RB: %d/4 detected; release or Circle cancels", trial.balls());
-    } else if (cal.marksPending()) {
-      telemetry.addData("MARK", "Ball %d/4: LB ALL IN; X in; X+D-pad miss; A bounce; X+Circle collision; Y unseen; "
-          + "Circle twice skips",
-          cal.marked() + 1);
+    String spot = VolleySpotDrive.name(selectedSpot);
+    boolean backward = VolleySpotDrive.isBackward(selectedSpot);
+    if (spotDone(selectedSpot)) {
+      telemetry.addLine("########  SPOT " + spot + " DONE  ########");
     } else {
-      telemetry.addData("READY", "Load FOUR with LT. Hold RB fires at the held spot. Circle moves to next spot.");
+      telemetry.addData("SPOT " + spot, auto.progress(!backward));
     }
+    telemetry.addData("DO", nextStep());
     telemetry.addData("Last", lastMarkText);
+    telemetry.addData("Position", position.status());
+    if (fileError != null) { telemetry.addData("CSV", fileError); }
+    telemetry.addLine("---- details ----");
+    telemetry.addData("Spots", backwardMode ? "BACKWARD B1-B4 (L3: hooded)" : "HOODED (L3: backward B1-B4)");
     telemetry.addData("First ball", VolleyCalibration.describe(cal.firstSearch()));
     telemetry.addData("Balls 2-4", VolleyCalibration.describe(cal.laterSearch()));
     VolleyAutoTuner.Settings next = auto.current();
@@ -434,8 +440,24 @@ public class VolleyTuning extends Main {
           b.detected ? "detected" : "dip missed/not fired", b.fedRpm - b.targetRpm, b.dipRpm, b.trimDeg,
           b.mark == null ? "unmarked" : b.mark);
     }
-    telemetry.addData("Saved automatically", "Lebot Teleop RB volleys use the best settings so far");
-    if (fileError != null) { telemetry.addData("CSV", fileError); }
+  }
+
+  /** The one thing to do now. */
+  private String nextStep() {
+    if (trial.active()) {
+      return String.format(Locale.US, "Hold RB: %d/4 out. Let go to stop", trial.balls());
+    }
+    if (cal.marksPending()) {
+      return String.format(Locale.US, "Mark ball %d/4: LB all IN | X in | X+D-pad miss | A bounce | Y unseen",
+          cal.marked() + 1);
+    }
+    if (spotDone(selectedSpot)) {
+      int next = VolleySpotDrive.nextVolleySpot(selectedSpot, doneSpots(), VolleySpotDrive.order(backwardMode));
+      return next < 0 ? "ALL " + (backwardMode ? "BACKWARD" : "HOODED") + " SPOTS DONE. L3: the other set"
+          : "Circle: drive to spot " + VolleySpotDrive.name(next);
+    }
+    if (!position.ready()) { return "Circle: drive to spot " + VolleySpotDrive.name(selectedSpot); }
+    return "Load 4 with LT, then hold RB";
   }
 
   private void write(Ball ball) {
