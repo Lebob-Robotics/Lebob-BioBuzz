@@ -62,8 +62,9 @@ public class IntakeSubsystem extends SubsystemBase {
    * False: the beam breaks are not used, even if the configuration still names them. Every OpMode then runs as with
    * none configured: "4 balls in" comes from the flywheel touch alone, no beam ball count, no wedged-ball unjam.
    * 29 Nov: both read clear all session (BeamBreakT from about 11:30, BeamBreakB all day), and were taken off.
+   * Back on 30 Nov.
    */
-  public static final boolean BEAM_BREAKS_ON = false;
+  public static final boolean BEAM_BREAKS_ON = true;
 
   private static DigitalChannel createBeamBreak(HardwareMap hardwareMap, String name) {
     if (!BEAM_BREAKS_ON) {
