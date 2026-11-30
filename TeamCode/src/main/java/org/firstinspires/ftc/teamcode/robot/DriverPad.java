@@ -10,7 +10,7 @@ final class DriverPad {
   static final int INTAKE_LOCK_RUMBLE_MS = 1000;
   static final int INTAKE_LOCK_REMIND_MS = 400;
   static final double INTAKE_LOCK_REMIND_S = 2.0;
-  /** While LT is held with 4 balls in, a short rumble this often: loading has stopped, not jammed. */
+  /** With 4 balls in, a short rumble this often, the whole time: the robot is full. */
   static final int FULL_RUMBLE_MS = 200;
   static final double FULL_RUMBLE_EVERY_S = 0.5;
 
@@ -98,11 +98,11 @@ final class DriverPad {
   }
 
   /**
-   * Rumbles once when the shooter's stall guard trips, for a tripped intake until LB rearms it, and in pulses while LT
-   * is held with 4 balls in.
+   * Rumbles once when the shooter's stall guard trips, for a tripped intake until LB rearms it, and in pulses the
+   * whole time 4 balls are in (TeleOp).
    */
   void updateRumbles() {
-    boolean ltHeld = robot.driver.left_trigger > Robot.TRIGGER_PRESSED && !robot.tuningMode;
+    boolean ltHeld = !robot.tuningMode && !robot.autonomous; // The whole time the robot is full, LT held or not
     int fullMs = fullRumbleMs(robot.isStackFull(), ltHeld, robot.clock.seconds(), fullRumbleS);
     if (fullMs > 0) {
       robot.physicalDriver.rumble(fullMs);

@@ -126,6 +126,9 @@ public class IndexerControlTest {
     assertEquals(IntakeState.STOP, BallPath.intakeCommand(true, false, false));
     assertEquals(IntakeState.EJECT, BallPath.intakeCommand(true, true, true)); // B still ejects
     assertEquals(IntakeState.INTAKE, BallPath.intakeCommand(false, false, true));
+    assertEquals("TeleOp's full stack pushes a 5th ball away", IntakeState.EJECT,
+        BallPath.intakeCommand(true, false, false, true));
+    assertEquals(IntakeState.INTAKE, BallPath.intakeCommand(false, false, true, true));
   }
 
   @Test

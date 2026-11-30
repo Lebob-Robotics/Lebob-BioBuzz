@@ -5,6 +5,8 @@ import com.bylazar.configurables.annotations.Configurable;
 /** Lebot Teleop's driver settings. Editable live from Panels. */
 @Configurable
 public final class DriverConstants {
+  // TeleOp with 4 balls in: the intake runs backward (not while shooting) and the controller pulses the whole time
+  public static boolean FULL_INTAKE_REVERSES = true;
   private DriverConstants() {}
 
   // TeleOp's Driver Station: false shows the driver's few lines (shot, aim, power, problems); true every subsystem's

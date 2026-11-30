@@ -128,7 +128,11 @@ final class BallPath {
     boolean intakeWanted = robot.tuningMode || !DriverConstants.INTAKE_ONLY_ON_LT
         || loadTrigger > Robot.TRIGGER_PRESSED;
     intakeOn = intakeWanted;
-    robot.intake.setIntakeState(intakeCommand(full || fourthBall.fourCounted(), ejecting, intakeWanted));
+    boolean fullNow = full || fourthBall.fourCounted();
+    // TeleOp, full and not shooting: the intake runs backward, so a 5th ball is pushed away
+    boolean rejecting = DriverConstants.FULL_INTAKE_REVERSES && fullNow && !robot.autonomous && !robot.tuningMode
+        && !fireRequested;
+    robot.intake.setIntakeState(intakeCommand(fullNow, ejecting, intakeWanted, rejecting));
     boolean feeding = enabledShot && (!aiming || ready);
     // Full power, a volley's feed too: its indexer share (0.75) left balls sitting 3-6 s with the feed running
     // (19 Nov Volley Tuning), as the auto's slowed last roller brought the next ball up too little
@@ -249,8 +253,13 @@ final class BallPath {
    * the mouth, and in the auto the Pollen already taken stays in for the next volley.
    */
   static IntakeState intakeCommand(boolean full, boolean ejecting, boolean wanted) {
+    return intakeCommand(full, ejecting, wanted, false);
+  }
+
+  /** As above; rejecting, a full stack's intake runs backward instead of stopping. */
+  static IntakeState intakeCommand(boolean full, boolean ejecting, boolean wanted, boolean rejecting) {
     if (full && !ejecting) {
-      return IntakeState.STOP;
+      return rejecting ? IntakeState.EJECT : IntakeState.STOP;
     }
     return IntakeSubsystem.automaticState(full, ejecting, wanted);
   }
