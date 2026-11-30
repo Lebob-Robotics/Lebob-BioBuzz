@@ -69,7 +69,7 @@ public class VolleyTuning extends Main {
   private boolean backwardMode;
   static final double SKIP_MARKS_S = 2.0;
   private double blockedCircleS = Double.NEGATIVE_INFINITY;
-  private boolean wasInitY, wasCircle, wasY, wasAllIn, wasL3;
+  private boolean wasInitY, wasCircle, wasY, wasAllIn, wasL3, wasRb;
   private boolean collisionMark;
   private VolleyAutoTuner auto;
   private VolleyAutoTuner.Settings settings;
@@ -180,6 +180,8 @@ public class VolleyTuning extends Main {
       robot.setVolleyBoostRpm(settings.boostRpm);
       robot.setVolleyFastRecovery(settings.fastRecovery);
     }
+    if (g.right_bumper && !wasRb && !trial.active() && cal.marksPending()) { rbWhileMarking(); }
+    wasRb = g.right_bumper;
     trial.input(now, g.right_bumper, position.ready(), cal.marksPending());
     finishTrial();
     robot.setTurnOverride(position.turn());
@@ -229,6 +231,28 @@ public class VolleyTuning extends Main {
         robot.isPoseValid() && robot.getLastAim() != null, robot.getPositionFixes())) {
       selectedSpot = next; auto = tuner(next); cal = auto.calibration();
     }
+  }
+
+  /**
+   * RB pressed with marks still owed. Every ball that was detected leaving has its mark: the rest never left, so
+   * they are saved unseen and the volley starts. On 30 Nov RB did nothing 53 times, mostly after a volley of three
+   * balls with three marked, until Circle twice skipped the fourth and drove to the next spot.
+   */
+  private void rbWhileMarking() {
+    if (restNeverLeft(cal.marked(), trial.balls())) {
+      int from = cal.marked() + 1;
+      while (cal.marksPending()) { markBall(VolleyCalibration.UNSEEN); }
+      lastMarkText = String.format(Locale.US, "Balls %d-4 never left: saved unseen", from);
+    } else {
+      lastMarkText = String.format(Locale.US, "RB WAITS: mark ball %d/4 first (%d left the robot)",
+          cal.marked() + 1, trial.balls());
+      gamepad1.rumble(200);
+    }
+  }
+
+  /** The balls still unmarked were not detected leaving: {@code marked} marks made of {@code detected} balls out. */
+  static boolean restNeverLeft(int marked, int detected) {
+    return marked >= detected;
   }
 
   private void readMarks(Gamepad g) {

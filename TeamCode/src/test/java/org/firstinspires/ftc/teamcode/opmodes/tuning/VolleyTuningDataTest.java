@@ -93,4 +93,12 @@ public class VolleyTuningDataTest {
     }
   }
 
+
+  @Test public void rbGoesOnOnceEveryBallThatLeftIsMarked() {
+    // 30 Nov, spot 8 at 331 s: three balls detected, three marked, the fourth still in the robot. RB then did nothing
+    assertTrue(VolleyTuning.restNeverLeft(3, 3));
+    // Spot 7 at 798 s: two balls out and neither marked yet: RB still waits for those
+    assertFalse(VolleyTuning.restNeverLeft(0, 2));
+    assertTrue("a volley where nothing left", VolleyTuning.restNeverLeft(0, 0));
+  }
 }
