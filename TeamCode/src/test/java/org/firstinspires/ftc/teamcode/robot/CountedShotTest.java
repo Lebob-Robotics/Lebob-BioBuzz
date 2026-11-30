@@ -21,7 +21,6 @@ public class CountedShotTest {
     click(0.2);
     click(0.4);
     assertEquals(3, c.left());
-    assertTrue(c.feedHeld());
   }
 
   @Test public void shootsExactlyTheClicksThenStops() {
@@ -34,18 +33,6 @@ public class CountedShotTest {
     assertFalse(c.active());
     c.ballOut(3.0); // A dip with nothing asked for changes nothing
     assertEquals(0, c.left());
-  }
-
-  @Test public void theFeedLetsGoForOneLoopAfterEachBall() {
-    click(0.0);
-    click(0.2);
-    c.ballOut(1.0);
-    assertTrue(c.feedHeld()); // The loop the ball left
-    c.update(1.02, false, false);
-    assertFalse(c.feedHeld()); // The gap: the gate starts afresh
-    assertTrue(c.active()); // Still aiming and holding the spot
-    c.update(1.04, false, false);
-    assertTrue(c.feedHeld());
   }
 
   @Test public void aClickMidShotAddsABall() {
