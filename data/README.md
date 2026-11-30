@@ -62,8 +62,16 @@ which is what the Hub has now: replayed, those rows would confirm trims that wer
 before is `/sdcard/FIRST/VolleyTuning_v3_backup_20261130_backward.csv`. The unit tests read it as
 `TeamCode/src/test/resources/volley/VolleyTuning_20261130b.csv`.
 
+`VolleyTuning_v3_2026-11-30_night.csv` is the Hub's CSV at 19:03 that night, with the backward volleys fired once
+the trim reached the wheels: B4 260 rows (`20261130_180435`) and B3 160 (`_184625`, `_185614`). Their trims are
+against the backward table of the time, which changed again afterwards, so the Hub's file is back to
+`VolleyTuning_v3_2026-11-30_evening.csv` and its copy from before is
+`/sdcard/FIRST/VolleyTuning_v3_backup_20261130_night.csv`.
+
 ## calibration/2026-11-30/
 
 `ShotTuning_v2.csv` and `SotmTuning.csv` as pulled from the Hub on 30 Nov. `ShotTuning_v2.csv` is the 29 Nov copy
-plus session `20261129_105521`, 232 rows of hooded balls at G0-G4 and G6, the spots inside the backward wedge;
-the shot table has not been refitted to them. `SotmTuning.csv` is the 7 Nov copy plus two rows from 29 Nov.
+plus session `20261129_105521`: 232 rows of hooded balls at G0-G4 and G6 from 29 Nov (the shot table has not been
+refitted to them), then 444 rows from 19:07 to 19:30 on 30 Nov, the backward spots G0-G5 on the slick TPU backward
+hood, 227 standing balls. G0-G3 and G5 finished; G4 took 101 balls and never confirmed. `BackwardShotConstants` is
+set from these and nothing older. `SotmTuning.csv` is the 7 Nov copy plus two rows from 29 Nov.

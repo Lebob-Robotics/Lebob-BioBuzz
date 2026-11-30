@@ -16,6 +16,12 @@ org.firstinspires.ftc.teamcode.subsystems.IntakeOverloadGuard.SEVERE_SECONDS = 0
 # 29 Nov: the indexer is 1 in every volley setting; BallPath runs it at full power in every shot, so the old scales
 # (0.75, 0.5) were never used. Settings 1 and 3 now repeat 0 and 2 and are skipped where they have no volleys
 org.firstinspires.ftc.teamcode.shooting.volley.VolleyAutoTuner.PROFILES = [[1.0, 1.0, 0.0, 1.0], [1.0, 1.0, 0.0, 1.0], [0.8, 1.0, 0.0, 1.0], [0.8, 1.0, 0.0, 1.0], [0.6, 1.0, 0.0, 1.0], [0.3, 1.0, 0.0, 1.0], [0.8, 1.0, 100.0, 1.0], [0.8, 1.0, 200.0, 1.0], [0.8, 1.0, 300.0, 1.0], [0.8, 1.0, 0.0, 0.0]]
-# 30 Nov: Volley Tuning's B1-B4: first balls short at the table's RPM, balls 2-4 best at it
+# 30 Nov: Shot Tuning's backward spots G0-G5 on the slick TPU hood (227 standing balls) replace the old hood's table;
+# G0-G3 scored at heading trim 0. Volley Tuning's B1-B4: first balls short at the standing speed, balls 2-4 best
+# 50 rpm under it
+org.firstinspires.ftc.teamcode.shooting.BackwardShotConstants.BACKWARD_DIST_M = [0.42, 0.63, 0.74, 0.79, 0.83, 0.95, 1.3, 1.8, 2.3]
+org.firstinspires.ftc.teamcode.shooting.BackwardShotConstants.BACKWARD_RPM = [3270.0, 3210.0, 3310.0, 3320.0, 3230.0, 3210.0, 3210.0, 3300.0, 3640.0]
+org.firstinspires.ftc.teamcode.shooting.BackwardShotConstants.BACKWARD_HOOD_DEG = [90.1, 94.4, 95.7, 96.0, 97.1, 99.0, 99.0, 99.0, 99.0]
+org.firstinspires.ftc.teamcode.shooting.BackwardShotConstants.BACKWARD_HEADING_TRIM_DEG = 0.0
 org.firstinspires.ftc.teamcode.shooting.volley.VolleyConstants.VOLLEY_BACKWARD_FIRST_BALL_TRIM_DEG = -2.4
-org.firstinspires.ftc.teamcode.shooting.volley.VolleyConstants.VOLLEY_BACKWARD_LATER_BALL_TRIM_DEG = 0.0
+org.firstinspires.ftc.teamcode.shooting.volley.VolleyConstants.VOLLEY_BACKWARD_LATER_BALL_TRIM_DEG = 1.0

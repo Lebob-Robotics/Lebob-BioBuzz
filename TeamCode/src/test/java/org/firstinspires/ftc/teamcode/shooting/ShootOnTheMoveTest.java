@@ -411,20 +411,20 @@ public class ShootOnTheMoveTest {
   // ---- Backward shot ----
 
   @Test public void backwardRpmIsTheCalibratedPointAndStraightBetween() {
-    assertEquals(3370, ShootOnTheMove.calculateBackward(0.95, 0, 0).targetRpm, 1e-6);
-    assertEquals(3460, ShootOnTheMove.calculateBackward(1.8, 0, 0).targetRpm, 1e-6);
-    assertEquals(3800, ShootOnTheMove.calculateBackward(2.3, 0, 0).targetRpm, 1e-6);
-    assertEquals(3630, ShootOnTheMove.calculateBackward(2.05, 0, 0).targetRpm, 1e-6);
+    assertEquals(3210, ShootOnTheMove.calculateBackward(0.95, 0, 0).targetRpm, 1e-6);
+    assertEquals(3300, ShootOnTheMove.calculateBackward(1.8, 0, 0).targetRpm, 1e-6);
+    assertEquals(3640, ShootOnTheMove.calculateBackward(2.3, 0, 0).targetRpm, 1e-6);
+    assertEquals(3470, ShootOnTheMove.calculateBackward(2.05, 0, 0).targetRpm, 1e-6);
     assertEquals("on the hood's lower stop", HoodGeometry.ZERO_ANGLE_DEG, ShootOnTheMove.calculateBackward(1.3, 0, 0).hoodDeg, 0);
   }
 
   @Test public void backwardCloseInLiftsTheHoodOffItsStop() {
-    Shot close = ShootOnTheMove.calculateBackward(0.40, 0, 0);
-    assertEquals(3200, close.targetRpm, 1e-6);
-    assertEquals(90, close.hoodDeg, 1e-6);
-    Shot between = ShootOnTheMove.calculateBackward(0.77, 0, 0); // Halfway from 0.73 to 0.81 m
-    assertEquals(3310, between.targetRpm, 1e-6);
-    assertEquals(96.45, between.hoodDeg, 1e-6);
+    Shot close = ShootOnTheMove.calculateBackward(0.40, 0, 0); // Inside the first point: its shot
+    assertEquals(3270, close.targetRpm, 1e-6);
+    assertEquals(90.1, close.hoodDeg, 1e-6);
+    Shot between = ShootOnTheMove.calculateBackward(0.765, 0, 0); // Halfway from 0.74 to 0.79 m
+    assertEquals(3315, between.targetRpm, 1e-6);
+    assertEquals(95.85, between.hoodDeg, 1e-6);
   }
 
   @Test public void backwardJustInsideTheTableUsesItsFirstPoint() {
@@ -454,7 +454,7 @@ public class ShootOnTheMoveTest {
     assertTrue(aim.backward);
     assertTrue(aim.shot.valid);
     assertEquals(0, aim.targetHeadingRad, 1e-9); // Front toward +x, where the Cell is
-    assertEquals(3460, aim.shot.targetRpm, 1e-6);
+    assertEquals(3300, aim.shot.targetRpm, 1e-6);
   }
 
   @Test public void beyondTheBackwardTableUsesTheHoodedShotOutOfTheBack() {

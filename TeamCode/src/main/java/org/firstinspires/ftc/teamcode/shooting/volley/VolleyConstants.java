@@ -41,16 +41,15 @@ public final class VolleyConstants {
   // trim as a steeper hooded ball goes shorter: the search's 1 deg step is 50 RPM, its 0.5 resolution 25, its
   // +-4 deg limit +-200
   public static double VOLLEY_BACKWARD_RPM_PER_TRIM_DEG = 50;
-  // A backward volley's trims without a confirmed backward spot, from Volley Tuning's B1-B4 on 30 Nov. Until that
-  // evening the trim only reached the wheels while they spun up (ShooterControl.shotRpm), so the afternoon's 476
-  // balls were all fired at the table's RPM. First balls leave about 75 rpm slower than balls 2-4, which the recovery
-  // overshoots into, and at the table's RPM landed short (74 short, 35 in, 11 long). At B4 with the trim live they
-  // turned from short to long at about 3430 rpm, 120 over the table, and scored 7 of 26 there against 1 of 17 below
-  // and 1 of 18 above: a first ball is poor everywhere, but best at -2.4. Balls 2-4 scored best at the table's RPM
-  // (see BackwardShotConstants), so 0. The earlier -3.7 and -1.0 came from 15 Nov's B3 volleys, read as if the trim
-  // had been fired
+  // A backward volley's trims without a confirmed backward spot, against the table Shot Tuning's standing balls set
+  // on 30 Nov (BackwardShotConstants). A volley's balls don't leave as a standing ball does. Its first ball landed
+  // short at the standing speed (74 short, 35 in, 11 long over B1-B4) and at B4 turned from short to long at about
+  // 3430 rpm, 115 over the table there, scoring 7 of 26 against 1 of 17 below and 1 of 18 above: -2.4. Balls 2-4 leave
+  // 75-90 rpm over the target, as the recovery overshoots, where a standing ball leaves 30 under. They scored 79% at
+  // 0.40 m, 70% at 0.64 m and 62% at 0.74 m with targets 70, 30 and 60 rpm under this table, and 40% and less from
+  // 3300 rpm up at 0.75 m: +1.0, 50 rpm under
   public static double VOLLEY_BACKWARD_FIRST_BALL_TRIM_DEG = -2.4;
-  public static double VOLLEY_BACKWARD_LATER_BALL_TRIM_DEG = 0;
+  public static double VOLLEY_BACKWARD_LATER_BALL_TRIM_DEG = 1.0;
   // Launch angle added for the first ball and for balls 2-4, used only without Volley Tuning's CSV. The medians of
   // the confirmed forward spots
   public static double VOLLEY_FIRST_BALL_TRIM_DEG = -0.75;

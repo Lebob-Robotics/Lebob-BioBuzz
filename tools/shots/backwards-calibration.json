@@ -1,5 +1,5 @@
 {
-  "note": "Shooting out of the back (more compression), hood on its lower stop, flywheel speed only. distM is flywheel axle to the Cell's near lip, measured by tape.",
+  "note": "Shooting out of the back (more compression), hood on its lower stop, flywheel speed only. distM is flywheel axle to the Cell's near lip, measured by tape. Points dated 2026-11-30 are Shot Tuning's backward spots on the slick TPU hood, the target RPM band that scored most at each; distM is the lip distance the robot measured and hoodDeg the launch angle. They replace the earlier points, which were shot with the old hood. BackwardShotConstants was set from them.",
   "points": [
     {
       "distM": 0.95,
@@ -83,6 +83,51 @@
       "scored": 11,
       "date": "2026-11-03",
       "note": "Battery 12.2 V, dipping to 11.9 V per ball."
+    },
+    {
+      "distM": 0.42,
+      "rpm": 3270,
+      "hoodDeg": 90.1,
+      "fired": 14,
+      "scored": 9,
+      "date": "2026-11-30",
+      "note": "G0, targets 3220-3300"
+    },
+    {
+      "distM": 0.63,
+      "rpm": 3210,
+      "hoodDeg": 94.4,
+      "fired": 7,
+      "scored": 7,
+      "date": "2026-11-30",
+      "note": "G1, targets 3140-3260"
+    },
+    {
+      "distM": 0.74,
+      "rpm": 3310,
+      "hoodDeg": 95.7,
+      "fired": 14,
+      "scored": 10,
+      "date": "2026-11-30",
+      "note": "G2 and G3, targets 3200-3340"
+    },
+    {
+      "distM": 0.79,
+      "rpm": 3320,
+      "hoodDeg": 96.0,
+      "fired": 27,
+      "scored": 10,
+      "date": "2026-11-30",
+      "note": "G4, targets 3300-3380; 22 of 87 over all speeds, never confirmed"
+    },
+    {
+      "distM": 0.83,
+      "rpm": 3230,
+      "hoodDeg": 97.1,
+      "fired": 34,
+      "scored": 17,
+      "date": "2026-11-30",
+      "note": "G5, targets 3180-3260; long from 3270"
     }
   ]
 }

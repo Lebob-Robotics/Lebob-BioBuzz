@@ -25,10 +25,13 @@ public class BackwardFarTableTest {
   }
 
   @Test
-  public void calibratedNearShotsAreUnchanged() {
-    assertEquals(3180, ShootOnTheMove.calculateBackward(0.63, 0, 0).targetRpm, 1e-9);
-    assertEquals(3230, ShootOnTheMove.calculateBackward(0.73, 0, 0).targetRpm, 1e-9);
-    assertEquals(3390, ShootOnTheMove.calculateBackward(0.81, 0, 0).targetRpm, 1e-9);
+  public void nearShotsAreShotTuningsSpotsOnTheSlickHood() {
+    // 30 Nov, G1, G2/G3, G4 and G5 at their own distances
+    assertEquals(3210, ShootOnTheMove.calculateBackward(0.63, 0, 0).targetRpm, 1e-9);
+    assertEquals(3310, ShootOnTheMove.calculateBackward(0.74, 0, 0).targetRpm, 1e-9);
+    assertEquals(3320, ShootOnTheMove.calculateBackward(0.79, 0, 0).targetRpm, 1e-9);
+    assertEquals(3230, ShootOnTheMove.calculateBackward(0.83, 0, 0).targetRpm, 1e-9);
+    assertEquals(97.1, ShootOnTheMove.calculateBackward(0.83, 0, 0).hoodDeg, 1e-9);
   }
 
   @Test
