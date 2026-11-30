@@ -27,7 +27,7 @@ public class BackwardFarTableTest {
   @Test
   public void calibratedNearShotsAreUnchanged() {
     assertEquals(3180, ShootOnTheMove.calculateBackward(0.63, 0, 0).targetRpm, 1e-9);
-    assertEquals(3230, ShootOnTheMove.calculateBackward(0.73, 0, 0).targetRpm, 1e-9);
+    assertEquals(3260, ShootOnTheMove.calculateBackward(0.73, 0, 0).targetRpm, 1e-9); // 30 Nov volleys: +30
     assertEquals(3390, ShootOnTheMove.calculateBackward(0.81, 0, 0).targetRpm, 1e-9);
   }
 

@@ -30,4 +30,12 @@ public class AimTrimTest {
     assertEquals(0, ShooterControl.movingHoodTrimDeg(1.0, 0), 1e-9); // Standing shots keep the table's
     assertEquals(0, ShooterControl.movingHoodTrimDeg(Double.NaN, 0.5), 1e-9);
   }
+
+  @Test
+  public void backwardVolleyTrimIsWheelSpeedTheOtherWay() {
+    // -2.4 deg, the first ball's without a tuned spot, is 120 rpm more; a positive trim is less speed
+    assertEquals(120, ShooterControl.backwardTrimRpm(-2.4), 1e-9);
+    assertEquals(-50, ShooterControl.backwardTrimRpm(1), 1e-9);
+    assertEquals(0, ShooterControl.backwardTrimRpm(0), 0);
+  }
 }

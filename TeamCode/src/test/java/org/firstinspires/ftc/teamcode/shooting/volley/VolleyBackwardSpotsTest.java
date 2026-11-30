@@ -75,7 +75,7 @@ public class VolleyBackwardSpotsTest {
     assertEquals(later, Robot.volleyTrimDeg(-2, true, false, false), 0);
     // None set
     assertEquals(backFirst, Robot.volleyTrimDeg(Double.NaN, true, true, true), 0);
-    assertEquals(185, -VolleyConstants.VOLLEY_BACKWARD_RPM_PER_TRIM_DEG * backFirst, 1e-9); // B3's first balls
+    assertEquals(120, -VolleyConstants.VOLLEY_BACKWARD_RPM_PER_TRIM_DEG * backFirst, 1e-9); // B1-B4's first balls
     assertEquals(later, Robot.volleyTrimDeg(Double.NaN, false, false, false), 0);
   }
 }

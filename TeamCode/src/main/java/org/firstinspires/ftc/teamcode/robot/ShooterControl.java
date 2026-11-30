@@ -76,8 +76,7 @@ final class ShooterControl {
       // No Cell in view means no shot table to read, so go for the top speed
       robot.shooter.setTargetRpm(ShooterTuning.RPM_OVERRIDE > 0
           ? ShooterTuning.RPM_OVERRIDE
-          : aim == null ? robot.shooter.getMaxRpm()
-          : aimRpm + robot.rpmTrim + tableRpmOffset(aim) + volleyBoostRpm(aim),
+          : aim == null ? robot.shooter.getMaxRpm() : shotRpm(aim),
           ShooterTuning.RPM_OVERRIDE > 0 ? 0.0 : rpmRate);
     } else if (fullPower) {
       if (ShooterTuning.RPM_OVERRIDE > 0) {
@@ -92,7 +91,7 @@ final class ShooterControl {
       // Already at the speed RT would ask for, so a shot doesn't wait on spin-up (0.8 s from idle)
       robot.shooter.setShooterState(ShooterState.AIM);
       robot.shooter.setTargetRpm(ShooterTuning.RPM_OVERRIDE > 0 ? ShooterTuning.RPM_OVERRIDE
-          : aimRpm + robot.rpmTrim + tableRpmOffset(aim) + volleyBoostRpm(aim) + volleyBackwardRpm(aim),
+          : shotRpm(aim),
           ShooterTuning.RPM_OVERRIDE > 0 ? 0.0 : rpmRate);
     } else if (shotJustLost && FireConstants.PRESPIN_ON
         && robot.shooter.getShooterState() == ShooterState.AIM) {
@@ -243,9 +242,22 @@ final class ShooterControl {
     return robot.volley.trimDeg(robot.fireControl.volleyFeedGate.ballsLeft() == 0, backward);
   }
 
+  /**
+   * The wheel speed for this shot, while it is aimed and while the wheels spin up for it. One sum for both: until
+   * 30 Nov the aimed one left out the backward volley's trim, so the wheels spun up with it, dropped it as the
+   * volley started, and Volley Tuning's backward search changed a trim that never reached the wheels.
+   */
+  private double shotRpm(Aim aim) {
+    return aimRpm + robot.rpmTrim + tableRpmOffset(aim) + volleyBoostRpm(aim) + volleyBackwardRpm(aim);
+  }
+
   /** A backward volley's trim, as wheel speed: its hood follows the table, and its range comes from the RPM. */
   private double volleyBackwardRpm(Aim aim) {
-    return volleyAim(aim) && aim.backward
-        ? -VolleyConstants.VOLLEY_BACKWARD_RPM_PER_TRIM_DEG * volleyTrimDeg(true) : 0;
+    return volleyAim(aim) && aim.backward ? backwardTrimRpm(volleyTrimDeg(true)) : 0;
+  }
+
+  /** Wheel speed a backward volley's trim adds: less trim, as for a flatter hooded ball, is more speed. */
+  static double backwardTrimRpm(double trimDeg) {
+    return -VolleyConstants.VOLLEY_BACKWARD_RPM_PER_TRIM_DEG * trimDeg;
   }
 }
