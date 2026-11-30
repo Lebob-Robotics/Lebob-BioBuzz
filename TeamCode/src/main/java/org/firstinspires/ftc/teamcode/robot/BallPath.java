@@ -135,7 +135,7 @@ final class BallPath {
     IndexerState indexerCommand = indexerCommand(ejecting, fireRequested, feeding, loadTrigger,
         robot.holdFire || fire.loadingShooter.blocksSpin(), full);
     indexerCommand = packedLoad(indexerCommand, stackPacked || (!robot.autonomous && DriverConstants.LOAD_LAST_ROLLER_COASTS));
-    indexerCommand = autoStage(indexerCommand, robot.autonomous);
+    indexerCommand = autoStage(indexerCommand, robot.autonomous && fire.feedGate.feedStarts() > 0);
     indexerCommand = agitated(indexerCommand, robot.autonomous && robot.autoIndexerPaused, robot.autoIndexerReverse);
     indexerCommand = packedLoad(indexerCommand, autoLoadCoasts(robot.autonomous, fireRequested));
     if (!ejecting && (fire.loadingShooter.clearing() || (loading && !fire.loadingShooter.canLoad())
@@ -250,6 +250,10 @@ final class BallPath {
   /**
    * In the auto the last roller keeps bringing balls up between shots, against the held-back feeder, as loading does:
    * stopped (STAGE), the next ball never reached the feeder in the 0.2-0.4 s feed pulses.
+   *
+   * <p>The caller asks for it only once the volley's first ball has been fed. Before that, with the feeder held and
+   * the aim still settling, the last roller pushed a ball out 0.5 s early in three of 30 Nov's four Solo Auto runs (a
+   * flywheel dip with no feed): the first shot's miss, and a ball the count never saw.
    */
   static IndexerState autoStage(IndexerState command, boolean autonomous) {
     return autonomous && command == IndexerState.STAGE ? IndexerState.LOAD : command;

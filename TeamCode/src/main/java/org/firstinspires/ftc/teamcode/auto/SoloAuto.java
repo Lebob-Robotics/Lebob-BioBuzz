@@ -258,8 +258,9 @@ public abstract class SoloAuto extends BaseAuto<SoloSequence.Step, SoloSequence>
       case SHOOT_PARK: // Back off the wall to the park, turning to the Cell
         lineTo(here, poseOf(plan.parkedSpot(alliance)));
         break;
-      case PARKED: // Held off our wall: square to it, or where the park volley was shot
+      case PARKED: // Held off our wall: square to it, or where the park volley was shot. Pushed off, it drives back
         follower.hold(poseOf(plan.parkedSpot(alliance)));
+        holdPark(plan.parkedSpot(alliance));
         break;
     }
   }

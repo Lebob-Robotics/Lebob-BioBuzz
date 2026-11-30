@@ -60,6 +60,8 @@ public abstract class BaseAuto<S extends Enum<S>, P extends AutoPlan<S>> extends
   private boolean shotLastLoop; // The volley's settings are picked only before it starts, never mid-burst
   private double speedMps;
   private double stepStartS;
+  /** Parked: the spot ({x, y} field metres) held at full strength instead of Pedro's hold; null in any other step. */
+  private double[] parkHold;
 
   protected BaseAuto(Alliance alliance) {
     this.alliance = alliance;
@@ -191,6 +193,9 @@ public abstract class BaseAuto<S extends Enum<S>, P extends AutoPlan<S>> extends
     localizer.set(pose.xM, pose.yM, pose.headingRad, velocity[0], velocity[1], velocity[2]);
     speedMps = Math.hypot(velocity[0], velocity[1]);
     follower.update();
+    if (parkHold != null) {
+      return ParkHold.powers(pose, velocity, parkHold[0], parkHold[1]);
+    }
     return drivetrain.powers();
   }
 
@@ -223,6 +228,7 @@ public abstract class BaseAuto<S extends Enum<S>, P extends AutoPlan<S>> extends
     plan.update(t, stepArrived(), ballLeft, robot.isFeederEmpty(), robot.isStackFull());
     if (plan.takeNewStep()) {
       stepStartS = t;
+      parkHold = null;
       startStep(plan.step());
     }
     shotLastLoop = plan.shoot(t);
@@ -262,6 +268,15 @@ public abstract class BaseAuto<S extends Enum<S>, P extends AutoPlan<S>> extends
   protected void lockHeading(double headingRad) {
     robot.setAutoHeading(headingRad);
     Logger.recordOutput("Auto/HeadingTarget", headingRad);
+  }
+
+  /**
+   * Parked on this spot (field {x, y, heading}): held at full strength ({@link ParkHold}), square by the heading
+   * lock, until the next step or the auto's end.
+   */
+  protected void holdPark(double[] spot) {
+    parkHold = new double[] {spot[0], spot[1]};
+    lockHeading(spot[2]);
   }
 
   /** A straight drive to the end's heading: turning on the way, or facing it from the start. */
