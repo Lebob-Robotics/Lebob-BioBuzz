@@ -164,8 +164,6 @@ final class BallPath {
     if (indexerRetry.paused() || beamUnjam.paused()) {
       indexerCommand = robot.autonomous || beamUnjam.paused() ? IndexerState.EJECT : IndexerState.STOP;
     }
-    indexerPower = volleyGapPower(indexerCommand,
-        fire.volleyShot && enabledShot && fire.feedGate.feedStarts() > 0, indexerPower);
     if (indexerRetry.fullPower()) { indexerPower = 1.0; }
     indexerPower = loadingIndexerPower(indexerCommand, loading, robot.autonomous, indexerPower);
     robot.indexer.setIndexerState(indexerCommand, indexerPower);
@@ -268,15 +266,6 @@ final class BallPath {
    */
   static boolean autoLoadCoasts(boolean autonomous, boolean fireRequested) {
     return autonomous && !fireRequested && DriverConstants.LOAD_LAST_ROLLER_COASTS;
-  }
-
-  /**
-   * Between a volley's feeds the indexer eases to VOLLEY_GAP_INDEXER_POWER, so the stack does not push the next ball
-   * past the held feeder behind the one that just left. Feeds, and the staging before the first one, keep their power.
-   */
-  static double volleyGapPower(IndexerState command, boolean volleyUnderWay, double power) {
-    boolean betweenFeeds = command == IndexerState.STAGE || command == IndexerState.LOAD;
-    return volleyUnderWay && betweenFeeds ? Math.min(power, VolleyConstants.VOLLEY_GAP_INDEXER_POWER) : power;
   }
 
   /** The auto's agitation pauses only loading: a feed, an eject or a stop goes on as commanded. */
