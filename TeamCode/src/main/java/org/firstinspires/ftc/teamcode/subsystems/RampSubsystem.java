@@ -17,7 +17,9 @@ import org.firstinspires.ftc.teamcode.hardware.OptionalHardware;
 public class RampSubsystem extends SubsystemBase {
   /** The pulse the Hub sends for each, found with Ramp Servo Check after the arm was refitted on the spline. */
   public static double STOWED_US = 1490;
-  public static double DEPLOYED_US = 475; // 2 degrees nearer the ground than 490 (7.4 us a degree), past the REV servo's rated 500-2500 us
+  // Just past the REV servo's rated 500-2500 us. At 475 (30 Nov, for 2 degrees lower) the ramp stopped stowing and
+  // deploying properly
+  public static double DEPLOYED_US = 490;
   /**
    * The pulse that setPosition's 0 and 1 send. Wider than the SDK's default 600-2400, which can't reach deployed, and
    * than the servo's rated 500-2500.
