@@ -60,6 +60,10 @@ public final class VolleyConstants {
   // one, which the indexer's last roller brings up at VOLLEY_INDEXER_SCALE of it, so the gap opens 3x as fast as
   // the queue closes it
   public static double VOLLEY_FEED_POWER = 1.0;
+  // The least the feeder runs at in a volley, whatever a tuned spot or the tuner's search asks for. At the 0.6 the
+  // tuner was trying at spot 7 on 30 Nov, with the rollers behind at full power, balls sat in the beam at the last
+  // position for over a second without going through, and volleys ended with one or two balls out of four
+  public static double VOLLEY_MIN_FEED_POWER = 1.0;
   // Indexer power while a ball feeds, as a share of the feeder's. Between balls the indexer stages the rest of the
   // stack at full power against its stopped last roller, so the next ball is always there. Lower shares left feed
   // pulses empty and slowed the volley. The auto already runs full

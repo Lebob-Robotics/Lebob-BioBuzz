@@ -33,7 +33,8 @@ final class VolleyConfig {
   double headingTrimDeg() { return headingTrimDeg; }
 
   double feedPower() {
-    return Double.isNaN(feedPower) ? VolleyConstants.VOLLEY_FEED_POWER : feedPower;
+    double asked = Double.isNaN(feedPower) ? VolleyConstants.VOLLEY_FEED_POWER : feedPower;
+    return Math.max(asked, VolleyConstants.VOLLEY_MIN_FEED_POWER);
   }
 
   double indexerPower() {
