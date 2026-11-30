@@ -39,3 +39,11 @@ changing at about 11:30, BeamBreakB all day), so the wedged-ball unjam never ran
 early rollers: 191 of the 412 ball rows are UNSEEN. Of the balls fired, spot 7 went 42/75 IN and spot 12 72/146. Treat these
 sessions as a stalled feed, not as a tuning result. The Hub copy is backed up as
 `/sdcard/FIRST/VolleyTuning_v3_backup_20261129.csv`.
+
+`VolleyTuning_v3_2026-11-30.csv` is the Hub's CSV after the 30 Nov session (`20261130_150114`, 188 ball rows), with
+both beam breaks back on: spots 7, 8, 9 and 12. Read as the robot reads it, spot 12 is newly confirmed (feed 0.8,
+trims +1.0 first and +2.5 later, 60% in) and spot 9 stays confirmed at the same settings (78% in, was 86%). Spots 7
+and 8 are still not confirmed: several of their volleys ended with a ball left in the robot and were skipped with
+Circle, which saves them unseen. The Hub copy is backed up as `/sdcard/FIRST/VolleyTuning_v3_backup_20261130.csv`,
+and the unit tests read the same file as `TeamCode/src/test/resources/volley/VolleyTuning_20261130.csv`. The
+session's log is `VolleyTuning_log_20261130_150115_032.rlog` (39 MB, in `sotm-tools/logs`, not in git).

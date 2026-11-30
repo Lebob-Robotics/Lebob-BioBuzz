@@ -16,12 +16,12 @@ import org.firstinspires.ftc.teamcode.field.Cell;
 import org.firstinspires.ftc.teamcode.shooting.volley.VolleyAutoTuner.Settings;
 import org.junit.Test;
 
-/** The scoring auto shoots with Volley Tuning's spots: the 15 Nov competition file. */
+/** The scoring auto shoots with Volley Tuning's spots: the Hub's file after the 30 Nov session. */
 public class AutoVolleySettingsTest {
   static VolleySettings comp() throws Exception {
     List<String> lines = new ArrayList<>();
     try (BufferedReader in = new BufferedReader(new InputStreamReader(
-        AutoVolleySettingsTest.class.getResourceAsStream("/volley/VolleyTuning_20261115.csv"), "UTF-8"))) {
+        AutoVolleySettingsTest.class.getResourceAsStream("/volley/VolleyTuning_20261130.csv"), "UTF-8"))) {
       for (String l = in.readLine(); l != null; l = in.readLine()) { lines.add(l); }
     }
     return VolleySettingsAccess.fromLines(lines);
