@@ -35,7 +35,7 @@ public class IndexerSubsystem extends StatePowerSubsystem<IndexerSubsystem.Index
   private final CrServo indexerServo3;
 
   public enum IndexerState {
-    STOP, LOAD, STAGE, FEED, EJECT
+    STOP, LOAD, STAGE, FEED, FEED_ALONE, EJECT
   }
 
   public IndexerSubsystem(HardwareMap hardwareMap) {
@@ -64,6 +64,8 @@ public class IndexerSubsystem extends StatePowerSubsystem<IndexerSubsystem.Index
         return new double[] {0.0, 0.0};
       case FEED:
         return new double[] {feed, feed};
+      case FEED_ALONE: // The last roller feeds its ball; the balls behind stay where they are
+        return new double[] {0.0, feed};
       case EJECT:
         return new double[] {-EJECT_POWER, -EJECT_POWER};
       default:

@@ -137,6 +137,17 @@ public class IndexerControlTest {
   }
 
   @Test
+  public void aVolleysFirstBallIsFedAlone() {
+    assertEquals(IndexerState.FEED_ALONE, BallPath.firstBallAlone(IndexerState.FEED, true, 0.0));
+    assertEquals(IndexerState.FEED_ALONE, BallPath.firstBallAlone(IndexerState.FEED, true, 0.39));
+    assertEquals("A first ball that needs the push gets it", IndexerState.FEED,
+        BallPath.firstBallAlone(IndexerState.FEED, true, 0.40));
+    assertEquals("Later balls feed as before", IndexerState.FEED, BallPath.firstBallAlone(IndexerState.FEED, false, 0.0));
+    assertEquals(IndexerState.STAGE, BallPath.firstBallAlone(IndexerState.STAGE, true, 0.0));
+    assertEquals(IndexerState.EJECT, BallPath.firstBallAlone(IndexerState.EJECT, true, 0.0));
+  }
+
+  @Test
   public void agitationPausesOnlyLoading() {
     assertEquals(IndexerState.STOP, BallPath.agitated(IndexerState.LOAD, true));
     assertEquals(IndexerState.LOAD, BallPath.agitated(IndexerState.LOAD, false));

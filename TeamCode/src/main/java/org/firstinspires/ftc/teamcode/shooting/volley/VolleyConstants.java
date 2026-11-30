@@ -83,6 +83,12 @@ public final class VolleyConstants {
   // pushed again, until it moves. With beam breaks: a ball blocking the beam (a free one clears it in 0.25-0.5 s).
   // Without them: a feed with no ball leaving, by the flywheel dip
   public static boolean UNJAM_ON = true;
+  // A volley's first ball is fed with the upstream rollers stopped, for at most VOLLEY_FIRST_ALONE_MAX_S. Loading
+  // packs the stack against the last roller, and ball 2 followed ball 1 through 0.15-0.2 s behind it, before the
+  // gate could close: uncounted, and long (30 Nov Volley Tuning: ball 2 long in 16 of 32 volleys with a ball
+  // uncounted, 0 of 15 with all four counted). A first ball leaves 0.15-0.48 s after its feed starts
+  public static boolean VOLLEY_FIRST_ALONE = true;
+  public static double VOLLEY_FIRST_ALONE_MAX_S = 0.40;
   public static double UNJAM_AFTER_S = 1.0;
   public static double VOLLEY_FEED_PULSE_S = 0.30;
   public static double VOLLEY_FEED_PAUSE_S = 0.20;

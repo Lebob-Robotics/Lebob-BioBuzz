@@ -18,6 +18,7 @@ final class BallPath {
   private final Robot robot;
 
   private final IndexerRetry indexerRetry = new IndexerRetry();
+  private double firstFeedAtS = Double.NaN; // When this volley's first feed started; NaN outside one
   private final IndexerRetry beamUnjam = new IndexerRetry(VolleyConstants.UNJAM_AFTER_S);
   boolean intakeOn = true;
   private boolean wasFull = false;
@@ -142,6 +143,13 @@ final class BallPath {
         || (robot.spinOnlyOnFire && enabledShot && !feeding && fire.feedGate.feedStarts() == 0))) {
       indexerCommand = IndexerState.STOP;
     }
+    boolean firstBallPending = fire.volleyShot && enabledShot && fire.volleyFeedGate.ballsLeft() == 0;
+    if (!firstBallPending) {
+      firstFeedAtS = Double.NaN;
+    } else if (indexerCommand == IndexerState.FEED && Double.isNaN(firstFeedAtS)) {
+      firstFeedAtS = robot.clock.seconds();
+    }
+    indexerCommand = firstBallAlone(indexerCommand, firstBallPending, robot.clock.seconds() - firstFeedAtS);
     // Retry only after a volley has actually started. All release, clearance and shot gates still apply. Only in the
     // auto, where it backs a stuck ball off: the indexer's motors push the stack through on their own, and in
     // TeleOp and Volley Tuning its stop every 1.5 s only held the stack up
@@ -255,6 +263,13 @@ final class BallPath {
    * the aim still settling, the last roller pushed a ball out 0.5 s early in three of 30 Nov's four Solo Auto runs (a
    * flywheel dip with no feed): the first shot's miss, and a ball the count never saw.
    */
+  /** A volley's first ball goes out with the balls behind it held still, so the second can't follow it through. */
+  static IndexerState firstBallAlone(IndexerState command, boolean firstBallPending, double sinceFirstFeedS) {
+    boolean alone = VolleyConstants.VOLLEY_FIRST_ALONE && firstBallPending && command == IndexerState.FEED
+        && sinceFirstFeedS < VolleyConstants.VOLLEY_FIRST_ALONE_MAX_S;
+    return alone ? IndexerState.FEED_ALONE : command;
+  }
+
   static IndexerState autoStage(IndexerState command, boolean autonomous) {
     return autonomous && command == IndexerState.STAGE ? IndexerState.LOAD : command;
   }
