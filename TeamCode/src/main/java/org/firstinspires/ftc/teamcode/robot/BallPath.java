@@ -18,6 +18,7 @@ final class BallPath {
   private final Robot robot;
 
   private final IndexerRetry indexerRetry = new IndexerRetry();
+  private double intakeForwardS = Double.NEGATIVE_INFINITY; // When the intake last ran forward
   private double firstFeedAtS = Double.NaN; // When this volley's first feed started; NaN outside one
   private final IndexerRetry beamUnjam = new IndexerRetry(VolleyConstants.UNJAM_AFTER_S);
   boolean intakeOn = true;
@@ -130,8 +131,9 @@ final class BallPath {
     intakeOn = intakeWanted;
     boolean fullNow = full || fourthBall.fourCounted();
     // TeleOp, full and not shooting: the intake runs backward, so a 5th ball is pushed away
+    if (robot.intake.getIntakeState() == IntakeState.INTAKE) { intakeForwardS = nowS; }
     boolean rejecting = DriverConstants.FULL_INTAKE_REVERSES && fullNow && !robot.autonomous && !robot.tuningMode
-        && !fireRequested;
+        && !fireRequested && reverseAllowed(nowS - intakeForwardS);
     robot.intake.setIntakeState(intakeCommand(fullNow, ejecting, intakeWanted, rejecting));
     boolean feeding = enabledShot && (!aiming || ready);
     // Full power, a volley's feed too: its indexer share (0.75) left balls sitting 3-6 s with the feed running
@@ -254,6 +256,11 @@ final class BallPath {
    */
   static IntakeState intakeCommand(boolean full, boolean ejecting, boolean wanted) {
     return intakeCommand(full, ejecting, wanted, false);
+  }
+
+  /** The intake stops first and reverses only once it has spun down: no straight forward-to-backward on its gears. */
+  static boolean reverseAllowed(double sinceForwardS) {
+    return sinceForwardS >= DriverConstants.FULL_INTAKE_REVERSE_AFTER_S;
   }
 
   /** As above; rejecting, a full stack's intake runs backward instead of stopping. */

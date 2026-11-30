@@ -7,6 +7,8 @@ import com.bylazar.configurables.annotations.Configurable;
 public final class DriverConstants {
   // TeleOp with 4 balls in: the intake runs backward (not while shooting) and the controller pulses the whole time
   public static boolean FULL_INTAKE_REVERSES = true;
+  // The intake sits stopped this long before that reverse, to spin down first
+  public static double FULL_INTAKE_REVERSE_AFTER_S = 0.5;
   private DriverConstants() {}
 
   // TeleOp's Driver Station: false shows the driver's few lines (shot, aim, power, problems); true every subsystem's
