@@ -58,7 +58,35 @@ if [ "$force" = 0 ]; then
   fi
 fi
 
+# Sloth stamps each upload with the hub's clock, and when the app starts it deletes an upload stamped before the app
+# was installed. The hub has no clock battery: until a Driver Station connects it reads a date long past, so a deploy
+# then is dropped at the next restart and the robot runs the installed app's old code (1 Dec: a 26 Nov intake
+# direction came back). Both times below are the hub's own, in its timezone, so they compare as text
+installed="$("$ADB" -s "$SERIAL" shell 'dumpsys package com.qualcomm.ftcrobotcontroller' | tr -d '\r' \
+  | sed -n 's/^ *lastUpdateTime=//p' | head -n 1)"
+hub_now="$("$ADB" -s "$SERIAL" shell 'date "+%Y-%m-%d %H:%M:%S"' | tr -d '\r')"
+if [ -n "$installed" ] && [[ ! "$hub_now" > "$installed" ]]; then
+  echo "The hub's clock reads $hub_now, before the app was installed ($installed)."
+  echo "A deploy now would be deleted at the next restart. Connect the Driver Station (it sets the clock), then deploy."
+  exit 1
+fi
+
 # Pins Sloth's adb calls to the hub when another device is plugged in
 export ANDROID_SERIAL="$SERIAL"
 ./gradlew :TeamCode:deploySloth --offline "$@"
-echo "Deployed in ${SECONDS} s."
+
+# The upload must be stamped after the install, or the next restart deletes it. Sloth stamps it as it loads
+uploaded=""
+for _ in 1 2 3 4 5; do
+  # shellcheck disable=SC2016 # expands on the hub
+  uploaded="$("$ADB" -s "$SERIAL" shell 'f=$(ls -t /sdcard/FIRST/dairy/sloth/*.jar 2>/dev/null | head -n 1);
+    [ -n "$f" ] && stat -c %y "$f"' | tr -d '\r' | cut -c1-19)"
+  if [ -n "$uploaded" ] && [[ "$uploaded" > "$installed" ]]; then break; fi
+  sleep 1
+done
+if [ -z "$uploaded" ] || [[ ! "$uploaded" > "$installed" ]]; then
+  echo "DEPLOY WILL NOT SURVIVE A RESTART: the upload is stamped '${uploaded:-missing}', not after the install"
+  echo "($installed). Check the hub's clock (now $hub_now) and deploy again."
+  exit 1
+fi
+echo "Deployed in ${SECONDS} s. Stamped $uploaded, after the install ($installed): it survives a restart."
