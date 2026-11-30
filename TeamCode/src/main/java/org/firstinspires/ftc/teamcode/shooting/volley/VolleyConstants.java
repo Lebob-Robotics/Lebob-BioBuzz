@@ -41,13 +41,14 @@ public final class VolleyConstants {
   // trim as a steeper hooded ball goes shorter: the search's 1 deg step is 50 RPM, its 0.5 resolution 25, its
   // +-4 deg limit +-200
   public static double VOLLEY_BACKWARD_RPM_PER_TRIM_DEG = 50;
-  // A backward volley's trims without a confirmed backward spot. From Volley Tuning's B1-B4 on 30 Nov, whose 476
-  // balls were all fired at the table's RPM whatever trim was logged (the trim only reached the wheels from then on,
-  // ShooterControl.shotRpm). First balls leave about 75 rpm slower than balls 2-4, which the recovery overshoots
-  // into, and landed short: 74 short, 35 in, 11 long. By where short and long split around the opening (half-depth
-  // 90 rpm) they need 140 rpm more, 120 over the table now that BackwardShotConstants has its part: +60 at 0.40 and
-  // 0.64 m, +145 at 0.74 m. Balls 2-4 are centred on the table after that change, so 0. The earlier -3.7 and -1.0
-  // came from 15 Nov's B3 volleys, read as if the trim had been fired
+  // A backward volley's trims without a confirmed backward spot, from Volley Tuning's B1-B4 on 30 Nov. Until that
+  // evening the trim only reached the wheels while they spun up (ShooterControl.shotRpm), so the afternoon's 476
+  // balls were all fired at the table's RPM. First balls leave about 75 rpm slower than balls 2-4, which the recovery
+  // overshoots into, and at the table's RPM landed short (74 short, 35 in, 11 long). At B4 with the trim live they
+  // turned from short to long at about 3430 rpm, 120 over the table, and scored 7 of 26 there against 1 of 17 below
+  // and 1 of 18 above: a first ball is poor everywhere, but best at -2.4. Balls 2-4 scored best at the table's RPM
+  // (see BackwardShotConstants), so 0. The earlier -3.7 and -1.0 came from 15 Nov's B3 volleys, read as if the trim
+  // had been fired
   public static double VOLLEY_BACKWARD_FIRST_BALL_TRIM_DEG = -2.4;
   public static double VOLLEY_BACKWARD_LATER_BALL_TRIM_DEG = 0;
   // Launch angle added for the first ball and for balls 2-4, used only without Volley Tuning's CSV. The medians of
