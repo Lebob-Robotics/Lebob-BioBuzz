@@ -58,4 +58,6 @@ public final class DriverConstants {
   public static int COUNTED_SHOT_MAX_BALLS = 4;
   // It gives up this long after the last click or ball out: the robot is empty, or there is no shot from here
   public static double COUNTED_SHOT_TIMEOUT_S = 4.0;
+  // A stick pushed past this ends it and hands the drive back: the driver means to go
+  public static double COUNTED_SHOT_TAKEOVER_STICK = 0.5;
 }

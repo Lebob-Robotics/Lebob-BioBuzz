@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.robot;
 /**
  * The touchpad's counted shot: each click asks for one more ball, and the robot holds its spot and shoots that many
  * as RB's volley does, at the volley's pace, stopping the feed once that many have left. For a Hive a few balls from tipping, where RT's whole load would
- * waste the rest. Clicks during the shot add to it. RT, RB, B or X end it, as does
+ * waste the rest. Clicks during the shot add to it. RT, RB, B, X or a stick pushed to drive end it, as does
  * {@link DriverConstants#COUNTED_SHOT_TIMEOUT_S} with no click and no ball out (an empty robot, or no shot from here).
  */
 final class CountedShot {
@@ -16,7 +16,7 @@ final class CountedShot {
 
   /**
    * @param pressed the touchpad is down
-   * @param cancel  the driver took over (RT, RB, B or X)
+   * @param cancel  the driver took over (RT, RB, B, X or the sticks)
    */
   Event update(double nowS, boolean pressed, boolean cancel) {
     boolean click = pressed && !wasPressed;
@@ -43,6 +43,15 @@ final class CountedShot {
       left--;
       lastEventS = nowS;
     }
+  }
+
+  /**
+   * The driver means to drive: a stick past {@link DriverConstants#COUNTED_SHOT_TAKEOVER_STICK}. Lower and a thumb
+   * resting on the stick ended the shot.
+   */
+  static boolean sticksTakeOver(double leftX, double leftY, double rightX) {
+    return Math.hypot(leftX, leftY) > DriverConstants.COUNTED_SHOT_TAKEOVER_STICK
+        || Math.abs(rightX) > DriverConstants.COUNTED_SHOT_TAKEOVER_STICK;
   }
 
   /** Balls still to shoot. While above 0 the robot aims and holds its spot. */

@@ -69,4 +69,11 @@ public class CountedShotTest {
     assertFalse(c.active());
     assertEquals(CountedShot.Event.NONE, c.update(t + 0.02, false, false)); // Says so once
   }
+
+  @Test public void aStickPushedToDriveTakesOverButARestingThumbDoesNot() {
+    assertFalse(CountedShot.sticksTakeOver(0.2, -0.2, 0.3));
+    assertTrue(CountedShot.sticksTakeOver(0.0, -0.8, 0.0));
+    assertTrue(CountedShot.sticksTakeOver(0.4, 0.4, 0.0)); // A diagonal counts by how far the stick is out
+    assertTrue(CountedShot.sticksTakeOver(0.0, 0.0, -0.7));
+  }
 }

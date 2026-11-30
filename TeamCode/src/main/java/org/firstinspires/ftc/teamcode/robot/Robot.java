@@ -411,14 +411,16 @@ public class Robot {
   }
 
   /**
-   * The touchpad's counted shot: a click adds a ball (a short rumble says it counted), and RT, RB, B or X end it.
+   * The touchpad's counted shot: a click adds a ball (a short rumble says it counted), and RT, RB, B, X or a stick
+   * pushed to drive end it.
    * A longer rumble says it gave up with balls still asked for.
    *
    * @return whether balls are still to be shot, so the robot aims and holds its spot
    */
   private boolean updateCountedShot(double fireTrigger) {
     boolean free = buttonsFree() && !autonomous;
-    boolean cancel = !free || fireTrigger > TRIGGER_PRESSED || rbHeld || driver.b || driver.x;
+    boolean cancel = !free || fireTrigger > TRIGGER_PRESSED || rbHeld || driver.b || driver.x
+        || CountedShot.sticksTakeOver(driver.left_stick_x, driver.left_stick_y, driver.right_stick_x);
     CountedShot.Event event = countedShot.update(clock.seconds(), free && (driver.touchpad || physicalDriver.touchpad),
         cancel);
     if (event == CountedShot.Event.CLICK) {
