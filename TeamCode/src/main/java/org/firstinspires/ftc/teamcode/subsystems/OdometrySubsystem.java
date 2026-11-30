@@ -70,6 +70,15 @@ public class OdometrySubsystem extends SubsystemBase {
   static final double RESET_JUMP_RAD = Math.toRadians(15);
   private long lastReconfigureNanos;
   private int reconfigures;
+  /**
+   * init() asked for a reset and no read has shown it yet. Until one does, a good read can still be the pose from the
+   * OpMode before, and the reset can land with no bad read seen between: START 0.8 s after INIT set the start pose
+   * against such a read, and the Solo Auto drove 2.8 m across the field.
+   */
+  private boolean resetPending;
+  private long resetAskedNanos;
+  /** A reset that has not shown by now is not coming. */
+  static final double RESET_PENDING_MAX_S = 3.0;
 
   public OdometrySubsystem(HardwareMap hardwareMap) {
     pinpoint = OptionalHardware.find(hardwareMap, GoBildaPinpointDriver.class, HardwareNames.PINPOINT);
@@ -86,6 +95,8 @@ public class OdometrySubsystem extends SubsystemBase {
     configure();
     // Robot must be stationary during this call.
     pinpoint.resetPosAndIMU();
+    resetPending = true;
+    resetAskedNanos = System.nanoTime();
     lastGoodPose = ZERO_POSE;
     offsetXM = 0;
     offsetYM = 0;
@@ -181,11 +192,14 @@ public class OdometrySubsystem extends SubsystemBase {
       return;
     }
     Pose2D now = pinpoint.getPosition();
-    if (sawBadRead && cameBackReset(raw(lastGoodPose), raw(now))) {
+    if (isReset(sawBadRead, resetPending, raw(lastGoodPose), raw(now))) {
       Pose2D field = toField(lastGoodPose);
       lastGoodPose = now;
       setPose(field.getX(DistanceUnit.METER), field.getY(DistanceUnit.METER), field.getHeading(AngleUnit.RADIANS));
       resetsCaught++;
+    }
+    if (resetPending && (atZero(raw(now)) || (System.nanoTime() - resetAskedNanos) / 1e9 >= RESET_PENDING_MAX_S)) {
+      resetPending = false; // This read is from after the reset
     }
     sawBadRead = false;
     lastGoodPose = now;
@@ -195,9 +209,21 @@ public class OdometrySubsystem extends SubsystemBase {
     return new double[] {p.getX(DistanceUnit.METER), p.getY(DistanceUnit.METER), p.getHeading(AngleUnit.RADIANS)};
   }
 
+  /**
+   * This read shows a reset: it came back at zero from somewhere else, after bad reads or while init()'s reset is
+   * still to show (then with no bad read needed).
+   */
+  static boolean isReset(boolean sawBadRead, boolean resetPending, double[] before, double[] now) {
+    return (sawBadRead || resetPending) && cameBackReset(before, now);
+  }
+
+  private static boolean atZero(double[] now) {
+    return Math.hypot(now[0], now[1]) < RESET_NEAR_ZERO_M && Math.abs(Angles.normalize(now[2])) < RESET_NEAR_ZERO_RAD;
+  }
+
   /** {x, y, heading} in the Pinpoint's frame: before the bad reads, and now. */
   static boolean cameBackReset(double[] before, double[] now) {
-    boolean atZero = Math.hypot(now[0], now[1]) < RESET_NEAR_ZERO_M && Math.abs(Angles.normalize(now[2])) < RESET_NEAR_ZERO_RAD;
+    boolean atZero = atZero(now);
     boolean jumped = Math.hypot(now[0] - before[0], now[1] - before[1]) > RESET_JUMP_M
         || Math.abs(Angles.normalize(now[2] - before[2])) > RESET_JUMP_RAD;
     return atZero && jumped;

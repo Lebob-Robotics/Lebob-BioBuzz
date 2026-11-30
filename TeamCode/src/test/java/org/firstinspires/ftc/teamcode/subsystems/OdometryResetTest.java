@@ -30,4 +30,17 @@ public class OdometryResetTest {
     // Driving back over the start spot: near zero, but no jump
     assertFalse(OdometrySubsystem.cameBackReset(pose(0.08, 0.0, 2), pose(0.02, 0.0, 1)));
   }
+
+  @Test
+  public void catches30NovsResetWithNoBadRead() {
+    // Solo Auto, 30 Nov 12:23: START 0.8 s after INIT. The start pose was set against the teleop's last pose, and
+    // the next read was the reset's zero with the Pinpoint READY throughout
+    double[] before = pose(-1.58, 1.89, -48.4);
+    double[] after = pose(0.0, 0.0, 0.006);
+    assertTrue(OdometrySubsystem.isReset(false, true, before, after));
+    // Once init()'s reset has shown, a jump to zero with no bad read is not one
+    assertFalse(OdometrySubsystem.isReset(false, false, before, after));
+    // Waiting for the reset, the old pose read again is not it
+    assertFalse(OdometrySubsystem.isReset(false, true, before, pose(-1.58, 1.89, -48.4)));
+  }
 }
