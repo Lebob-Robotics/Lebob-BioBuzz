@@ -16,8 +16,8 @@ public class ShootAutoTest {
     assertEquals(-1.52, red[1], 1e-9);
     double[] zone = AutoField.LOADING_ZONE;
     double over = red[0] + half - zone[0];
-    assertEquals("as far over the zone's line as the other autos, stopped its loosest", AutoField.PARK_IN_ZONE_M,
-        over - ShootAuto.PARK_DONE_M, 1e-9);
+    // The other autos' EDGE_PARK is AutoField.PARK_IN_ZONE_M (9 cm) over, held there
+    assertEquals("5 cm over the zone's line, stopped its loosest", 0.05, over - ShootAuto.PARK_DONE_M, 1e-9);
     assertTrue("leaves most of the zone to a partner", over < 0.15);
     assertTrue("its side by our wall within the zone's depth", red[1] - half > zone[2] && red[1] - half < zone[3]);
     assertTrue("off our wall", red[1] - half > -AutoField.FIELD_HALF_M + 0.05);

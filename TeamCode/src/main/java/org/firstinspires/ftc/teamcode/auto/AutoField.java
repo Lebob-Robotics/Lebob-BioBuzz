@@ -136,14 +136,15 @@ public final class AutoField {
   public static final double[] LOADING_ZONE = {-1.22, -0.61, -FIELD_HALF_M, -FIELD_HALF_M + LOADING_ZONE_DEPTH_M};
   /**
    * How far the parked robot reaches over the loading zone's line (its tape counts as in the zone). Little, to leave
-   * the rest of the zone to a partner's park.
+   * the rest of the zone to a partner's park: under 0.10 leaves an 18 in partner 5 cm to spare. At 0.05 and 20 cm
+   * off the wall it was barely in (30 Nov).
    */
-  public static final double PARK_IN_ZONE_M = 0.05;
+  public static final double PARK_IN_ZONE_M = 0.09;
   /**
-   * {@link #EDGE_PARK}'s gap to our wall. At 0.10 the Solo Auto ended on the wall (30 Nov), which loses the park; at
-   * 0.20 the robot's side is still 8 cm inside the loading zone.
+   * {@link #EDGE_PARK}'s gap to our wall. At 0.10 the Solo Auto ended on the wall (30 Nov, stopped 7 cm off it by
+   * its own pose), which loses the park; at 0.20 it was barely in the zone. At 0.15 the robot's side is 13 cm inside.
    */
-  public static final double EDGE_PARK_WALL_GAP_M = 0.20;
+  public static final double EDGE_PARK_WALL_GAP_M = 0.15;
   /**
    * Where every auto parks (red): beside the loading zone at its rear end, reaching {@link #PARK_IN_ZONE_M} over its
    * line, {@link #EDGE_PARK_WALL_GAP_M} off our wall, square to it with the intake to it. The rear end as the last
