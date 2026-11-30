@@ -22,6 +22,10 @@ public final class ShotTuningSettings {
   // Front spots B passes over, as "5" or "1, 5". G5 was tuned on 29 Nov (3370 rpm, launch 56.0-70.5, middle 63.3,
   // 12/12 marked in at the middle), so the new session leaves it out
   public static String SKIP_FRONT_SPOTS = "5";
+  // Backward spots a carried-on session goes back to though their search reached CONFIRM or DONE, listed the same
+  // way. G4 sat in CONFIRM on 30 Nov after 101 balls, 22 in, which carrying on counted as found, so B never
+  // returned to it. Empty this once the spot is done
+  public static String REDO_BACK_SPOTS = "4";
 
   // ---- Backward spots: the cameras face away from the Cell, so the robot turns them to the Hive to move and to
   // check the spot, then turns around to shoot

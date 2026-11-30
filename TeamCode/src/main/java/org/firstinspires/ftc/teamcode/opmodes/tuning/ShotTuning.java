@@ -256,8 +256,8 @@ public class ShotTuning extends TuningOpMode {
         continue;
       }
       String phase = e.getValue().get(e.getValue().size() - 1).phase();
-      ("CONFIRM".equals(phase) || "DONE".equals(phase) ? found : inProgress)
-          .put(e.getKey(), TuningResume.summary(e.getValue()));
+      boolean finished = ("CONFIRM".equals(phase) || "DONE".equals(phase)) && !redo(e.getKey());
+      (finished ? found : inProgress).put(e.getKey(), TuningResume.summary(e.getValue()));
     }
     List<TuningResume.Ball> run = r.currentSearchRun();
     if (run.isEmpty() || !ShotTuningSettings.AUTO_SEARCH || (r.backward && !fromBackwardTable(run.get(0)))) {
@@ -622,6 +622,15 @@ public class ShotTuning extends TuningOpMode {
         ? String.format(Locale.US, "  %d misses marked the other way than the setting moves", search.contrary()) : "";
     return String.format(Locale.US, "%s %.2f m: %s, %s, %d/%d in%s%s", searchKey, searchDistM, phase, what,
         search.scored(), search.balls(), warn, contrary);
+  }
+
+  /** A backward spot in {@link ShotTuningSettings#REDO_BACK_SPOTS}: carried on, it is still to do. */
+  static boolean redo(String key) {
+    boolean[] redo = TuningResume.skipped(ShotTuningSettings.REDO_BACK_SPOTS, BACKWARD_SPOTS);
+    for (int i = 0; i < redo.length; i++) {
+      if (redo[i] && TuningResume.key(true, i).equals(key)) { return true; }
+    }
+    return false;
   }
 
   /** {@link ShotTuningSettings#SKIP_FRONT_SPOTS} by spot: B passes over these. */
