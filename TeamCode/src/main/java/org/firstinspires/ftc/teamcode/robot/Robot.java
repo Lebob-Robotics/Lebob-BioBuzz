@@ -101,6 +101,7 @@ public class Robot {
   private final ShotHoldover rbHoldover = new ShotHoldover();
   private boolean rtHeld = false; // RT as the robot acts on it: held over a feed in progress
   private boolean rbHeld = false; // The same for RB
+  final CountedShot countedShot = new CountedShot(); // The touchpad: one aimed standing ball per click
   boolean holdFire;
   boolean spinOnlyOnFire;
   final ElapsedTime clock = new ElapsedTime();
@@ -340,13 +341,14 @@ public class Robot {
 
     double fireTrigger = fireTrigger();
     boolean holdShot = rbHeld && !tuningMode;
+    boolean counted = updateCountedShot(fireTrigger);
     volleyRequested = volleyRequested(rbHeld || scriptedVolley, fireTrigger, forceAim,
         tuningMode, VolleyConstants.VOLLEY_ON_RT);
     boolean shootAll = fireTrigger > TRIGGER_PRESSED || holdShot || scriptedVolley;
     boolean oneBallHeld = rbHeld || scriptedOneBall;
     boolean oneBall = tuningMode && oneBallHeld && fireTrigger <= TRIGGER_PRESSED; // RT wins
-    boolean aiming = shootAll || oneBallHeld || forceAim;
-    driveControl.updateHoldAnchor(holdShot, pose);
+    boolean aiming = shootAll || oneBallHeld || forceAim || counted;
+    driveControl.updateHoldAnchor(holdShot || counted, pose); // A counted shot stays on its spot, as RB's does
     times.aim = System.nanoTime();
     Aim aim = aimSelector.aimAtCell(pose, velocity, nowNanos, aiming);
     times.aimed = System.nanoTime();
@@ -372,7 +374,12 @@ public class Robot {
     times.drive = System.nanoTime();
     driveControl.update(aiming, aim, lockRateRadPerSec, pose, velocity);
     times.driveSet = System.nanoTime();
-    fireControl.updateFeed(shootAll, oneBall, aim, pose, velocity);
+    // A counted ball is always an aimed one: with no Cell in view it waits, where RT would shoot blind
+    boolean countedBall = countedShot.feedHeld() && aim != null;
+    fireControl.updateFeed(shootAll, oneBall || countedBall, aim, pose, velocity);
+    if (countedBall && fireControl.feedGate.ballLeft()) {
+      countedShot.ballOut(clock.seconds());
+    }
     times.feed = System.nanoTime();
     ballPath.update(aiming, fireControl.aimedFeed || fireControl.manualReady);
     times.feedSet = System.nanoTime();
@@ -402,13 +409,33 @@ public class Robot {
     times.record();
   }
 
+  /**
+   * The touchpad's counted shot: a click adds a ball (a short rumble says it counted), and RT, RB, B or X end it.
+   * A longer rumble says it gave up with balls still asked for.
+   *
+   * @return whether balls are still to be shot, so the robot aims and holds its spot
+   */
+  private boolean updateCountedShot(double fireTrigger) {
+    boolean free = buttonsFree() && !autonomous;
+    boolean cancel = !free || fireTrigger > TRIGGER_PRESSED || rbHeld || driver.b || driver.x;
+    CountedShot.Event event = countedShot.update(clock.seconds(), free && (driver.touchpad || physicalDriver.touchpad),
+        cancel);
+    if (event == CountedShot.Event.CLICK) {
+      physicalDriver.rumble(DriverPad.COUNTED_CLICK_RUMBLE_MS);
+    } else if (event == CountedShot.Event.GAVE_UP) {
+      physicalDriver.rumble(DriverPad.COUNTED_GAVE_UP_RUMBLE_MS);
+    }
+    Logger.recordOutput("Driver/CountedShotLeft", countedShot.left());
+    return countedShot.active();
+  }
+
   /** RB as the robot acts on it: held over a feed in progress. */
   boolean rbHeld() { return rbHeld; }
 
   boolean shotRequested() {
     double fireTrigger = fireTrigger();
     boolean requested = fireTrigger > TRIGGER_PRESSED || rbHeld
-        || scriptedOneBall || scriptedVolley || (driver.y && buttonsFree());
+        || scriptedOneBall || scriptedVolley || countedShot.active() || (driver.y && buttonsFree());
     return requested && !(tuningMode && fireTrigger <= TRIGGER_PRESSED
         && fireControl.feedGate != null && fireControl.feedGate.ballsLeft() > 0);
   }

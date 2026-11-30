@@ -13,6 +13,9 @@ final class DriverPad {
   /** With 4 balls in, a short rumble this often, the whole time: the robot is full. */
   static final int FULL_RUMBLE_MS = 200;
   static final double FULL_RUMBLE_EVERY_S = 0.5;
+  /** A touchpad click counted toward the counted shot; and the shot gave up with balls still asked for. */
+  static final int COUNTED_CLICK_RUMBLE_MS = 80;
+  static final int COUNTED_GAVE_UP_RUMBLE_MS = 500;
 
   private final Robot robot;
   private boolean wasDpadUp = false;

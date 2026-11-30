@@ -54,4 +54,8 @@ public final class DriverConstants {
   // RT or RB let go mid-feed keeps feeding until that feed ends, at most this long, so a ball halfway through the
   // feeder goes out and is counted. Let go between feeds, they stop at once
   public static double SHOT_RELEASE_HOLD_S = 0.25;
+  // The touchpad's counted shot (CountedShot): one ball per click, at most this many waiting at once
+  public static int COUNTED_SHOT_MAX_BALLS = 4;
+  // It gives up this long after the last click or ball out: the robot is empty, or there is no shot from here
+  public static double COUNTED_SHOT_TIMEOUT_S = 4.0;
 }

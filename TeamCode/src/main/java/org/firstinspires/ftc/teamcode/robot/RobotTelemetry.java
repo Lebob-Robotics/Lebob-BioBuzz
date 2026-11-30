@@ -231,6 +231,9 @@ final class RobotTelemetry {
     if (robot.volleyMode && robot.fireControl.volleyShot) {
       telemetry.addData("Volley", "balls out %d", robot.fireControl.volleyFeedGate.ballsLeft());
     }
+    if (robot.countedShot.active()) {
+      telemetry.addData("Counted shot", "%d to go (RT, RB, B or X stops it)", robot.countedShot.left());
+    }
     if (!robot.poseFusion.poseValid) {
       telemetry.addLine("! Pose not placed: point the cameras at the tags");
     }

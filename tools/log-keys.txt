@@ -61,6 +61,7 @@ Drive/HeadingRad
 Drive/PositionHold/ErrorM
 Drive/PositionHold/Returning
 Drive/WheelPowers
+Driver/CountedShotLeft
 Driver/LeftStick
 Driver/PanelsLeftStick
 Driver/RbHeld
