@@ -16,7 +16,9 @@ import org.firstinspires.ftc.teamcode.hardware.OptionalHardware;
  */
 public class RampSubsystem extends SubsystemBase {
   /** The pulse the Hub sends for each, found with Ramp Servo Check after the arm was refitted on the spline. */
-  public static double STOWED_US = 1490;
+  // 15 degrees forward of the 1490 first found: the servo's gears are loose from about 1630 (30 Nov), where it buzzed
+  // and could not pull the ramp back, and 1490 left the ramp only 19 degrees from there
+  public static double STOWED_US = 1380;
   // Just past the REV servo's rated 500-2500 us. At 475 (30 Nov, for 2 degrees lower) the ramp stopped stowing and
   // deploying properly
   public static double DEPLOYED_US = 490;
