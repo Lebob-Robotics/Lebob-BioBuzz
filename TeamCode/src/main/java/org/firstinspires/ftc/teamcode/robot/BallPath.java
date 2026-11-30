@@ -24,6 +24,7 @@ final class BallPath {
   private final FourthBall fourthBall = new FourthBall();
   private final FeedShots feedShots = new FeedShots();
   private final WheelContact wheelContact = new WheelContact();
+  private double volleyBallLeftS = Double.NEGATIVE_INFINITY; // When the volley's last ball left, for its pause
   private boolean wheelContactFull = false; // A loading ball touched the wheels: the stack is full
   private final StackPressure stackPressure = new StackPressure();
   private boolean stackPacked = false; // The intake pushed a packed stack: it eases off and the last roller stops
@@ -164,8 +165,11 @@ final class BallPath {
     if (indexerRetry.paused() || beamUnjam.paused()) {
       indexerCommand = robot.autonomous || beamUnjam.paused() ? IndexerState.EJECT : IndexerState.STOP;
     }
-    indexerPower = volleyGapPower(indexerCommand,
-        fire.volleyShot && enabledShot && fire.feedGate.feedStarts() > 0, indexerPower);
+    boolean volleyUnderWay = fire.volleyShot && enabledShot && fire.feedGate.feedStarts() > 0;
+    if (volleyUnderWay && fire.feedGate.ballLeft()) { volleyBallLeftS = robot.clock.seconds(); }
+    if (volleyGapPaused(indexerCommand, volleyUnderWay, robot.clock.seconds() - volleyBallLeftS)) {
+      indexerCommand = IndexerState.STOP;
+    }
     if (indexerRetry.fullPower()) { indexerPower = 1.0; }
     indexerPower = loadingIndexerPower(indexerCommand, loading, robot.autonomous, indexerPower);
     robot.indexer.setIndexerState(indexerCommand, indexerPower);
@@ -271,12 +275,12 @@ final class BallPath {
   }
 
   /**
-   * Between a volley's feeds the indexer eases to VOLLEY_GAP_INDEXER_POWER, so the stack does not push the next ball
-   * past the held feeder behind the one that just left. Feeds, and the staging before the first one, keep their power.
+   * Right after a volley's ball leaves the indexer stops for VOLLEY_GAP_PAUSE_S, so the stack does not push the next
+   * ball past the held feeder behind it; then it stages at full power as before. A feed is never paused.
    */
-  static double volleyGapPower(IndexerState command, boolean volleyUnderWay, double power) {
+  static boolean volleyGapPaused(IndexerState command, boolean volleyUnderWay, double sinceBallLeftS) {
     boolean betweenFeeds = command == IndexerState.STAGE || command == IndexerState.LOAD;
-    return volleyUnderWay && betweenFeeds ? Math.min(power, VolleyConstants.VOLLEY_GAP_INDEXER_POWER) : power;
+    return volleyUnderWay && betweenFeeds && sinceBallLeftS < VolleyConstants.VOLLEY_GAP_PAUSE_S;
   }
 
   /** The auto's agitation pauses only loading: a feed, an eject or a stop goes on as commanded. */

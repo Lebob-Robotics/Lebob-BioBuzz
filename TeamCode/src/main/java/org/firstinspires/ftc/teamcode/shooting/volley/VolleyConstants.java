@@ -66,11 +66,11 @@ public final class VolleyConstants {
   public static double VOLLEY_INDEXER_SCALE = 1.0;
   // Shortest time from a ball seen leaving to the next feed. The wheels' matched band is the main wait
   public static double VOLLEY_MIN_GAP_S = 0.05;
-  // The indexer's power between a volley's feeds, while the feeder holds the next ball back. At full power the
+  // The indexer stops this long after each ball of a volley leaves, then runs at full power again. Running on, the
   // upstream rollers pushed the second ball into the wheels 0.10-0.15 s behind the first, undetected (a second dip
   // with no feed): on 30 Nov that showed in 10 of the 16 volleys whose second ball went long and 2 of the 20 whose
-  // second ball went in, and left the volley a ball short. 1 is full power, as before
-  public static double VOLLEY_GAP_INDEXER_POWER = 0.5;
+  // second ball went in, and left the volley a ball short. Half power instead was too weak to move the stack. 0: off
+  public static double VOLLEY_GAP_PAUSE_S = 0.15;
   // Shortest time from one volley feed to the next. TeleOp's stack, pushed up by loading, can feed faster, and two
   // balls out 0.12 s apart went into each other in the Cell
   public static double VOLLEY_MIN_FEED_SPACING_S = 0.30;
