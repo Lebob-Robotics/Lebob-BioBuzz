@@ -185,12 +185,11 @@ public class IndexerControlTest {
   }
 
   @Test
-  public void theIndexerStopsBrieflyAfterEachVolleyBall() {
-    double pause = VolleyConstants.VOLLEY_GAP_PAUSE_S;
-    assertTrue(BallPath.volleyGapPaused(IndexerState.STAGE, true, 0.0));
-    assertTrue("the auto stages with LOAD", BallPath.volleyGapPaused(IndexerState.LOAD, true, pause / 2));
-    assertFalse("then full power again", BallPath.volleyGapPaused(IndexerState.STAGE, true, pause + 0.01));
-    assertFalse("a feed is never paused", BallPath.volleyGapPaused(IndexerState.FEED, true, 0.0));
-    assertFalse("not outside a volley", BallPath.volleyGapPaused(IndexerState.STAGE, false, 0.0));
+  public void theIndexerEasesBetweenAVolleysFeeds() {
+    double gap = VolleyConstants.VOLLEY_GAP_INDEXER_POWER;
+    assertEquals(gap, BallPath.volleyGapPower(IndexerState.STAGE, true, 1.0), 1e-9);
+    assertEquals("the auto stages with LOAD", gap, BallPath.volleyGapPower(IndexerState.LOAD, true, 1.0), 1e-9);
+    assertEquals("a feed keeps its power", 1.0, BallPath.volleyGapPower(IndexerState.FEED, true, 1.0), 1e-9);
+    assertEquals("before the first feed", 1.0, BallPath.volleyGapPower(IndexerState.STAGE, false, 1.0), 1e-9);
   }
 }
