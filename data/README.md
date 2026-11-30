@@ -47,3 +47,23 @@ and 8 are still not confirmed: several of their volleys ended with a ball left i
 Circle, which saves them unseen. The Hub copy is backed up as `/sdcard/FIRST/VolleyTuning_v3_backup_20261130.csv`,
 and the unit tests read the same file as `TeamCode/src/test/resources/volley/VolleyTuning_20261130.csv`. The
 session's log is `VolleyTuning_log_20261130_150115_032.rlog` (39 MB, in `sotm-tools/logs`, not in git).
+
+`VolleyTuning_v3_2026-11-30_evening_raw.csv` is the Hub's CSV as pulled at 17:50 on 30 Nov, after the backward
+sessions (`20261130_172050`, `_172906`: B1 40 balls, B2 52, B3 320, B4 80) and three short ones at spot 6
+(`_154215`, `_154817`, `_155445`, 32 balls). Every backward ball in it, 15 Nov's too, was fired at the backward
+table's RPM whatever its `trimDeg` says: the trim reached the wheels only while they spun up, not while the volley
+was aimed (fixed in `ShooterControl.shotRpm`). The log `VolleyTuning_log_20261130_172906_287.rlog` shows the target
+at 3237-3252 rpm at B3 through trims from -4.0 to +0.3. So these rows say how the table's RPM scores, not which trim
+does: first balls 35 in of 120, balls 2-4 211 in of 351, against 92% for the confirmed hooded spots.
+`BackwardShotConstants.BACKWARD_RPM` and `VolleyConstants.VOLLEY_BACKWARD_*_TRIM_DEG` were refitted to them.
+
+`VolleyTuning_v3_2026-11-30_evening.csv` is the same file without the backward spots' rows (spots 13-16, 576 rows),
+which is what the Hub has now: replayed, those rows would confirm trims that were never fired. The Hub's copy from
+before is `/sdcard/FIRST/VolleyTuning_v3_backup_20261130_backward.csv`. The unit tests read it as
+`TeamCode/src/test/resources/volley/VolleyTuning_20261130b.csv`.
+
+## calibration/2026-11-30/
+
+`ShotTuning_v2.csv` and `SotmTuning.csv` as pulled from the Hub on 30 Nov. `ShotTuning_v2.csv` is the 29 Nov copy
+plus session `20261129_105521`, 232 rows of hooded balls at G0-G4 and G6, the spots inside the backward wedge;
+the shot table has not been refitted to them. `SotmTuning.csv` is the 7 Nov copy plus two rows from 29 Nov.

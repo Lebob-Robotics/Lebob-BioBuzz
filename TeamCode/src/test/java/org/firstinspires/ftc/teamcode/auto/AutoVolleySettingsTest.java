@@ -16,12 +16,12 @@ import org.firstinspires.ftc.teamcode.field.Cell;
 import org.firstinspires.ftc.teamcode.shooting.volley.VolleyAutoTuner.Settings;
 import org.junit.Test;
 
-/** The scoring auto shoots with Volley Tuning's spots: the Hub's file after the 30 Nov session. */
+/** The scoring auto shoots with Volley Tuning's spots: the Hub's file after the 30 Nov sessions. */
 public class AutoVolleySettingsTest {
   static VolleySettings comp() throws Exception {
     List<String> lines = new ArrayList<>();
     try (BufferedReader in = new BufferedReader(new InputStreamReader(
-        AutoVolleySettingsTest.class.getResourceAsStream("/volley/VolleyTuning_20261130.csv"), "UTF-8"))) {
+        AutoVolleySettingsTest.class.getResourceAsStream("/volley/VolleyTuning_20261130b.csv"), "UTF-8"))) {
       for (String l = in.readLine(); l != null; l = in.readLine()) { lines.add(l); }
     }
     return VolleySettingsAccess.fromLines(lines);
@@ -78,5 +78,18 @@ public class AutoVolleySettingsTest {
         assertEquals(a + " " + c, nearCell ? 10 : 9, v.spotFor(new FieldPose(p[0], p[1], p[2]), aim[0], aim[1]));
       }
     }
+  }
+
+  /**
+   * Every backward volley up to 30 Nov was fired at the table's RPM whatever trim its row holds, so those rows are
+   * out of the Hub's file and a backward volley shoots VolleyConstants' trims until the spots are tuned again.
+   */
+  @Test public void noBackwardSpotIsLoadedFromTrimsThatNeverReachedTheWheels() throws Exception {
+    VolleySettings v = comp();
+    for (int s = 0; s < VolleySpotDrive.SPOTS; s++) {
+      if (VolleySpotDrive.isBackward(s)) { assertEquals(VolleySpotDrive.name(s), null, v.get(s)); }
+    }
+    double[] aim = AutoField.autoAimPoint(Alliance.RED, Cell.values()[0]);
+    assertEquals(-1, v.spotFor(new FieldPose(aim[0] - 0.8, aim[1], 0), aim[0], aim[1], true));
   }
 }
