@@ -48,4 +48,29 @@ public class TipPredictorTest {
     tips.onVision(Cell.AUDIENCE, 20 + TipPredictor.UNDO_FRAMES, 3.6);
     assertEquals(Cell.AUDIENCE, tips.cell());
   }
+
+  @Test
+  public void aSinkingCellIsATipWhateverTheCount() {
+    // 30 Nov 12:35: one ball counted of the preloads, and the near Cell's tags sinking from 4.4 s
+    TipPredictor tips = new TipPredictor(Cell.AUDIENCE);
+    tips.onBall(3.4);
+    tips.onSinking(5.0);
+    assertEquals(Cell.SCORING, tips.cell());
+    tips.onSinking(5.2); // Seen again: still the one tip
+    assertEquals(Cell.SCORING, tips.cell());
+    tips.onVision(Cell.AUDIENCE, 40, 9.0); // No frames at the check: the call stands
+    tips.onVision(Cell.AUDIENCE, 40, 10.0);
+    assertEquals(Cell.SCORING, tips.cell());
+    tips.onVision(Cell.SCORING, 0, 21.0); // The tags then show it: not a second tip
+    assertEquals(Cell.SCORING, tips.cell());
+  }
+
+  @Test
+  public void aSinkTheTagsThenDenyIsUndone() {
+    TipPredictor tips = new TipPredictor(Cell.AUDIENCE);
+    tips.onSinking(5.0);
+    tips.onVision(Cell.AUDIENCE, 10, 7.0); // After LAND_S, frames still showing it up
+    tips.onVision(Cell.AUDIENCE, 13, 7.5);
+    assertEquals(Cell.AUDIENCE, tips.cell());
+  }
 }

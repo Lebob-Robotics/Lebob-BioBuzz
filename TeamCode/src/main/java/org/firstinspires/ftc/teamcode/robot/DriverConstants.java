@@ -44,7 +44,8 @@ public final class DriverConstants {
   // it (LOAD_LAST_ROLLER_COASTS). 0.5 if a ball goes out while loading again
   public static double LOAD_UPSTREAM_POWER = 1.0;
   // LT loading stops the last roller (before the feeder): at 0.3 it pushed the front ball past the held-back feeder
-  // into the wheels with 3 balls in. The auto keeps it running to bring its next ball up. Shots run it as before
+  // into the wheels with 3 balls in. The auto stops it too while it only loads (BallPath.autoLoadCoasts) and runs it in a volley to bring the next
+  // ball up. Shots run it as before
   public static boolean LOAD_LAST_ROLLER_COASTS = true;
   // RT or RB let go mid-feed keeps feeding until that feed ends, at most this long, so a ball halfway through the
   // feeder goes out and is counted. Let go between feeds, they stop at once

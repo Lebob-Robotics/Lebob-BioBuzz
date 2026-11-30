@@ -33,6 +33,7 @@ public final class VisionCorrector {
   private final int[] flipVotes = new int[2]; // Frames in a row voting against the current up Cell: red, blue
   private final boolean[] upCellConfirmed = new boolean[2]; // Tags have shown which Cell is up: red, blue
   private final int[] agreeingFrames = new int[2]; // Frames whose votes agreed with the up Cell, ever: red, blue
+  private final SinkWatch[] sinkWatch = {new SinkWatch(), new SinkWatch()}; // The up Cell starting down: red, blue
   private int headingDisagreeFrames = 0; // Frames in a row whose heading fix was too big to trust, and agreed
   private double lastDisagreeRad = 0;
   private int jumpAgreeFrames = 0; // Frames whose position fix was too big to trust, each agreeing with the last
@@ -58,6 +59,13 @@ public final class VisionCorrector {
   /** How many frames have voted for the up Cell as it stands, counting up for the whole OpMode. */
   public int agreeingFrames(Alliance alliance) {
     return agreeingFrames[alliance == Alliance.RED ? 0 : 1];
+  }
+
+  /**
+   * How many times that Hive's up Cell has been seen to start sinking: a tip beginning, before the tags can show it.
+   */
+  public int upCellSinks(Alliance alliance) {
+    return sinkWatch[alliance == Alliance.RED ? 0 : 1].sinks();
   }
 
   /**
@@ -93,6 +101,8 @@ public final class VisionCorrector {
     flipVotes[0] = 0;
     flipVotes[1] = 0;
     firstPairFrames = 0;
+    sinkWatch[0].reset();
+    sinkWatch[1].reset();
   }
 
   private static double spreadOf(double[] dx, double[] dy, double medianDx, double medianDy) {
@@ -184,6 +194,9 @@ public final class VisionCorrector {
     }
 
     int[][] votes = new int[2][2]; // [Hive][Cell]: tags with a believable height saying that Cell is up
+    List<List<Double>> upHeights = new ArrayList<>(); // Per Hive: heights of the up Cell's tags that read as up
+    upHeights.add(new ArrayList<>());
+    upHeights.add(new ArrayList<>());
     List<double[]> usedTags = new ArrayList<>(); // Per tag: field x, y; offset from robot in the field frame; robot x, y at the frame
     List<Integer> ids = new ArrayList<>();
     TagReject firstReject = TagReject.NONE;
@@ -221,6 +234,9 @@ public final class VisionCorrector {
       if (reject == TagReject.NONE) {
         int hive = tagAlliance(tag.id) == Alliance.RED ? 0 : 1;
         votes[hive][measuredUp.ordinal()]++;
+        if (measuredUp == tagCell(tag.id) && measuredUp == upCell(tagAlliance(tag.id))) {
+          upHeights.get(hive).add(inRobot[2]);
+        }
         tagField = tagFieldPosition(tag.id, measuredUp); // Placed using the tip state this tag measured
         double ageS = (nowNanos - tag.frameTimeNanos) * 1e-9;
         if (ageS > MAX_FRAME_AGE_S) {
@@ -313,8 +329,19 @@ public final class VisionCorrector {
       dys.add(t[1] - (t[2] * sinFix + t[3] * cosFix) - t[5]);
     }
 
+    for (int hive = 0; hive < 2; hive++) {
+      if (!upHeights.get(hive).isEmpty()) {
+        sinkWatch[hive].onFrame(SinkWatch.median(upHeights.get(hive)));
+      }
+    }
     boolean redFlipped = applyVotes(0, votes[0], Alliance.RED);
     boolean blueFlipped = applyVotes(1, votes[1], Alliance.BLUE);
+    if (redFlipped) {
+      sinkWatch[0].reset();
+    }
+    if (blueFlipped) {
+      sinkWatch[1].reset();
+    }
 
     int used = dxs.size();
     if (used == 0) {

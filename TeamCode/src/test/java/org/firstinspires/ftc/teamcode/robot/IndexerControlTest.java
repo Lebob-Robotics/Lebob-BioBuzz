@@ -173,4 +173,14 @@ public class IndexerControlTest {
     assertTrue(BallPath.unjamRestarts(false, true));
     assertFalse("not feeding (recovering between balls) is never stuck", BallPath.volleyBallStuck(false, false, false));
   }
+
+  @Test
+  public void theAutoStopsTheLastRollerWhileItOnlyLoads() {
+    // 30 Nov 13:09: loading on the drive from our wall's Flower pushed two balls into the wheels at 19.6 and 20.7 s
+    assertTrue(BallPath.autoLoadCoasts(true, false));
+    assertEquals(IndexerState.STAGE, BallPath.packedLoad(IndexerState.LOAD, BallPath.autoLoadCoasts(true, false)));
+    // A volley still brings its next ball up with the last roller
+    assertFalse(BallPath.autoLoadCoasts(true, true));
+    assertFalse("TeleOp's LT is LOAD_LAST_ROLLER_COASTS's own", BallPath.autoLoadCoasts(false, false));
+  }
 }

@@ -137,6 +137,7 @@ final class BallPath {
     indexerCommand = packedLoad(indexerCommand, stackPacked || (!robot.autonomous && DriverConstants.LOAD_LAST_ROLLER_COASTS));
     indexerCommand = autoStage(indexerCommand, robot.autonomous);
     indexerCommand = agitated(indexerCommand, robot.autonomous && robot.autoIndexerPaused, robot.autoIndexerReverse);
+    indexerCommand = packedLoad(indexerCommand, autoLoadCoasts(robot.autonomous, fireRequested));
     if (!ejecting && (fire.loadingShooter.clearing() || (loading && !fire.loadingShooter.canLoad())
         || (robot.spinOnlyOnFire && enabledShot && !feeding && fire.feedGate.feedStarts() == 0))) {
       indexerCommand = IndexerState.STOP;
@@ -252,6 +253,15 @@ final class BallPath {
    */
   static IndexerState autoStage(IndexerState command, boolean autonomous) {
     return autonomous && command == IndexerState.STAGE ? IndexerState.LOAD : command;
+  }
+
+  /**
+   * The auto, loading with no volley asked for, stops the last roller as LT does (LOAD_LAST_ROLLER_COASTS): running,
+   * it pushed two of our wall's Flower's balls past the held feeder into the wheels on the drive to the next volley
+   * (30 Nov 13:09). A volley still runs it to bring the next ball up.
+   */
+  static boolean autoLoadCoasts(boolean autonomous, boolean fireRequested) {
+    return autonomous && !fireRequested && DriverConstants.LOAD_LAST_ROLLER_COASTS;
   }
 
   /** The auto's agitation pauses only loading: a feed, an eject or a stop goes on as commanded. */

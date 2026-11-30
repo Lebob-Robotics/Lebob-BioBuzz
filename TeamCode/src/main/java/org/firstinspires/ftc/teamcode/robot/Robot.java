@@ -542,6 +542,9 @@ public class Robot {
   /** Frames so far whose tags voted for our up Cell as it stands. */
   public int getUpCellAgreeingFrames() { return visionCorrector.agreeingFrames(alliance); }
 
+  /** Times our Hive's up Cell has been seen to start sinking (a tip beginning): the Solo Auto's early sign of a tip. */
+  public int getUpCellSinks() { return visionCorrector.upCellSinks(alliance); }
+
   /** LT, or held fully down while the autonomous is loading: in auto the driver gamepad is a blank one. */
   static double loadTrigger(double leftTrigger, boolean autoIntake) {
     return autoIntake ? 1.0 : leftTrigger;

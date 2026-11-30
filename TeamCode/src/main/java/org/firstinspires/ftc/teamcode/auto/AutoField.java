@@ -140,12 +140,18 @@ public final class AutoField {
    */
   public static final double PARK_IN_ZONE_M = 0.05;
   /**
+   * {@link #EDGE_PARK}'s gap to our wall. At 0.10 the Solo Auto ended on the wall (30 Nov), which loses the park; at
+   * 0.20 the robot's side is still 8 cm inside the loading zone.
+   */
+  public static final double EDGE_PARK_WALL_GAP_M = 0.20;
+  /**
    * Where every auto parks (red): beside the loading zone at its rear end, reaching {@link #PARK_IN_ZONE_M} over its
-   * line, {@link #PARK_WALL_GAP_M} off our wall, square to it with the intake to it. The rear end as the last volleys
-   * go into the Cell on that side; square, as a robot turned to a Cell reaches diagonally into the zone's middle.
+   * line, {@link #EDGE_PARK_WALL_GAP_M} off our wall, square to it with the intake to it. The rear end as the last
+   * volleys go into the Cell on that side; square, as a robot turned to a Cell reaches diagonally into the zone's
+   * middle.
    */
   public static final double[] EDGE_PARK = {LOADING_ZONE[0] + PARK_IN_ZONE_M - ROBOT_HALF_M,
-      -(AT_WALL_M - PARK_WALL_GAP_M), -Math.PI / 2};
+      -(AT_WALL_M - EDGE_PARK_WALL_GAP_M), -Math.PI / 2};
 
   /**
    * A partner not there has its 4 preloads put at about the loading zone's middle against our wall (game manual

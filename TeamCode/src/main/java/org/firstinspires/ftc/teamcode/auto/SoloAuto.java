@@ -44,6 +44,7 @@ public abstract class SoloAuto extends BaseAuto<SoloSequence.Step, SoloSequence>
   private Cell checkUpAtStart;
   private int checkFramesAtStart;
   private Boolean tagsTipped;
+  private int sinksSeen;
 
   protected SoloAuto(Alliance alliance) {
     this(alliance, false);
@@ -63,6 +64,7 @@ public abstract class SoloAuto extends BaseAuto<SoloSequence.Step, SoloSequence>
   @Override
   protected SoloSequence newPlan() {
     tips = new TipPredictor(robot.getUpCell());
+    sinksSeen = robot.getUpCellSinks();
     return new SoloSequence(0, partnerBalls);
   }
 
@@ -85,6 +87,11 @@ public abstract class SoloAuto extends BaseAuto<SoloSequence.Step, SoloSequence>
   @Override
   protected void onLoopStart(double t) {
     tips.onVision(robot.getUpCell(), robot.getUpCellAgreeingFrames(), t);
+    int sinks = robot.getUpCellSinks();
+    if (sinks != sinksSeen) { // The up Cell is on its way down: the tip, before the tags or the count show it
+      sinksSeen = sinks;
+      tips.onSinking(t);
+    }
     if (plan.watchingHive()) {
       Cell up = robot.getUpCell();
       if (checkUpAtStart == null) { // Only frames from the watch's start count: the Hive may have tipped just before

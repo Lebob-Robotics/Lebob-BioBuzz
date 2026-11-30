@@ -162,7 +162,7 @@ public class AutoFieldTest {
     assertEquals("square, intake to our wall", -Math.PI / 2, p[2], 1e-12);
     assertEquals("over the rear line by", AutoField.PARK_IN_ZONE_M, p[0] + half - zone[0], 1e-9);
     assertTrue("partly in: its side by our wall within the zone's depth", p[1] - half > zone[2] && p[1] - half < zone[3]);
-    assertEquals("off our wall", AutoField.PARK_WALL_GAP_M, p[1] - half + AutoField.FIELD_HALF_M, 1e-9);
+    assertEquals("off our wall", AutoField.EDGE_PARK_WALL_GAP_M, p[1] - half + AutoField.FIELD_HALF_M, 1e-9);
     assertTrue("off the rear wall", p[0] - half > -AutoField.FIELD_HALF_M + 0.10);
     double partner = 18 * Units.M_PER_IN; // The largest robot allowed at the start
     assertTrue("room left for a partner", zone[1] - (p[0] + half) > partner + 0.05);
@@ -170,7 +170,7 @@ public class AutoFieldTest {
       assertArrayEquals(AutoField.edgePark(a), SoloSequence.parkSpot(a), 1e-12);
     }
     double[] blue = AutoField.edgePark(Alliance.BLUE);
-    assertEquals("blue's on its own wall", AutoField.FIELD_HALF_M - half - AutoField.PARK_WALL_GAP_M, blue[1], 1e-9);
+    assertEquals("blue's on its own wall", AutoField.FIELD_HALF_M - half - AutoField.EDGE_PARK_WALL_GAP_M, blue[1], 1e-9);
   }
 
   @Test

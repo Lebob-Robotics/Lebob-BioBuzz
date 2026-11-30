@@ -72,6 +72,22 @@ public final class TipPredictor {
     }
   }
 
+  /**
+   * The tags show the up Cell starting to sink (VisionCorrector.upCellSinks): the Hive is tipping, whatever the count
+   * says. On 30 Nov it tipped twice with 1 and 2 balls counted of the 3. As a predicted tip, the tags can still undo
+   * it by showing the Cell up after {@link #LAND_S}.
+   */
+  public void onSinking(double nowS) {
+    if (predicted != visionCell) {
+      return; // Already called
+    }
+    predicted = predicted.other();
+    tips++;
+    balls = 0;
+    predictedAtS = nowS;
+    agreeingAtLand = -1;
+  }
+
   /** The Cell to aim the next ball at. */
   public Cell cell() {
     return predicted;

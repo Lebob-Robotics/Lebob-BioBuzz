@@ -20,6 +20,12 @@ public final class VisionConstants {
 
   public static double Z_TOL_M = 0.10; // A tag's measured height must be this close to the up or down cluster height
   public static int TIP_CONFIRM_FRAMES = 3; // Frames in a row voting for a flip before a Hive's up Cell changes
+  // A Hive beginning to tip (SinkWatch): its up Cell's tags this far below where they sat in the first frames, for
+  // this many frames in a row. Standing still both cameras held within 4 mm of 1.275 m; 30 Nov's two tips were
+  // 1.5 cm down 0.6 s after they began, 0.4 s before the robot turned away
+  public static double SINK_M = 0.015;
+  public static int SINK_FRAMES = 3;
+  public static int SINK_REST_FRAMES = 5;
 
   public static double MIN_DECISION_MARGIN = 20; // Placeholder, tune
   public static double MAX_TAG_RANGE_M = 3.0;
