@@ -183,4 +183,13 @@ public class IndexerControlTest {
     assertFalse(BallPath.autoLoadCoasts(true, true));
     assertFalse("TeleOp's LT is LOAD_LAST_ROLLER_COASTS's own", BallPath.autoLoadCoasts(false, false));
   }
+
+  @Test
+  public void theIndexerEasesBetweenAVolleysFeeds() {
+    double gap = VolleyConstants.VOLLEY_GAP_INDEXER_POWER;
+    assertEquals(gap, BallPath.volleyGapPower(IndexerState.STAGE, true, 1.0), 1e-9);
+    assertEquals("the auto stages with LOAD", gap, BallPath.volleyGapPower(IndexerState.LOAD, true, 1.0), 1e-9);
+    assertEquals("a feed keeps its power", 1.0, BallPath.volleyGapPower(IndexerState.FEED, true, 1.0), 1e-9);
+    assertEquals("before the first feed", 1.0, BallPath.volleyGapPower(IndexerState.STAGE, false, 1.0), 1e-9);
+  }
 }
