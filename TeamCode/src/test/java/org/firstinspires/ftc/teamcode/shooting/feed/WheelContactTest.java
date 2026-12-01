@@ -60,4 +60,24 @@ public class WheelContactTest {
     assertFalse(c.update(0.05, false, 3400, 3400));
     assertFalse(c.update(0.10, true, 2900, 3400));
   }
+
+  @Test
+  public void wheelsFollowingAFallingTargetOnTheMoveAreNotATouch() {
+    // 1 Dec 135638 at 102.7 s: loading while driving at the Hive, the target sliding down and the wheels with it.
+    // It read as a touch and took a ball off the count
+    WheelContact c = new WheelContact();
+    double[][] log = {{102.70, 3689, 3628}, {102.76, 3689, 3604}, {102.82, 3566, 3592}, {102.94, 3536, 3567},
+        {103.00, 3597, 3533}, {103.06, 3566, 3495}, {103.12, 3536, 3468}, {103.24, 3413, 3431}, {103.36, 3443, 3369},
+        {103.42, 3382, 3338}, {103.48, 3320, 3328}, {103.60, 3320, 3328}};
+    assertFalse(c.update(101.0, false, 3690, 3690));
+    for (double[] l : log) {
+      assertFalse("at " + l[0], c.update(l[0], true, l[1], l[2]));
+    }
+    // A ball against the wheels while the target slides is still a touch: the fall is far more than the target's
+    WheelContact touch = new WheelContact();
+    assertFalse(touch.update(0.0, false, 3600, 3600));
+    assertFalse(touch.update(1.00, true, 3600, 3600));
+    assertFalse(touch.update(1.06, true, 3590, 3580));
+    assertTrue(touch.update(1.12, true, 3150, 3560));
+  }
 }
