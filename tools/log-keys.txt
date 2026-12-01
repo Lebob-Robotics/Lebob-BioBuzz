@@ -239,6 +239,7 @@ Shooter/AtSpeed
 Shooter/AtSpeedThreshold
 Shooter/CommandRpm
 Shooter/CommandedPower
+Shooter/HoldAddRpm
 Shooter/Loading/CanLoad
 Shooter/Loading/SpinBlocked
 Shooter/Loading/State

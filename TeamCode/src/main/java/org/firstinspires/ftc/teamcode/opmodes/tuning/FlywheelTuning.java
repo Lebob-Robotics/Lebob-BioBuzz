@@ -150,6 +150,7 @@ public class FlywheelTuning extends LebotOpMode {
 
     double target = test.running() ? test.targetRpm() : ballStage != BallStage.OFF ? FlywheelTest.BALL_RPM : 0;
     if (target > 0) {
+      shooter.setBatteryVolts(batteryVolts()); // For the hold add, as the robot's battery monitor does elsewhere
       shooter.setShooterState(ShooterState.AIM);
       shooter.setTargetRpm(target);
     } else {

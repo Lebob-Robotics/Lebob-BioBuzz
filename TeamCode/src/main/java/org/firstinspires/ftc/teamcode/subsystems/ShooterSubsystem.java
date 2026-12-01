@@ -40,6 +40,7 @@ import org.firstinspires.ftc.teamcode.control.MotorReversalGuard;
 public class ShooterSubsystem extends SubsystemBase {
   private double maxMeasuredRpm = Double.NaN;
   private double batteryVolts = Double.NaN;
+  private double holdVolts = Double.NaN; // Smoothed, for the hold add
   // ---- Tuning ----------------------------------------------------------
   // Flywheel velocity PIDF for AIM, in SDK units. NaN takes the SDK default at startup, so Panels
   // shows the values actually in use. Edits apply on the next loop.
@@ -59,6 +60,17 @@ public class ShooterSubsystem extends SubsystemBase {
   // control wound up the hub's integral, and the wheels then ran fast for so long that no shot was ever ready
   public static double OPEN_LOOP_BELOW_RPM = 400;
   public static double HANDBACK_RPM = 150;
+  // The wheels hold under the speed sent to them, further the lower the battery, and the hub's integral doesn't
+  // close it (still 15-55 rpm under after 25 s on one target). So AIM sends the command plus this much. Measured
+  // with F 13.11 on the flywheels fitted 1 Dec: 20 rpm under at 13.4 V, the same from 3000 to 4000 rpm; 62 under at
+  // 11.6 V with F 12.9 (F is worth 5 rpm of that). The wheels before them fell 20 rpm per volt from 12 V to 10 V
+  // (TeleOp, 16:30 on 1 Dec). 0 for both turns it off
+  public static double HOLD_UNDER_RPM = 20;
+  public static double HOLD_UNDER_RPM_PER_VOLT = 20;
+  static final double HOLD_UNDER_AT_VOLTS = 13.4;
+  static final double HOLD_ADD_MAX_RPM = 120;
+  // Share of each new battery sample taken: one every 0.1 s, so about 0.3 s to follow a sag
+  static final double HOLD_VOLTS_FILTER = 0.3;
   // Above this battery voltage that spin-up's power is cut to what this voltage gives at full power; 0 (off) is full
   // power always. Off: it was added on 1 Dec for volley balls going long on a fresh battery, but a volley's 300-450 RPM
   // dips never reach the open loop spin-up (the 08:16 run stayed in speed control throughout), so it changed nothing
@@ -164,7 +176,7 @@ public class ShooterSubsystem extends SubsystemBase {
         break;
       case AIM:
         spinMode = SpinMode.SPEED;
-        setShooterRpm(commandRpm);
+        setShooterRpm(sendRpm());
         break;
     }
   }
@@ -197,6 +209,20 @@ public class ShooterSubsystem extends SubsystemBase {
   /** The battery's latest reading, for the spin-up's power; NaN (full power) until there is one. */
   public void setBatteryVolts(double volts) {
     batteryVolts = volts;
+    if (volts > 6) { // A missing or zero reading keeps the last one
+      holdVolts = Double.isNaN(holdVolts) ? volts : holdVolts + HOLD_VOLTS_FILTER * (volts - holdVolts);
+    }
+  }
+
+  /** Added to the speed sent in AIM so the wheels hold the command itself at this battery voltage. */
+  static double holdAddRpm(double volts, double underRpm, double underRpmPerVolt) {
+    double add = underRpm + (Double.isNaN(volts) ? 0 : underRpmPerVolt * (HOLD_UNDER_AT_VOLTS - volts));
+    return Math.max(0, Math.min(HOLD_ADD_MAX_RPM, add));
+  }
+
+  /** What AIM sends for the command: it plus the hold add, no faster than the motors go. */
+  private double sendRpm() {
+    return Math.min(getMaxRpm(), commandRpm + holdAddRpm(holdVolts, HOLD_UNDER_RPM, HOLD_UNDER_RPM_PER_VOLT));
   }
 
   /** Spin-up power for this battery: full at fullPowerVolts or under, less above it so the motors see the same. */
@@ -221,11 +247,11 @@ public class ShooterSubsystem extends SubsystemBase {
       shooterRight.setOpenLoopPower(power);
       shooterLeft.setOpenLoopPower(power);
     } else if (next == SpinMode.FAR_ABOVE && spinMode == SpinMode.SPIN_UP) {
-      setShooterRpm(commandRpm); // Overshot: speed control brakes it; restarted once near the target
+      setShooterRpm(sendRpm()); // Overshot: speed control brakes it; restarted once near the target
     } else if (next == SpinMode.SPEED && spinMode != SpinMode.SPEED) {
       shooterRight.restartSpeedControl();
       shooterLeft.restartSpeedControl();
-      setShooterRpm(commandRpm);
+      setShooterRpm(sendRpm());
     }
     spinMode = next;
     Logger.recordOutput("Shooter/SpinUpPower", spinUpPower(batteryVolts, SPIN_UP_FULL_POWER_VOLTS));
@@ -265,8 +291,8 @@ public class ShooterSubsystem extends SubsystemBase {
     commandRpm = Math.max(0.0, Math.min(max, rpm + rpmPerSec * LEAD_S));
     // doShooterState ignores unchanged states, so re-send the velocity here.
     if (shooterState == ShooterState.AIM && spinMode != SpinMode.SPIN_UP
-        && !(Math.abs(commandRpm - sentRpm) <= TARGET_RESEND_RPM)) {
-      setShooterRpm(commandRpm);
+        && !(Math.abs(sendRpm() - sentRpm) <= TARGET_RESEND_RPM)) {
+      setShooterRpm(sendRpm());
     }
   }
 
@@ -394,6 +420,7 @@ public class ShooterSubsystem extends SubsystemBase {
     Logger.recordOutput("Shooter/AtSpeedThreshold", SHOOTER_VELOCITY);
     Logger.recordOutput("Shooter/TargetRpm", targetRpm);
     Logger.recordOutput("Shooter/CommandRpm", commandRpm);
+    Logger.recordOutput("Shooter/HoldAddRpm", holdAddRpm(holdVolts, HOLD_UNDER_RPM, HOLD_UNDER_RPM_PER_VOLT));
     Logger.recordOutput("Shooter/SpinMode", spinMode.name());
     double leftRpm = getRpmLeft(), rightRpm = getRpmRight();
     maxMeasuredRpm = Math.max(leftRpm, rightRpm);
