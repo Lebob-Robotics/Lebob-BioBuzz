@@ -59,9 +59,12 @@ public final class FireConstants {
   // The commit holds the stick, not the speed: a ball fed in the loop the stick was pushed left with the robot
   // moving, the wheels fast for that speed, and went long. So a feed also waits for the drive command to hold
   // within FIRE_STICK_CHANGE for FIRE_STEADY_STICK_S, and for the robot to stop speeding up
-  public static double FIRE_STEADY_STICK_S = 0.3;
+  // 28 Nov - 1 Dec TeleOp: with RT held on the move this gate was shut 34 of 46 s at 0.3 s and 1.0 m/s^2 (the
+  // median acceleration then was 1.0). At 1.5 the ball leaves aimed for a speed up to 0.45 m/s old, about 0.25 m at
+  // the Cell at the worst
+  public static double FIRE_STEADY_STICK_S = 0.2;
   public static double FIRE_STICK_CHANGE = 0.1;
-  public static double MAX_ACCEL_TO_FIRE_MPS2 = 1.0; // Over ACCEL_WINDOW_S
+  public static double MAX_ACCEL_TO_FIRE_MPS2 = 1.5; // Over ACCEL_WINDOW_S
   // Over 0.1 s the Pinpoint's speed noise alone often read past 1 m/s^2 driving on a stick held still, and the gate
   // held much of RT time. Over 0.2 s it rarely does
   public static double ACCEL_WINDOW_S = 0.2;

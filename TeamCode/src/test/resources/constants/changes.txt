@@ -6,7 +6,7 @@ org.firstinspires.ftc.teamcode.auto.AutoField.LOADING_ZONE = [-1.22, -0.61, -1.8
 # 16 Nov: every auto parks beside the loading zone at its rear end, leaving the zone to a partner
 org.firstinspires.ftc.teamcode.auto.ShootAuto.PARK_LEFT_M = 1.34
 # 19 Nov: the heading lock trailed a moving aim by a steady 0.9-1.8 deg in TeleOp logs, turning at the aim's rate
-org.firstinspires.ftc.teamcode.subsystems.MecanumDriveSubsystem.HEADING_KV = 0.2
+org.firstinspires.ftc.teamcode.subsystems.MecanumDriveSubsystem.HEADING_KV = 0.3
 # 24 Nov: eased power for the new intake, which stalls at 9-10 A on one ball; stalled at 0.35 it draws under the
 # overload guard's 4 A load baseline (easing itself stays off, StackPressure.ON = false)
 org.firstinspires.ftc.teamcode.shooting.feed.StackPressure.PACKED_INTAKE_POWER = 0.35
@@ -30,3 +30,5 @@ org.firstinspires.ftc.teamcode.shooting.volley.VolleyConstants.VOLLEY_BACKWARD_L
 # (-0.95, 1.00), 1.2 m from the lip, where 9 of 81 of the morning's TeleOp balls left over 0.3 m from any spot
 org.firstinspires.ftc.teamcode.shooting.volley.VolleySpotDrive.SPOTS = 18
 org.firstinspires.ftc.teamcode.shooting.volley.VolleySpotDrive.VOLLEY_ORDER = [17, 10, 4, 11, 12, 5, 6, 7, 8, 9]
+org.firstinspires.ftc.teamcode.shooting.FireConstants.FIRE_STEADY_STICK_S = 0.2
+org.firstinspires.ftc.teamcode.shooting.FireConstants.MAX_ACCEL_TO_FIRE_MPS2 = 1.5

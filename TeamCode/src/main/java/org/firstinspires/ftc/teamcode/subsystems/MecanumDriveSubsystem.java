@@ -29,8 +29,11 @@ public class MecanumDriveSubsystem extends SubsystemBase {
   public static double HEADING_LATENCY_S = 0.08; // The error is judged this far ahead, where the power will act
   // Turn power per rad/s the target heading moves. Strafing near the Cell swings the aimed heading, and P alone
   // trailed it. At 0.16, 15-19 Nov TeleOp logs show the robot turning at the aim's rate but a steady 0.9 deg behind
-  // at 0.3 rad/s, 1.5 at 0.6 and 1.8 at 1.1: each asks about 0.04 more power per rad/s
-  public static double HEADING_KV = 0.20;
+  // at 0.3 rad/s, 1.5 at 0.6 and 1.8 at 1.1: each asks about 0.04 more power per rad/s. At 0.20, 28 Nov - 1 Dec
+  // TeleOp, driving with the target moving: still 4.5 deg behind per rad/s, with the integral adding another 0.06
+  // power per rad/s on top, 0.14 short in all, and the heading within the shot's 4 deg in only 47% of loops (98%
+  // standing). RT held on the move fed 6 balls in 46 s. 0.30 takes most of it and leaves the rest to P and I
+  public static double HEADING_KV = 0.30;
   // Least turn power while off by more than HEADING_KS_ABOVE_RAD. Standing still, 0.10 didn't turn the robot
   // and 0.15 did; too little left it stuck outside the shot tolerance.
   public static double HEADING_KS = 0.16;
