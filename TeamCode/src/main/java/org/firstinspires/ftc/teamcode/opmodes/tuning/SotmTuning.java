@@ -462,14 +462,16 @@ public class SotmTuning extends TuningOpMode {
     if (buttons.pressed(Button.START) && between) {
       start(nowS, pose, entry);
     }
-    if (buttons.pressed(Button.Y) && between && lastShotRow != null && !lastShotMarked) {
+    boolean pressY = buttons.pressed(Button.Y) || SotmTuningSettings.PRESS_Y;
+    SotmTuningSettings.PRESS_Y = false;
+    if (pressY && between && lastShotRow != null && !lastShotMarked) {
       // Nobody saw where it went: written down as unseen and left out of the spot's search, which runs the spot again.
       // Before, a spot's unmarked ball held B up and Y skipped a pass instead, so there was no way on
       lastShotMarked = true;
       lastMark = "UNSEEN";
       append(String.format(Locale.US, "%s,%d,UNSEEN,%s", session, shots, lastShotRow));
       status = "last ball written down as not seen: B for the next";
-    } else if (buttons.pressed(Button.Y)) {
+    } else if (pressY) {
       SotmPath.Entry skip = between ? nextEntry() : entry;
       if (!between) {
         stop("skipped");

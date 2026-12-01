@@ -27,13 +27,15 @@ public class MecanumDriveSubsystem extends SubsystemBase {
   public static double HEADING_KP = 1.0;
   public static double HEADING_KD = 0.06; // On the error's rate, so it doesn't brake a turn that follows the target
   public static double HEADING_LATENCY_S = 0.08; // The error is judged this far ahead, where the power will act
-  // Turn power per rad/s the target heading moves. Strafing near the Cell swings the aimed heading, and P alone
-  // trailed it. At 0.16, 15-19 Nov TeleOp logs show the robot turning at the aim's rate but a steady 0.9 deg behind
-  // at 0.3 rad/s, 1.5 at 0.6 and 1.8 at 1.1: each asks about 0.04 more power per rad/s. At 0.20, 28 Nov - 1 Dec
-  // TeleOp, driving with the target moving: still 4.5 deg behind per rad/s, with the integral adding another 0.06
-  // power per rad/s on top, 0.14 short in all, and the heading within the shot's 4 deg in only 47% of loops (98%
-  // standing). RT held on the move fed 6 balls in 46 s. 0.30 takes most of it and leaves the rest to P and I
-  public static double HEADING_KV = 0.30;
+  // Turn power for a target heading that moves: HEADING_KF as soon as it moves, plus HEADING_KV per rad/s. Measured
+  // on 1 Dec turning on the spot after a target at 0.5, 1 and 2 rad/s (Heading Lock Tuning, three runs): the robot
+  // followed at the target's rate on 0.175, 0.225 and 0.335 power, the same whatever KV was, which is 0.12 + 0.107
+  // per rad/s. With KV alone no value fits: 0.20 trailed 4 deg at 0.5 rad/s and led 3 at 2; 0.30 led 4.4 at 1 and
+  // 14 at 2. In TeleOp the lock trailed a moving aim and RT held on the move fed 6 balls in 46 s (28 Nov - 1 Dec)
+  public static double HEADING_KV = 0.107;
+  public static double HEADING_KF = 0.12;
+  // HEADING_KF comes in over this target rate, so a still target's noise doesn't kick the robot either way
+  public static double HEADING_KF_FULL_AT_RAD_S = 0.15;
   // Least turn power while off by more than HEADING_KS_ABOVE_RAD. Standing still, 0.10 didn't turn the robot
   // and 0.15 did; too little left it stuck outside the shot tolerance.
   public static double HEADING_KS = 0.16;
@@ -425,7 +427,8 @@ public class MecanumDriveSubsystem extends SubsystemBase {
       double ks) {
     double closingRate = targetRateRadPerSec - headingRateRadPerSec;
     double predictedErrorRad = errorRad + closingRate * HEADING_LATENCY_S;
-    double ccw = HEADING_KP * predictedErrorRad + HEADING_KV * targetRateRadPerSec + HEADING_KD * closingRate;
+    double ccw = HEADING_KP * predictedErrorRad + HEADING_KV * targetRateRadPerSec
+        + HEADING_KF * Math.tanh(targetRateRadPerSec / HEADING_KF_FULL_AT_RAD_S) + HEADING_KD * closingRate;
     if (Math.abs(predictedErrorRad) > HEADING_KS_ABOVE_RAD && Math.abs(ccw) < ks
         && Math.signum(ccw) == Math.signum(predictedErrorRad)) {
       ccw = Math.copySign(ks, predictedErrorRad);

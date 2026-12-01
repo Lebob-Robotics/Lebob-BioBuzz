@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes.tuning;
 
+import org.firstinspires.ftc.teamcode.tuning.HeadingLockTuningSettings;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
@@ -82,12 +83,16 @@ public class HeadingLockTuning extends TuningOpMode {
   protected void onPsiKitLoop() {
     double nowS = clock.seconds();
     buttons.update(robot.getDriver());
-    if (buttons.pressed(Button.A)) {
+    boolean pressA = buttons.pressed(Button.A) || HeadingLockTuningSettings.PRESS_A;
+    boolean pressB = buttons.pressed(Button.B) || HeadingLockTuningSettings.PRESS_B;
+    HeadingLockTuningSettings.PRESS_A = false;
+    HeadingLockTuningSettings.PRESS_B = false;
+    if (pressA) {
       test.start(nowS, robot.getPose().headingRad);
       advice = new ArrayList<>();
       runs++;
     }
-    if (buttons.pressed(Button.B)) {
+    if (pressB) {
       test.stop();
     }
     if (buttons.pressed(Button.X) && hasSuggestion && !test.running()) {

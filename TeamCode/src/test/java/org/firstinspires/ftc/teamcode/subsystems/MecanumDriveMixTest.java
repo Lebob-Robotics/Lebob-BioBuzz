@@ -66,11 +66,19 @@ public class MecanumDriveMixTest {
   public void headingLockTurnsWithAMovingTargetBeforeFallingBehind() {
     // On target but the target swings at 1 rad/s: the robot must already be turning with it
     double ccw = MecanumDriveSubsystem.headingLockTurn(0.0, 1.0, 0.0);
-    org.junit.Assert.assertEquals(MecanumDriveSubsystem.HEADING_KV + MecanumDriveSubsystem.HEADING_KD
+    double kf = MecanumDriveSubsystem.HEADING_KF * Math.tanh(1.0 / MecanumDriveSubsystem.HEADING_KF_FULL_AT_RAD_S);
+    org.junit.Assert.assertEquals(MecanumDriveSubsystem.HEADING_KV + kf + MecanumDriveSubsystem.HEADING_KD
         + MecanumDriveSubsystem.HEADING_KP * MecanumDriveSubsystem.HEADING_LATENCY_S, ccw, 1e-9);
     // Already turning at the target's rate: no damping against the turn
-    org.junit.Assert.assertEquals(MecanumDriveSubsystem.HEADING_KV,
+    org.junit.Assert.assertEquals(MecanumDriveSubsystem.HEADING_KV + kf,
         MecanumDriveSubsystem.headingLockTurn(0.0, 1.0, 1.0), 1e-9);
+    // The powers the robot followed 0.5, 1 and 2 rad/s on, turning on the spot (1 Dec)
+    org.junit.Assert.assertEquals(0.175, MecanumDriveSubsystem.headingLockTurn(0.0, 0.5, 0.5), 0.01);
+    org.junit.Assert.assertEquals(0.225, MecanumDriveSubsystem.headingLockTurn(0.0, 1.0, 1.0), 0.01);
+    org.junit.Assert.assertEquals(-0.335, MecanumDriveSubsystem.headingLockTurn(0.0, -2.0, -2.0), 0.01);
+    // A still target: nothing, and its noise next to nothing
+    org.junit.Assert.assertEquals(0.0, MecanumDriveSubsystem.headingLockTurn(0.0, 0.0, 0.0), 1e-9);
+    org.junit.Assert.assertEquals(0.0, MecanumDriveSubsystem.headingLockTurn(0.0, 0.01, 0.01), 0.01);
   }
 
   @Test

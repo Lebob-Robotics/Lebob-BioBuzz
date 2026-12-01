@@ -37,6 +37,7 @@ public final class SotmTuningSettings {
   public static boolean FIRE_CLOSE_MOVING = true;
   // Set from Panels for one press of B (the next pass, or stop the one running) without the gamepad; cleared at once
   public static boolean PRESS_B = false;
+  public static boolean PRESS_Y = false; // The same for Y: skip the next pass, or write the last ball down as not seen
   // After each pass it drives here and holds, so a ball can be loaded by hand. Field metres, robot centre. The
   // default is the -x, -y corner (Panels' bottom left) with about 4 in to each wall: the robot is 18 in square, so its
   // centre can't get closer than 0.23 m to the wall. Off: it stays where the pass ended
