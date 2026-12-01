@@ -41,7 +41,11 @@ public final class SotmTuningSettings {
   // After each pass it drives here and holds, so a ball can be loaded by hand. Field metres, robot centre. The
   // default is the -x, -y corner (Panels' bottom left) with about 4 in to each wall: the robot is 18 in square, so its
   // centre can't get closer than 0.23 m to the wall. Off: it stays where the pass ended
-  public static boolean RELOAD_BETWEEN = true;
+  public static boolean RELOAD_BETWEEN = false;
+  // The robot's centre stays at field x above this: the audience half, where the field is clear to tune. A pass,
+  // the drive to it or the reload spot that goes under it is refused, and a robot found under it stops. On 1 Dec it
+  // drove to the far half twice: to the reload corner, and to a pass planned at the far Cell. -9 for the whole field
+  public static double KEEP_X_ABOVE_M = 0.25;
   public static double RELOAD_X_M = -1.50;
   public static double RELOAD_Y_M = -1.50;
 }

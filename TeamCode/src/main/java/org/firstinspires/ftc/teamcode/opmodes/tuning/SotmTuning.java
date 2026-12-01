@@ -8,6 +8,7 @@ import org.firstinspires.ftc.teamcode.subsystems.hood.HoodGeometry;
 import org.firstinspires.ftc.teamcode.subsystems.hood.HoodSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveSubsystem;
 import org.firstinspires.ftc.teamcode.shooting.Aim;
+import org.firstinspires.ftc.teamcode.tuning.ShotTuningSettings;
 import org.firstinspires.ftc.teamcode.tuning.BallMark;
 import org.firstinspires.ftc.teamcode.tuning.Buttons;
 import org.firstinspires.ftc.teamcode.tuning.Buttons.Button;
@@ -109,6 +110,8 @@ public class SotmTuning extends TuningOpMode {
   private boolean carryOn = true;
   private final MarkKeys keys = new MarkKeys();
 
+  private double findTagsSinceS = Double.NaN; // Turning to find the tags since; NaN while not
+  private double findTagsStepS; // This turn step or pause began
   private Stage stage = Stage.IDLE;
   private SotmPath.Entry entry; // The pass running, or last run
   private SotmPath path; // Its path for the Cell in use
@@ -181,6 +184,7 @@ public class SotmTuning extends TuningOpMode {
   @Override
   protected void onPsiKitInit() {
     initTuningRobot();
+    robot.setHandsOffPose(true);
     robot.setTuningLive(true);
     robot.setSticksLocked(true);
     robot.setAllianceFromTags(true);
@@ -230,7 +234,9 @@ public class SotmTuning extends TuningOpMode {
 
   @Override
   protected void onPsiKitStart() {
-    robot.start();
+    // Where the tuning mode before it stopped, if that was under a minute ago: restarted facing away from the tags,
+    // it otherwise knew nothing until it had turned to find them
+    robot.startFromAuto();
     if (carryOn) {
       done.addAll(doneInCsv);
     } else {
@@ -243,6 +249,7 @@ public class SotmTuning extends TuningOpMode {
   protected void onPsiKitStop() {
     if (robot != null) {
       robot.setDriveOverride(null);
+      robot.setTurnOverride(0);
       robot.setForceAim(false);
       robot.setTuningLive(false);
       robot.setScriptedOneBall(false);
@@ -534,6 +541,15 @@ public class SotmTuning extends TuningOpMode {
     feedPathS = Double.NaN;
     double[] s = path.sample(0);
     driveTo(nowS, pose, s[0], s[1]);
+    String leaves = pose.xM < SotmTuningSettings.KEEP_X_ABOVE_M ? "the robot is at x " + String.format(Locale.US, "%.2f", pose.xM)
+        : !pathInsideFence(path) ? "the pass leaves it" : !routeInsideFence() ? "the drive to its start leaves it" : null;
+    if (leaves != null) {
+      stage = Stage.IDLE;
+      route = null;
+      status = "REFUSED " + e.key + ": kept to x above " + SotmTuningSettings.KEEP_X_ABOVE_M + " and " + leaves
+          + " (aiming at the Cell at x " + String.format(Locale.US, "%.2f", robot.getAimCellX()) + "). Y skips it";
+      return;
+    }
     stage = Stage.TO_START;
     status = "driving to the start";
   }
@@ -579,11 +595,16 @@ public class SotmTuning extends TuningOpMode {
     double[] stick = null;
     double[] steadyReference = null;
     boolean fire = false;
-    boolean aim = true; // Keeps the shot (and on the way, the cameras) on the Cell
+    // Keeps the shot (and on the way, the cameras) on the Cell. Not while idle: the Cell in front is only picked
+    // again while nothing aims, and one picked before the tags placed the robot stayed the far one all session
+    boolean aim = stage != Stage.IDLE;
     boolean shotBackward = false; // Hooded on the way: the cameras face the Hive
     if (robot.getPositionFixes() != lastFixCount) {
       lastFixCount = robot.getPositionFixes();
       lastFixS = nowS;
+    }
+    if (stage != Stage.IDLE && robot.isPoseValid() && !insideFence(pose, robot.getVelocity())) {
+      stop(String.format(Locale.US, "stopped: at x %.2f, leaving the half it is kept to (KEEP_X_ABOVE_M)", pose.xM));
     }
     boolean toReload = stage == Stage.TO_RELOAD;
     if (stage == Stage.TO_START || stage == Stage.RUN || toReload) {
@@ -671,8 +692,12 @@ public class SotmTuning extends TuningOpMode {
           // To the corner, so a ball can be loaded by hand; marks and B work on the way
           reloadStatus = "at the reload spot: load a ball. " + status;
           driveTo(nowS, pose, SotmTuningSettings.RELOAD_X_M, SotmTuningSettings.RELOAD_Y_M);
-          stage = Stage.TO_RELOAD;
-          status = "going to the reload spot. " + status;
+          if (routeInsideFence()) {
+            stage = Stage.TO_RELOAD;
+            status = "going to the reload spot. " + status;
+          } else {
+            status = "staying here (the reload spot is outside KEEP_X_ABOVE_M). " + status;
+          }
         }
       } else {
         stick = trackStick(want, path.sample(t + SotmTuningSettings.TRACK_LEAD_S), ex, ey);
@@ -686,13 +711,43 @@ public class SotmTuning extends TuningOpMode {
         fire = feeding || (!fed && t >= path.fireS && t <= path.fireS + path.windowS);
       }
     }
+    // With the Cell or pose not known (a restart facing away), it turns in steps to find the tags, as Shot Tuning
+    // does: turning, the tags are rejected as too fast
+    boolean lost = robot.getLastAim() == null || !robot.isPoseValid();
+    double turn = 0;
+    if (lost && stage == Stage.IDLE) {
+      if (Double.isNaN(findTagsSinceS)) {
+        findTagsSinceS = nowS;
+        findTagsStepS = nowS;
+      }
+      if (nowS - findTagsSinceS < ShotTuningSettings.FIND_TAGS_TIMEOUT_S) {
+        boolean seen = robot.getTagsSeenAgoS() < 0.3;
+        double pause = seen ? ShotTuningSettings.FIND_TAGS_SEEN_PAUSE_S : ShotTuningSettings.FIND_TAGS_PAUSE_S;
+        double inCycle = nowS - findTagsStepS;
+        if (inCycle >= pause + ShotTuningSettings.FIND_TAGS_STEP_S) {
+          findTagsStepS = nowS;
+          inCycle = 0;
+        }
+        turn = inCycle < pause ? 0 : ShotTuningSettings.FIND_TAGS_TURN;
+        status = seen ? "turning to find the Hive tags: tags in view, waiting for a fix"
+            : "turning to find the Hive tags";
+      } else {
+        status = "no Hive tags found turning: turn the cameras to the Hive";
+      }
+    } else if (!Double.isNaN(findTagsSinceS)) {
+      findTagsSinceS = Double.NaN;
+      if (!lost) { status = "found the Hive tags"; }
+    }
+    robot.setTurnOverride(turn);
     robot.setDriveOverride(stick);
     // Braked while it drives itself and just after a stop, so a cut stick stops it instead of letting it roll on
     // toward the fence; rolling free while idle, so it can be pushed by hand
     robot.setDriveBrake(stage != Stage.IDLE || nowS - stoppedS < STOP_BRAKE_S);
     robot.setSteadyStickReference(stage == Stage.RUN ? steadyReference : null);
     robot.setHoldPoint(stage == Stage.READY || stage == Stage.END || stage == Stage.IDLE ? holdPoint : null);
-    robot.setForceAim(aim);
+    // Not before the Cell is known: aiming at nothing spins the wheels to full speed (1 Dec: 40 s at 7200 rpm waiting
+    // for tags, the battery down to 10.8 V)
+    robot.setForceAim(aim && robot.getLastAim() != null);
     robot.setTuningLive(true);
     robot.setTuningShot(shotBackward, 3400, HoodGeometry.ZERO_ANGLE_DEG);
     robot.setScriptedOneBall(fire);
@@ -703,6 +758,26 @@ public class SotmTuning extends TuningOpMode {
     robot.setHeadingTrimDeg(spot != null ? spot.headingTrimDeg() : standingTrimDeg());
     robot.setHoodAngleTrimDeg(spot != null && !spot.rpm ? spot.rangeTrim() : 0);
     robot.setRpmTrim(spot != null && spot.rpm ? spot.rangeTrim() : 0);
+  }
+
+  /** The robot, and where it would stop, are on the side of {@link SotmTuningSettings#KEEP_X_ABOVE_M} it is kept to. */
+  static boolean insideFence(FieldPose pose, double[] velocity) {
+    double limit = SotmTuningSettings.KEEP_X_ABOVE_M;
+    return pose.xM >= limit - 0.05 && pose.xM + FieldRoute.stopDistance(velocity[0]) >= limit - 0.05;
+  }
+
+  private static boolean pathInsideFence(SotmPath p) {
+    for (double t = 0; t <= p.durationS(); t += 0.05) {
+      if (p.sample(t)[0] < SotmTuningSettings.KEEP_X_ABOVE_M) { return false; }
+    }
+    return true;
+  }
+
+  private boolean routeInsideFence() {
+    for (double[] w : route) {
+      if (w[0] < SotmTuningSettings.KEEP_X_ABOVE_M) { return false; }
+    }
+    return true;
   }
 
   private double standingTrimDeg() {

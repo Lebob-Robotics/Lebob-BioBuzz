@@ -56,6 +56,7 @@ public class HeadingLockTuning extends TuningOpMode {
   @Override
   protected void onPsiKitInit() {
     initTuningRobot();
+    robot.setHandsOffPose(true);
     robot.setSpinOnlyOnFire(true);
     robot.setAutoDriver((pose, velocity) -> {
       if (test.running()) {
@@ -75,7 +76,9 @@ public class HeadingLockTuning extends TuningOpMode {
 
   @Override
   protected void onPsiKitStart() {
-    robot.start();
+    // Where the tuning mode before it stopped, if that was under a minute ago: restarted facing away from the tags,
+    // it otherwise knew nothing until it had turned to find them
+    robot.startFromAuto();
     clock.reset();
   }
 
