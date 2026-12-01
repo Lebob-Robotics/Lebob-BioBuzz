@@ -29,7 +29,7 @@ public class BackwardFarTableTest {
     // 30 Nov, G1, G2/G3, G4 and G5 at their own distances
     assertEquals(3210, ShootOnTheMove.calculateBackward(0.63, 0, 0).targetRpm, 1e-9);
     assertEquals(3310, ShootOnTheMove.calculateBackward(0.74, 0, 0).targetRpm, 1e-9);
-    assertEquals(3320, ShootOnTheMove.calculateBackward(0.79, 0, 0).targetRpm, 1e-9);
+    assertEquals(3200, ShootOnTheMove.calculateBackward(0.79, 0, 0).targetRpm, 1e-9); // 1 Dec, the new flywheels
     assertEquals(3230, ShootOnTheMove.calculateBackward(0.83, 0, 0).targetRpm, 1e-9);
     assertEquals(97.1, ShootOnTheMove.calculateBackward(0.83, 0, 0).hoodDeg, 1e-9);
   }

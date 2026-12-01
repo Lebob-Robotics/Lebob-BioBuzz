@@ -56,8 +56,11 @@ public final class AimConstants {
   // (ShootOnTheMove.hoodedStandingRpmAdd). At G5, 0.79 m, the table's 3340 rpm at 64.4 deg scored 10 of 17 on 1 Dec
   // with every miss short, where 3370 had scored 12 of 12 on 29 Nov. Not added to a volley: its spots there (4, 5 and
   // 12) were tuned on the table as it was and scored 14-17 of 20
-  public static final double[] HOODED_STANDING_ADD_DIST_M = {0.60, 0.79, 1.00};
-  public static final double[] HOODED_STANDING_ADD_RPM = {0, 30, 0};
+  // From 1.57 m (G9), 1 Dec on the new flywheels: the hood is on its stop at 55.2 and balls went in only from there to
+  // 56.8, short at 56.9, with the table's 56.7 at that edge. 50 rpm lifts the edge about 0.9 deg (230 rpm moved a
+  // window's middle 4 deg). Held to 2.0 m and back to 0 by 2.4, where nothing has been shot: an estimate
+  public static final double[] HOODED_STANDING_ADD_DIST_M = {0.60, 0.79, 1.00, 1.30, 1.57, 2.00, 2.40};
+  public static final double[] HOODED_STANDING_ADD_RPM = {0, 30, 0, 0, 50, 50, 0};
   // Launch angle added to a standing hooded shot by its distance to the lip, the same way
   // (ShootOnTheMove.hoodedStandingHoodAdd): to the middle of where Shot Tuning's balls went in on 29 Nov - 1 Dec. The
   // table's shot scored at each of these spots, but from 1.0 m out it sat 2-3 deg from the flat edge of a 9-10 deg
@@ -76,7 +79,9 @@ public final class AimConstants {
   //   1.56 m (G9)  9 of 9 at the table's 56.4-56.8, not searched: 0
   // G4 (0.75 m, 53 deg off) went long at the table's 63.6 and in from 66.6 to 69.1, where G2 and G3 at the same
   // distance go in to 64.8 at most: no add by distance serves both, and it is left as it was
-  public static final double[] HOODED_STANDING_HOOD_DEG = {0, 4.0, 3.0, 0};
+  // 1.0 m: 5.2 once G6 (1.03 m, the other side) was searched too: long at 62.6, in from 63.1 to 68.6 with three
+  // short between 64.2 and 65.9. 64.0 went in on both sides (G6 at 63.1-64.0 four times, G7 at 63.7-64.4)
+  public static final double[] HOODED_STANDING_HOOD_DEG = {0, 5.2, 3.0, 0};
   // Aim turned anticlockwise on every shot outside the tuning tools, which set their own. Where Shot Tuning's aim
   // search and SOTM Tuning's hooded spots settled, and both tuning tools fire with it. Without it TeleOp aimed ~2 deg
   // right

@@ -423,8 +423,8 @@ public class ShootOnTheMoveTest {
     assertEquals(3270, close.targetRpm, 1e-6);
     assertEquals(90.1, close.hoodDeg, 1e-6);
     Shot between = ShootOnTheMove.calculateBackward(0.765, 0, 0); // Halfway from 0.74 to 0.79 m
-    assertEquals(3315, between.targetRpm, 1e-6);
-    assertEquals(95.85, between.hoodDeg, 1e-6);
+    assertEquals(3255, between.targetRpm, 1e-6);
+    assertEquals(94.8, between.hoodDeg, 1e-6);
   }
 
   @Test public void backwardJustInsideTheTableUsesItsFirstPoint() {
@@ -580,13 +580,16 @@ public class ShootOnTheMoveTest {
     assertEquals(0, ShootOnTheMove.hoodedStandingRpmAdd(0.60), 1e-9);
     assertEquals(0, ShootOnTheMove.hoodedStandingRpmAdd(0.40), 1e-9);
     assertEquals(0, ShootOnTheMove.hoodedStandingRpmAdd(1.00), 1e-9);
-    assertEquals(0, ShootOnTheMove.hoodedStandingRpmAdd(1.60), 1e-9);
+    assertEquals(0, ShootOnTheMove.hoodedStandingRpmAdd(1.30), 1e-9);
+    assertEquals(50, ShootOnTheMove.hoodedStandingRpmAdd(1.60), 1e-9);
+    assertEquals(25, ShootOnTheMove.hoodedStandingRpmAdd(2.20), 1e-9);
+    assertEquals(0, ShootOnTheMove.hoodedStandingRpmAdd(2.40), 1e-9);
     assertEquals(0, ShootOnTheMove.hoodedStandingRpmAdd(Double.NaN), 1e-9);
   }
 
   @Test public void aStandingHoodedShotIsSteeperFrom1mOutWhereTuningFoundTheMiddle() {
     assertEquals(0, ShootOnTheMove.hoodedStandingHoodAdd(0.79), 1e-9);
-    assertEquals(4.0, ShootOnTheMove.hoodedStandingHoodAdd(1.00), 1e-9);
+    assertEquals(5.2, ShootOnTheMove.hoodedStandingHoodAdd(1.00), 1e-9);
     assertEquals(3.0, ShootOnTheMove.hoodedStandingHoodAdd(1.27), 1e-9);
     assertEquals(1.5, ShootOnTheMove.hoodedStandingHoodAdd(1.42), 1e-9);
     assertEquals(0, ShootOnTheMove.hoodedStandingHoodAdd(1.57), 1e-9);
