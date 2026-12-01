@@ -14,8 +14,9 @@ import org.firstinspires.ftc.teamcode.robot.Robot;
 
 /**
  * The volley settings Lebot Teleop and the scoring auto shoot with, from Volley Tuning's CSV. Only confirmed spots
- * count: an unconfirmed estimate can come from an old feed. A shot near a confirmed spot uses that spot's; anywhere
- * else the confirmed spot nearest its distance to the Cell, a guess: the trims are launch-angle offsets on the shot
+ * count: an unconfirmed estimate can come from an old feed. A shot near a confirmed spot uses that spot's, blended
+ * with the next nearest one's ({@link #blended}); anywhere else the confirmed spot nearest its distance to the Cell,
+ * a guess: the trims are launch-angle offsets on the shot
  * table, so the table still does the distance and angle, and what is left mostly follows the distance. With no CSV
  * the VolleyConstants values apply, set from the same data.
  */
@@ -98,6 +99,50 @@ public final class VolleySettings {
   }
 
   public Settings get(int spot) { return spot >= 0 ? spots[spot] : null; }
+
+  /** The second spot blended in is no further than this; further, the nearest one's settings alone. */
+  static final double BLEND_SPOT_M = 2 * NEAR_SPOT_M;
+
+  /**
+   * The settings at {@code pose}, between spots: those of {@code spot} (as {@link #spotFor} picked it) blended with
+   * the next confirmed spot of its kind nearest the robot, each by the other's distance, so at a spot they are that
+   * spot's own and halfway between two they are the mean. The trims blend; the feed's setting (power, boost,
+   * recovery) is the nearer spot's whole. Until 1 Dec a shot between spots took the nearest spot's alone, a step in
+   * the trims of up to 3 deg where the nearest spot changed. Just {@code spot}'s when no other is within
+   * {@link #BLEND_SPOT_M}, or the robot is over NEAR_SPOT_M from {@code spot} (picked by its range, not as a
+   * neighbour).
+   */
+  public Settings blended(FieldPose pose, double cellX, double cellY, int spot) {
+    Settings a = get(spot);
+    int other = blendSpot(pose, cellX, cellY, spot);
+    if (a == null || other < 0) { return a; }
+    Settings b = spots[other];
+    double da = distance(pose, cellX, cellY, spot);
+    double db = distance(pose, cellX, cellY, other);
+    double wb = da + db > 0 ? da / (da + db) : 0; // The other spot's share
+    return new Settings(a.profile, a.firstTrim + (b.firstTrim - a.firstTrim) * wb,
+        a.laterTrim + (b.laterTrim - a.laterTrim) * wb, a.headingTrim + (b.headingTrim - a.headingTrim) * wb);
+  }
+
+  /** The spot {@link #blended} mixes with {@code spot} at {@code pose}; -1 for none. */
+  public int blendSpot(FieldPose pose, double cellX, double cellY, int spot) {
+    if (pose == null || get(spot) == null || distance(pose, cellX, cellY, spot) > NEAR_SPOT_M) { return -1; }
+    int best = -1;
+    double nearest = BLEND_SPOT_M;
+    for (int i = 0; i < spots.length; i++) {
+      if (i == spot || spots[i] == null || VolleySpotDrive.isBackward(i) != VolleySpotDrive.isBackward(spot)) {
+        continue;
+      }
+      double d = distance(pose, cellX, cellY, i);
+      if (d <= nearest) { best = i; nearest = d; }
+    }
+    return best;
+  }
+
+  private static double distance(FieldPose pose, double cellX, double cellY, int spot) {
+    double[] p = VolleySpotDrive.point(spot, cellX, cellY);
+    return Math.hypot(p[0] - pose.xM, p[1] - pose.yM);
+  }
 
   boolean isConfirmed(int spot) { return spot >= 0 && confirmed[spot]; }
 

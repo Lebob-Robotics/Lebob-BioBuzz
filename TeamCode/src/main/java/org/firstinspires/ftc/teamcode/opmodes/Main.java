@@ -67,6 +67,7 @@ public class Main extends PsiKitIterativeOpMode {
   private VolleySettings volley; // Null in a variant that sets its own (Volley Tuning)
   private boolean wasShooting;
   private int volleySpot = -1;
+  private int volleyBlendSpot = -1; // The spot blended with it; -1 for none
 
   @Override
   protected int getRlogPort() {
@@ -204,14 +205,17 @@ public class Main extends PsiKitIterativeOpMode {
       if (volleySpot < 0) {
         volleySpot = placed ? volley.spotFor(robot.getPose(), robot.getAimCellX(), robot.getAimCellY()) : -1;
       }
-      VolleySettings.apply(robot, volley.get(volleySpot), VolleySpotDrive.isBackward(volleySpot));
+      VolleySettings.apply(robot, volley.blended(robot.getPose(), robot.getAimCellX(), robot.getAimCellY(), volleySpot),
+          VolleySpotDrive.isBackward(volleySpot));
+      volleyBlendSpot = volley.blendSpot(robot.getPose(), robot.getAimCellX(), robot.getAimCellY(), volleySpot);
     }
     String source;
     if (volleySpot < 0) {
       source = "constants (no tuned spot, or pose not placed)";
     } else {
       boolean near = volley.isNear(robot.getPose(), robot.getAimCellX(), robot.getAimCellY(), volleySpot);
-      source = "tuned spot " + VolleySpotDrive.name(volleySpot) + (near ? "" : ", the nearest tuned one");
+      source = "tuned spot " + VolleySpotDrive.name(volleySpot) + (!near ? ", the nearest tuned one"
+          : volleyBlendSpot >= 0 ? " blended with " + VolleySpotDrive.name(volleyBlendSpot) : "");
     }
     if (robot.isTelemetryDetail()) {
       telemetry.addData("Volley (RB)", source);

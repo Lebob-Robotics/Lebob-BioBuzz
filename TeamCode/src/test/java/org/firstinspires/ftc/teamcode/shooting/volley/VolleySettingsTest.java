@@ -112,4 +112,42 @@ public class VolleySettingsTest {
     assertFalse(Robot.volleyRequested(true, 0, false, true, true)); // Never in Shot/SOTM Tuning
     assertFalse(Robot.volleyRequested(false, 1, false, true, true));
   }
+
+  @Test public void betweenTwoTunedSpotsTheTrimsBlend() throws Exception {
+    List<String> lines = new ArrayList<>();
+    try (java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(
+        getClass().getResourceAsStream("/volley/VolleyTuning_20261115.csv"), "UTF-8"))) {
+      for (String l = in.readLine(); l != null; l = in.readLine()) { lines.add(l); }
+    }
+    VolleySettings v = VolleySettings.fromLines(lines);
+    double cx = -0.44, cy = -0.32;
+    int blends = 0;
+    for (int a = 0; a < VolleySpotDrive.SPOTS; a++) {
+      double[] pa = VolleySpotDrive.point(a, cx, cy);
+      FieldPose at = new FieldPose(pa[0], pa[1], 0);
+      if (v.get(a) == null) { continue; }
+      // At a spot: its own settings, whatever is beside it
+      assertEquals(v.get(a).firstTrim, v.blended(at, cx, cy, a).firstTrim, 1e-9);
+      assertEquals(v.get(a).laterTrim, v.blended(at, cx, cy, a).laterTrim, 1e-9);
+      int b = v.blendSpot(at, cx, cy, a);
+      if (b < 0) { continue; }
+      double[] pb = VolleySpotDrive.point(b, cx, cy);
+      if (Math.hypot(pa[0] - pb[0], pa[1] - pb[1]) > 2 * VolleySettings.NEAR_SPOT_M) { continue; }
+      // A quarter of the way to its neighbour: a quarter of the neighbour's trims, and still this spot's feed
+      FieldPose q = new FieldPose(pa[0] + (pb[0] - pa[0]) * 0.25, pa[1] + (pb[1] - pa[1]) * 0.25, 0);
+      if (v.spotFor(q, cx, cy) != a || v.blendSpot(q, cx, cy, a) != b) { continue; } // A third spot is nearer
+      VolleyAutoTuner.Settings s = v.blended(q, cx, cy, a);
+      assertEquals(0.75 * v.get(a).firstTrim + 0.25 * v.get(b).firstTrim, s.firstTrim, 1e-9);
+      assertEquals(0.75 * v.get(a).laterTrim + 0.25 * v.get(b).laterTrim, s.laterTrim, 1e-9);
+      assertEquals(0.75 * v.get(a).headingTrim + 0.25 * v.get(b).headingTrim, s.headingTrim, 1e-9);
+      assertEquals(v.get(a).profile, s.profile);
+      blends++;
+    }
+    assertTrue("no pair of tuned spots to blend in the regionals CSV", blends > 0);
+    // Away from every spot the guess is one spot's, unblended
+    double[] p9 = VolleySpotDrive.point(9, cx, cy);
+    FieldPose far = new FieldPose(p9[0], p9[1] + 0.6, 0);
+    assertEquals(-1, v.blendSpot(far, cx, cy, v.spotFor(far, cx, cy)));
+    assertNull(v.blended(far, cx, cy, -1));
+  }
 }
