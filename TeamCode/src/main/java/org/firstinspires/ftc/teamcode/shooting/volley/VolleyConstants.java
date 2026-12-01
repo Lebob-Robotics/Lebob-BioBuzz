@@ -36,7 +36,9 @@ public final class VolleyConstants {
   // Launch angle added to every hooded volley ball, on top of its spot's trims: steeper is shorter. The driver's
   // tests on 1 Dec missed long or bounced out, hardly ever short, with the hood already at the standing shot's
   // centring; a volley's balls leave faster than a standing one. To be found again by Volley Tuning on the new wheels
-  public static double VOLLEY_HOOD_BIAS_DEG = 1.5;
+  // 1.5 was too much: with it and the band's top at 50 the next test went half in and half short (13 balls, on a
+  // battery at 11.4 V under load, the wheels a median 14-37 rpm under their target)
+  public static double VOLLEY_HOOD_BIAS_DEG = 0.75;
   // Backward shots burst too, for the Hive-front wedge. Their balls dip the wheels as hooded ones do, so the
   // recovery and the double-ball check carry over, but fed above the table's speed they go long. So the band's top
   // is 25 for a backward burst; its bottom stays VOLLEY_READY_BELOW_RPM (the wheels sit 50-80 under at rest). No

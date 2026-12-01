@@ -18,7 +18,9 @@ public final class DriverConstants {
   // now, so the driver doesn't have to slow down to shoot
   // Half power since 1 Dec, about 0.6 m/s: the shot's lead grows with the speed (20 deg at 0.8 m/s from 1.1 m), and at
   // full power RT on the move was ready to fire for 0.2 s of 20
-  public static double AIM_DRIVE_MAX_POWER = 0.5;
+  // 0.4 after the driver's tests: at 0.5 the robot still ran over 0.6 m/s for a third of the RT time, where the
+  // heading was within the shot's 4 deg 45% of the time against 65-73% under 0.3 m/s
+  public static double AIM_DRIVE_MAX_POWER = 0.4;
   // While aiming, the drive power moves toward the stick at this much a second (DriveControl.slewWhileAiming), about
   // 0.4 m/s^2: the ball leaves 0.3 s after the decision, by when the speed has changed 0.12 m/s at the most. On the
   // patrol test with an unsteady stick the shot was ready 41% of the time at 0.4 and 52% at 0.25. 0: the stick is the

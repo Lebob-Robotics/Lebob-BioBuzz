@@ -37,6 +37,6 @@ org.firstinspires.ftc.teamcode.tuning.SotmTuningSettings.RELOAD_BETWEEN = false
 # 1 Dec: the aim's speed low-pass, from the driving passes
 org.firstinspires.ftc.teamcode.shooting.AimConstants.AIM_VELOCITY_SMOOTHING_S = 0.15
 # 1 Dec: half speed while aiming, so the shot's lead is half as big
-org.firstinspires.ftc.teamcode.robot.DriverConstants.AIM_DRIVE_MAX_POWER = 0.5
+org.firstinspires.ftc.teamcode.robot.DriverConstants.AIM_DRIVE_MAX_POWER = 0.4
 # 1 Dec: a volley's balls left over the band's top went long
 org.firstinspires.ftc.teamcode.shooting.volley.VolleyConstants.VOLLEY_READY_ABOVE_RPM = 50.0
