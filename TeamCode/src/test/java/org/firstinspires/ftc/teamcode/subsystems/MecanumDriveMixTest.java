@@ -72,10 +72,20 @@ public class MecanumDriveMixTest {
     // Already turning at the target's rate: no damping against the turn
     org.junit.Assert.assertEquals(MecanumDriveSubsystem.HEADING_KV + kf,
         MecanumDriveSubsystem.headingLockTurn(0.0, 1.0, 1.0), 1e-9);
-    // The powers the robot followed 0.5, 1 and 2 rad/s on, turning on the spot (1 Dec)
-    org.junit.Assert.assertEquals(0.175, MecanumDriveSubsystem.headingLockTurn(0.0, 0.5, 0.5), 0.01);
-    org.junit.Assert.assertEquals(0.225, MecanumDriveSubsystem.headingLockTurn(0.0, 1.0, 1.0), 0.01);
-    org.junit.Assert.assertEquals(-0.335, MecanumDriveSubsystem.headingLockTurn(0.0, -2.0, -2.0), 0.01);
+    // With the fixed part on at the values measured turning on the spot (1 Dec): the powers the robot followed 0.5,
+    // 1 and 2 rad/s on
+    double wasKv = MecanumDriveSubsystem.HEADING_KV;
+    double wasKf = MecanumDriveSubsystem.HEADING_KF;
+    try {
+      MecanumDriveSubsystem.HEADING_KV = 0.107;
+      MecanumDriveSubsystem.HEADING_KF = 0.12;
+      org.junit.Assert.assertEquals(0.175, MecanumDriveSubsystem.headingLockTurn(0.0, 0.5, 0.5), 0.01);
+      org.junit.Assert.assertEquals(0.225, MecanumDriveSubsystem.headingLockTurn(0.0, 1.0, 1.0), 0.01);
+      org.junit.Assert.assertEquals(-0.335, MecanumDriveSubsystem.headingLockTurn(0.0, -2.0, -2.0), 0.01);
+    } finally {
+      MecanumDriveSubsystem.HEADING_KV = wasKv;
+      MecanumDriveSubsystem.HEADING_KF = wasKf;
+    }
     // A still target: nothing, and its noise next to nothing
     org.junit.Assert.assertEquals(0.0, MecanumDriveSubsystem.headingLockTurn(0.0, 0.0, 0.0), 1e-9);
     org.junit.Assert.assertEquals(0.0, MecanumDriveSubsystem.headingLockTurn(0.0, 0.01, 0.01), 0.01);
