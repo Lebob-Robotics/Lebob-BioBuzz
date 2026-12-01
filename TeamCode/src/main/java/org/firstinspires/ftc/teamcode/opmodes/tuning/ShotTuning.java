@@ -343,7 +343,9 @@ public class ShotTuning extends TuningOpMode {
     FieldPose pose = robot.getPose();
     BallMark mark = keys.update(pad.x, pad.a, pad.dpad_up, pad.dpad_down, pad.dpad_left, pad.dpad_right);
     // L3 too: it is Volley Tuning's button for the other set, and was pressed here for this (1 Dec)
-    if (buttons.pressed(Button.LEFT_BUMPER) || buttons.pressed(Button.LEFT_STICK)) {
+    boolean pressLb = ShotTuningSettings.PRESS_LB;
+    ShotTuningSettings.PRESS_LB = false;
+    if (buttons.pressed(Button.LEFT_BUMPER) || buttons.pressed(Button.LEFT_STICK) || pressLb) {
       backward = !backward;
       tableLoaded = false; // The other direction's table, as soon as the distance is known
       restartSearch = true;

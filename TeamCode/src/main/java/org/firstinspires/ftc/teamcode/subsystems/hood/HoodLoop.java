@@ -81,7 +81,8 @@ final class HoodLoop implements Runnable {
   private final Object powerLock = new Object();
   private final HoodController controller = new HoodController();
   private final HoodController.Gains gains = new HoodController.Gains();
-  private final HoodFollowCheck follow = new HoodFollowCheck();
+  // Two stretches in a row: the motor's count here is up to a main loop older than the REV's (HoodFollowCheck)
+  private final HoodFollowCheck follow = new HoodFollowCheck(2);
   private Thread thread;
 
   // Main thread to loop

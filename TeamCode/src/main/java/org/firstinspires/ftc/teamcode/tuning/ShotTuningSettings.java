@@ -9,6 +9,9 @@ public final class ShotTuningSettings {
   private ShotTuningSettings() {}
 
   // ---- Search at each spot: each marked ball moves the hood (or the RPM, where the table's hood is on a stop, and for the backward shot)
+  // Set from Panels for one press of LB (front or backward shot) without the gamepad; cleared at once. The hood then
+  // makes its biggest move, which times it
+  public static boolean PRESS_LB = false;
   public static boolean AUTO_SEARCH = true;
   public static double SEARCH_HOOD_STEP_DEG = 2.0; // Before the range is bracketed
   public static double SEARCH_HOOD_RESOLUTION_DEG = 0.5; // Each edge is found to within this
