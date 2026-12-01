@@ -1058,7 +1058,8 @@ public class ShotTuning extends TuningOpMode {
     return shot.valid ? new double[] {
         Math.round((shot.targetRpm + AimConstants.HOODED_RPM_OFFSET
             + ShootOnTheMove.hoodedStandingRpmAdd(distM)) / 10.0) * 10.0,
-        Math.round((HoodGeometry.ZERO_ANGLE_DEG - shot.hoodDeg) * 10.0) / 10.0} : null;
+        Math.round((HoodGeometry.ZERO_ANGLE_DEG - shot.hoodDeg - ShootOnTheMove.hoodedStandingHoodAdd(distM))
+            * 10.0) / 10.0} : null;
   }
 
   // ---- The CSV

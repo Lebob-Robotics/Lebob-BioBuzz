@@ -52,6 +52,15 @@ public final class AimConstants {
   // 12) were tuned on the table as it was and scored 14-17 of 20
   public static final double[] HOODED_STANDING_ADD_DIST_M = {0.60, 0.79, 1.00};
   public static final double[] HOODED_STANDING_ADD_RPM = {0, 30, 0};
+  // Launch angle added to a standing hooded shot by its distance to the lip, the same way
+  // (ShootOnTheMove.hoodedStandingHoodAdd): to the middle of where Shot Tuning's balls went in on 29 Nov - 1 Dec. The
+  // table's shot scored at each of these spots, but from 1.0 m out it sat 2-3 deg from the flat edge of a 9-10 deg
+  // window: at 1.01 m (G6, G7) balls went in from 55-56.6 to 65.1 deg, middles 60.9 and 60.1 against the table's 58.6
+  // and 59.1; at 1.27 m (G10) from 55.5 to 65.0, middle 60.3 against 57.0. At 0.73-0.80 m (G3, G5) the table was
+  // already within 1 deg of the middle. Back to 0 by 1.57 m: G8 and G9 are not re-tuned, and the older balls at G9
+  // went in at the table's angle. Not added to a volley, whose trims were tuned on the table as it was
+  public static final double[] HOODED_STANDING_HOOD_DIST_M = {0.80, 1.00, 1.27, 1.57};
+  public static final double[] HOODED_STANDING_HOOD_DEG = {0, 1.6, 3.3, 0};
   // Aim turned anticlockwise on every shot outside the tuning tools, which set their own. Where Shot Tuning's aim
   // search and SOTM Tuning's hooded spots settled, and both tuning tools fire with it. Without it TeleOp aimed ~2 deg
   // right

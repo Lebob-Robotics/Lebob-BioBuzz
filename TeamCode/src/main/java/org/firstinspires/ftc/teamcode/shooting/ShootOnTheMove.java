@@ -336,8 +336,16 @@ public final class ShootOnTheMove {
 
   /** RPM added to a standing hooded shot at this distance to the lip: AimConstants' points, 0 outside them. */
   public static double hoodedStandingRpmAdd(double distanceToLipM) {
-    double[] d = AimConstants.HOODED_STANDING_ADD_DIST_M;
-    double[] add = AimConstants.HOODED_STANDING_ADD_RPM;
+    return between(AimConstants.HOODED_STANDING_ADD_DIST_M, AimConstants.HOODED_STANDING_ADD_RPM, distanceToLipM);
+  }
+
+  /** Launch angle added to a standing hooded shot at this distance to the lip, the same way. */
+  public static double hoodedStandingHoodAdd(double distanceToLipM) {
+    return between(AimConstants.HOODED_STANDING_HOOD_DIST_M, AimConstants.HOODED_STANDING_HOOD_DEG, distanceToLipM);
+  }
+
+  /** {@code add} read straight between the distances {@code d}; 0 outside them. */
+  private static double between(double[] d, double[] add, double distanceToLipM) {
     if (!(distanceToLipM > d[0]) || !(distanceToLipM < d[d.length - 1])) { // Also NaN
       return 0;
     }

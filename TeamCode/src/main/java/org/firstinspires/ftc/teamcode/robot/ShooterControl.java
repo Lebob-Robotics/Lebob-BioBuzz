@@ -117,7 +117,7 @@ final class ShooterControl {
         // Lift rises as the launch angle falls
         volleyHoodDeg = volleyHoodDeg(aim);
         robot.hood.setTargetTicks(HoodSubsystem.angleToTicks(aim.hoodNowDeg - robot.hoodLiftTrimDeg + movingHoodDeg(aim)
-            + volleyHoodDeg), -aim.hoodRateToFollowDegPerSec());
+            + volleyHoodDeg + standingHoodDeg(aim)), -aim.hoodRateToFollowDegPerSec());
       }
     } else if (!robot.buttonsFree()) {
       return; // The D-pad sets the tuning shot, or marks balls, instead
@@ -157,6 +157,14 @@ final class ShooterControl {
     return aim.backward ? SotmConstants.SOTM_BACKWARD_RPM_PER_TOWARD_MPS * toward
         : AimConstants.HOODED_RPM_OFFSET + SotmConstants.SOTM_RPM_PER_TOWARD_MPS * toward
             + (volleyAim(aim) ? 0 : ShootOnTheMove.hoodedStandingRpmAdd(aim.shot.distanceToLipM));
+  }
+
+  /** Launch angle added to a hooded shot that is not a volley, for its distance (hoodedStandingHoodAdd). */
+  private double standingHoodDeg(Aim aim) {
+    if (aim == null || aim.backward || volleyAim(aim) || (robot.tuningMode && !robot.tuningLive)) {
+      return 0;
+    }
+    return ShootOnTheMove.hoodedStandingHoodAdd(aim.shot.distanceToLipM);
   }
 
   /** Launch angle added to a hooded shot for its speed toward the Cell. */

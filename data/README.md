@@ -75,3 +75,15 @@ plus session `20261129_105521`: 232 rows of hooded balls at G0-G4 and G6 from 29
 refitted to them), then 444 rows from 19:07 to 19:30 on 30 Nov, the backward spots G0-G5 on the slick TPU backward
 hood, 227 standing balls. G0-G3 and G5 finished; G4 took 101 balls and never confirmed. `BackwardShotConstants` is
 set from these and nothing older. `SotmTuning.csv` is the 7 Nov copy plus two rows from 29 Nov.
+
+## calibration/2026-12-01/
+
+`ShotTuning_v2.csv` as pulled from the Hub at 11:20 on 1 Dec (the Hub keeps the same file as
+`ShotTuning_v2_backup_20261201.csv`). Session `20261129_105521` carried on: front G0-G4, G6, G7 and the new G10
+finished, G8 three balls into its search, G9 not started; backward G4 still in CONFIRM. `AimConstants`'
+`HOODED_STANDING_HOOD_DEG` comes from this session's front spots from 1.0 m out (G6, G7, G10).
+
+`tools/shots/fit-shots.js` on this session's 154 standing hooded balls (`tools/analysis/tuning_to_fit.py`, no
+calibration points) put the model at exit speed x1.01, launch offset 10.5 deg and a bounce-out limit of 0.60 (log
+likelihood -156.7 against -249.2 for `inputs.json`). `inputs.json` and `ShotTable` were left as they are: a volley's
+trims are tuned on the table, so a new table moves every tuned volley spot.
