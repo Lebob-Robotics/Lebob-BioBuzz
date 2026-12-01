@@ -684,6 +684,22 @@ public final class SotmPath {
     return out;
   }
 
+  /**
+   * The passes straight toward and away from the Cell first, the rest after, each in the order given. The range fit
+   * (sotm_report.py) needs spots spread in speed toward the Cell: on 2 Dec the first four spots, 39 balls in 16
+   * minutes, were sideways ones and fitted nothing.
+   */
+  public static List<Entry> rangeFirst(List<Entry> order) {
+    List<Entry> out = new ArrayList<>();
+    for (int round = 0; round < 2; round++) {
+      for (Entry e : order) {
+        boolean range = e.key.contains(" toward ") || e.key.contains(" away ");
+        if (range == (round == 0)) { out.add(e); }
+      }
+    }
+    return out;
+  }
+
   /** Kinds fired mid-change, which the match's steady-motion gate would hold back. */
   static boolean firesMidChange(Kind kind) {
     return kind != Kind.STRAIGHT && kind != Kind.ARC && kind != Kind.STOP_FIRE;

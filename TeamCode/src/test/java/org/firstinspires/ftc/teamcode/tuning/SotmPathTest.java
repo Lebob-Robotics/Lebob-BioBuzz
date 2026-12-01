@@ -174,7 +174,16 @@ public class SotmPathTest {
     }
     org.junit.Assert.assertSame("0 is the whole plan", all, SotmPath.quick(all, 0));
     StringBuilder names = new StringBuilder();
-    for (SotmPath.Entry e : SotmPath.spotsFirst(quick)) { names.append(e.key).append('\n'); }
+    java.util.List<SotmPath.Entry> order = SotmPath.rangeFirst(SotmPath.spotsFirst(quick));
+    org.junit.Assert.assertEquals(quick.size(), order.size());
+    boolean sideways = false;
+    for (SotmPath.Entry e : order) { // Toward and away come before every other pass
+      boolean range = e.key.contains(" toward ") || e.key.contains(" away ");
+      org.junit.Assert.assertFalse(e.key, range && sideways);
+      sideways |= !range;
+    }
+    org.junit.Assert.assertTrue(order.get(0).key, order.get(0).key.contains(" toward ") || order.get(0).key.contains(" away "));
+    for (SotmPath.Entry e : order) { names.append(e.key).append('\n'); }
     System.out.println("QUICKPLAN " + quick.size() + " of " + all.size() + "\n" + names);
   }
 }

@@ -206,6 +206,10 @@ public class SotmTuning extends TuningOpMode {
         List<SotmPath.Entry> h = SotmPath.quick(SotmPath.plan(false), SotmTuningSettings.QUICK_MAX_SPEED_MPS);
         backwardOrder = SotmPath.spotsFirst(b);
         hoodedOrder = SotmPath.spotsFirst(h);
+        if (SotmTuningSettings.QUICK_MAX_SPEED_MPS > 0) {
+          backwardOrder = SotmPath.rangeFirst(backwardOrder);
+          hoodedOrder = SotmPath.rangeFirst(hoodedOrder);
+        }
         backwardPlan = b;
         hoodedPlan = h;
         RobotLog.ii("SotmTuning", "Planned in %d ms", (System.nanoTime() - t0) / 1000000);
