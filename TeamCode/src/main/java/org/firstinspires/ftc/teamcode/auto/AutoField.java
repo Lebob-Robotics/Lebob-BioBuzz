@@ -142,9 +142,11 @@ public final class AutoField {
   public static final double PARK_IN_ZONE_M = 0.09;
   /**
    * {@link #EDGE_PARK}'s gap to our wall. At 0.10 the Solo Auto ended on the wall (30 Nov, stopped 7 cm off it by
-   * its own pose), which loses the park; at 0.20 it was barely in the zone. At 0.15 the robot's side is 13 cm inside.
+   * its own pose), which loses the park; at 0.20 it was barely in the zone. At 0.15 it touched the wall again (2 Dec:
+   * stopped 14.5 cm off by its pose, which the tags agreed with, never nearer than 14; what reached the wall
+   * is not known, the intake side faces it). At 0.22 the frame's side is 6 cm inside the zone's 28.
    */
-  public static final double EDGE_PARK_WALL_GAP_M = 0.15;
+  public static final double EDGE_PARK_WALL_GAP_M = 0.22;
   /**
    * Where every auto parks (red): beside the loading zone at its rear end, reaching {@link #PARK_IN_ZONE_M} over its
    * line, {@link #EDGE_PARK_WALL_GAP_M} off our wall, square to it with the intake to it. The rear end as the last
