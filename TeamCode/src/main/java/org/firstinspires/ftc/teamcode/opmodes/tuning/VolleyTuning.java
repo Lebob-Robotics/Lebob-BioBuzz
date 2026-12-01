@@ -173,8 +173,12 @@ public class VolleyTuning extends Main {
     wasCircle = g.b;
     if (g.left_stick_button && !wasL3) { switchSpots(); }
     wasL3 = g.left_stick_button;
-    robot.setHoodedOnly(!backwardMode);
-    robot.setBackwardOnly(backwardMode);
+    // On the way to a backward spot it faces the Hive: turned away the cameras saw no tags and the drive stopped
+    // blind after GOTO_BLIND_S (2 Dec, B3, twice). It turns its back once it is at the spot
+    VolleySpotDrive.Stage stage = position.stage();
+    boolean back = backwardMode && stage != VolleySpotDrive.Stage.MOVING && stage != VolleySpotDrive.Stage.ACQUIRING;
+    robot.setHoodedOnly(!back);
+    robot.setBackwardOnly(back);
     FieldPose pose = robot.getPose();
     position.acquire(now, pose, robot.isPoseValid() && robot.getLastAim() != null,
         robot.getPositionFixes(), robot.getAimCellX(), robot.getAimCellY(), robot.getTagsSeenAgoS());
