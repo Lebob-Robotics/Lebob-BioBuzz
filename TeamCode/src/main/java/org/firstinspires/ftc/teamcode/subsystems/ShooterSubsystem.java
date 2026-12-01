@@ -58,11 +58,11 @@ public class ShooterSubsystem extends SubsystemBase {
   // control wound up the hub's integral, and the wheels then ran fast for so long that no shot was ever ready
   public static double OPEN_LOOP_BELOW_RPM = 400;
   public static double HANDBACK_RPM = 150;
-  // That spin-up's power is cut on a battery above this, to what this voltage gives at full power, so the wheels come
-  // back at the same rate on any battery. At full power on a fresh one (12.5 V at the shots, 1 Dec 08:10) they ran past
-  // the target as the next ball of a volley fed: 21% of balls left over 100 RPM fast against 12% at 11.2 V, and
-  // those balls went long. 0 for full power always
-  public static double SPIN_UP_FULL_POWER_VOLTS = 11.0;
+  // Above this battery voltage that spin-up's power is cut to what this voltage gives at full power; 0 (off) is full
+  // power always. Off: it was added on 1 Dec for volley balls going long on a fresh battery, but a volley's 300-450 RPM
+  // dips never reach the open loop spin-up (the 08:16 run stayed in speed control throughout), so it changed nothing
+  // there and only slowed the first spin-up. 11 was the value tried
+  public static double SPIN_UP_FULL_POWER_VOLTS = 0;
   private static final double SHOOTER_VELOCITY = 4000;
   /** Motor encoder ticks per motor revolution (goBILDA 5203 6000 RPM). */
   private static final double MOTOR_TICKS_PER_REV = 28.0; // TODO verify
