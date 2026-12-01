@@ -342,7 +342,8 @@ public class ShotTuning extends TuningOpMode {
     buttons.update(pad);
     FieldPose pose = robot.getPose();
     BallMark mark = keys.update(pad.x, pad.a, pad.dpad_up, pad.dpad_down, pad.dpad_left, pad.dpad_right);
-    if (buttons.pressed(Button.LEFT_BUMPER)) {
+    // L3 too: it is Volley Tuning's button for the other set, and was pressed here for this (1 Dec)
+    if (buttons.pressed(Button.LEFT_BUMPER) || buttons.pressed(Button.LEFT_STICK)) {
       backward = !backward;
       tableLoaded = false; // The other direction's table, as soon as the distance is known
       restartSearch = true;
@@ -688,7 +689,7 @@ public class ShotTuning extends TuningOpMode {
     line("Pass (Start)", passStage == PassStage.NONE ? (passStatus.isEmpty() ? "none" : passStatus)
         : PASS_NAMES[passKind] + " " + passStage.name().toLowerCase(Locale.US).replace('_', ' ')
             + (passStatus.isEmpty() ? "" : "  " + passStatus));
-    line("Keys", "X in / hold X+Dpad miss  A in then rolled out  RB fire  B next spot  Start pass  Y restart  LB front/back");
+    line("Keys", "X in / hold X+Dpad miss  A in then rolled out  RB fire  B next spot  Start pass  Y restart  LB or L3 front/back");
     if (fileError != null) {
       line("CSV", fileError);
     }
@@ -717,7 +718,7 @@ public class ShotTuning extends TuningOpMode {
     }
     int next = TuningResume.nextSpot(spot, done);
     if (next < 0) {
-      driveStatus = backward ? "every backward spot is done" : "every front spot is done: LB for the backward shot";
+      driveStatus = backward ? "every backward spot is done" : "every front spot is done: LB or L3 for the backward shot";
       return;
     }
     resumeSpotPending = false;
