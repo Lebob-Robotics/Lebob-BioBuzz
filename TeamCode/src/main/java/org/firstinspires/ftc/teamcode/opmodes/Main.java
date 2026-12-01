@@ -41,15 +41,15 @@ public class Main extends PsiKitIterativeOpMode {
    * How often PsiKit re-reads the values the bulk read doesn't cover: each motor's power and target
    * position, and each servo's settings. Each is its own hub call, about 2-3 ms, so reading them every
    * loop made the motor logging a large part of the loop. Our code doesn't read them back, so they are
-   * only for the log.
+   * only for the log. At 2 s the 8 motors' 3 reads each still came to about one hub call in every loop.
    */
-  public static final double NON_BULK_READ_PERIOD_S = 2.0;
+  public static final double NON_BULK_READ_PERIOD_S = 10.0;
 
   /**
    * How often PsiKit re-reads each motor's settings (direction, mode, zero power behaviour), each its own
    * hub call. Its default of 0.25 s gave 20 ms spikes in the motor logging. Our code sets them once.
    */
-  public static final double MOTOR_CONFIG_READ_PERIOD_S = 5.0;
+  public static final double MOTOR_CONFIG_READ_PERIOD_S = 30.0;
 
   /**
    * Allows Panels (live tuning web server). MUST be false at events: R704 D

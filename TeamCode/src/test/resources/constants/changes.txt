@@ -40,3 +40,8 @@ org.firstinspires.ftc.teamcode.shooting.AimConstants.AIM_VELOCITY_SMOOTHING_S = 
 org.firstinspires.ftc.teamcode.robot.DriverConstants.AIM_DRIVE_MAX_POWER = 0.4
 # 1 Dec: a volley's balls left over the band's top went long
 org.firstinspires.ftc.teamcode.shooting.volley.VolleyConstants.VOLLEY_READY_ABOVE_RPM = 50.0
+# 1 Dec: the log's motor read-backs less often; they came to about a hub call in every loop
+org.firstinspires.ftc.teamcode.opmodes.Main.NON_BULK_READ_PERIOD_S = 10.0
+org.firstinspires.ftc.teamcode.opmodes.Main.MOTOR_CONFIG_READ_PERIOD_S = 30.0
+# 1 Dec: the hood's loop every 12 ms: the main loop 5 ms quicker and the hood tracks as well
+org.firstinspires.ftc.teamcode.subsystems.hood.HoodSubsystem.FAST_PERIOD_MS = 12.0

@@ -41,8 +41,11 @@ public class HoodSubsystem extends SubsystemBase {
   /** Off: the hub's RUN_TO_POSITION drives the hood instead. */
   public static boolean FAST_LOOP = true;
   // Every step is a REV bulk read on the Control Hub plus writes to the Expansion Hub over RS485, on the same
-  // serial link as the main loop, so a shorter period slows the main loop
-  public static double FAST_PERIOD_MS = 8;
+  // serial link as the main loop, so a shorter period slows the main loop. 12 against 8 (1 Dec, three 20 s patrols
+  // each, aiming on the move): main loop 55-56 ms against 59-61 (9 in 10 loops under 75 against 82), the hood within
+  // 1 deg of its target 94-99% of the time against 95-97%, and a 38 deg move within 1 deg after 0.29 s against 0.30.
+  // At 16 the hood was within 1 deg only 89% of the time; at 25 and 40 it never settled
+  public static double FAST_PERIOD_MS = 12;
   /** Power changes smaller than this are not re-sent: at 0.002 nearly every step wrote. */
   public static double FAST_POWER_DEADBAND = 0.01;
   public static double FAST_MAX_VEL_DEG_S = 200;
