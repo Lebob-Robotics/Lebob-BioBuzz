@@ -46,6 +46,8 @@ public final class OneBallFeedGate {
   private double pausedSinceS = Double.NaN;
   private double ballLeftAtS = Double.NEGATIVE_INFINITY;
   private double peakRpm;
+  private double feedTargetRpm = Double.NaN; // The target as this feed started
+  private boolean watchingAfterStop; // PAUSED after a feed was cut short, not after a full pulse
   private int emptyPulses;
   private boolean ballLeft;
   private boolean feedStarted;
@@ -174,6 +176,7 @@ public final class OneBallFeedGate {
           feedingSinceS = nowS;
           lastFeedStartS = nowS;
           peakRpm = rpm;
+          feedTargetRpm = targetRpm;
         }
         break;
       case FEEDING:
@@ -181,18 +184,28 @@ public final class OneBallFeedGate {
         if (dipped(rpm, targetRpm)) {
           leave(nowS, oneBall, rpm);
         } else if (shotLost || (!atSpeed && nowS - feedingSinceS >= stopUnreadyAfterS)) {
-          state = State.WAITING;
+          // The feed stops, but a ball already past the feeder still goes: its dip is watched for as after a pulse.
+          // Straight to WAITING, a volley on the move lost its aim mid-feed, its balls left unseen and the count
+          // stayed at 4, so the intake kept pushing balls away (1 Dec 140449 at 42.5-43.8 s)
+          // Only a volley's gate: an aimed shot's feeds again the moment it is ready
+          state = confirmedDip ? State.PAUSED : State.WAITING;
+          pausedSinceS = nowS;
+          watchingAfterStop = confirmedDip;
         } else if (pulsing
             && nowS - feedingSinceS >= Math.min(PULSE_LIMIT_S, pulseS + emptyPulses * PULSE_GROWTH_S)) {
           state = State.PAUSED;
           pausedSinceS = nowS;
+          watchingAfterStop = false;
         }
         break;
       case PAUSED:
         if (dipped(rpm, targetRpm)) {
           leave(nowS, oneBall, rpm);
         } else if (nowS - pausedSinceS >= pauseS) {
-          emptyPulses++;
+          if (!watchingAfterStop) {
+            emptyPulses++; // A whole pulse with no ball; a feed cut short says nothing about the feeder
+          }
+          watchingAfterStop = false;
           state = State.WAITING;
         }
         break;
@@ -220,7 +233,10 @@ public final class OneBallFeedGate {
   private boolean dipped(double rpm, double targetRpm) {
     if (!Double.isFinite(rpm) || !Double.isFinite(targetRpm) || targetRpm <= 0) { return false; }
     if (confirmedDip) {
-      return rpm < targetRpm - VOLLEY_DIP_RPM && rpm < peakRpm - VOLLEY_PEAK_DROP_RPM;
+      // Under the target as it was when the feed started, if that was higher: driving at the Hive the target falls
+      // during the feed, and a ball's dip then ends less far under it
+      double under = Double.isFinite(feedTargetRpm) ? Math.max(targetRpm, feedTargetRpm) : targetRpm;
+      return rpm < under - VOLLEY_DIP_RPM && rpm < peakRpm - VOLLEY_PEAK_DROP_RPM;
     }
     return rpm < targetRpm - DIP_RPM || rpm < peakRpm - DIP_FROM_PEAK_RPM;
   }

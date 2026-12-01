@@ -333,6 +333,22 @@ public class OneBallFeedGateTest {
     assertTrue(gate.ballLeft());
   }
 
+  @Test public void aVolleyBallOnTheMoveIsSeenThoughTheTargetFallsAndTheAimIsLostMidFeed() {
+    // 1 Dec 140449, driving at the Hive with RT held: {t, rpm, target, aim lost}. Two balls left and neither was
+    // counted, so the robot still held "4" and the intake kept pushing balls away
+    double[][] log = {{42.54, 3443, 3401, 0}, {42.66, 3413, 3387, 0}, {42.72, 3351, 3372, 0}, {42.84, 3290, 3356, 0},
+        {42.90, 3259, 3354, 0}, {43.02, 3259, 3352, 1}, {43.08, 3228, 3351, 0}};
+    OneBallFeedGate gate = volleyGate();
+    gate.update(42.0, false, false, 3440, 3401);
+    boolean left = false;
+    for (int i = 0; i < log.length; i++) {
+      gate.update(log[i][0], true, i == 0, log[i][1], log[i][2], false, log[i][3] != 0, false);
+      left |= gate.ballLeft();
+    }
+    assertTrue("the first ball's dip, seen after the feed stopped", left);
+    assertEquals(1, gate.ballsLeft());
+  }
+
   private OneBallFeedGate volleyGate() {
     return new OneBallFeedGate(0, .4, .3, .2, .2, true);
   }
