@@ -151,7 +151,11 @@ final class DriveControl {
     double[] oldest = velocityHistory.peekFirst();
     double spanS = nowS - oldest[0];
     double accelMps2 = spanS > 0.02 ? Math.hypot(velocity[0] - oldest[1], velocity[1] - oldest[2]) / spanS : 0.0;
-    boolean steady = nowS - steadyStickSinceS >= FireConstants.FIRE_STEADY_STICK_S
+    // With the drive power slewed while aiming a stick that moves changes the speed slowly enough already, so only
+    // the measured acceleration is checked: a driver's stick is never still for long
+    boolean stickSteady = (aiming && DriverConstants.AIM_STICK_SLEW_PER_S > 0 && !isHolding())
+        || nowS - steadyStickSinceS >= FireConstants.FIRE_STEADY_STICK_S;
+    boolean steady = stickSteady
         && accelMps2 <= FireConstants.MAX_ACCEL_TO_FIRE_MPS2
         && robot.aimSelector.aimVelocityLagMps <= FireConstants.MAX_AIM_VELOCITY_LAG_MPS;
     Logger.recordOutput("SOTM/AccelMps2", accelMps2);

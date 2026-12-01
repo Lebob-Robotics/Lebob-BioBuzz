@@ -90,7 +90,7 @@ public class SotmTuning extends TuningOpMode {
   private static final double RPM_SEARCH_NEAR_STOP_DEG = 2; // The range is searched by RPM this close to a stop
   private static final double LOGGED_ACCEL_WINDOW_S = 0.1;
 
-  private enum Stage { IDLE, TO_START, READY, RUN, TO_RELOAD, END }
+  private enum Stage { IDLE, TO_START, READY, RUN, TO_RELOAD, END, GLIDE }
 
   private boolean backward = false;
   // Planned on their own thread: on the hub it takes seconds, longer than INIT may block
@@ -112,6 +112,11 @@ public class SotmTuning extends TuningOpMode {
 
   private double findTagsSinceS = Double.NaN; // Turning to find the tags since; NaN while not
   private double findTagsStepS; // This turn step or pause began
+  private double glideUntilS;
+  private double glideDir = 1;
+  private double glideJitterUntilS;
+  private double[] glideJitter = {0, 0};
+  private java.util.Random glideRandom = new java.util.Random(7);
   private boolean returning; // Driving back inside the fence from outside it (Panels' go-to)
   private double reloadX = SotmTuningSettings.RELOAD_X_M; // Where TO_RELOAD is headed
   private double reloadY = SotmTuningSettings.RELOAD_Y_M;
@@ -502,6 +507,20 @@ public class SotmTuning extends TuningOpMode {
         status = "skipped " + skip.key;
       }
     }
+    boolean pressGlide = SotmTuningSettings.PRESS_GLIDE;
+    SotmTuningSettings.PRESS_GLIDE = false;
+    if (pressGlide && robot.getLastAim() != null && robot.isPoseValid()) {
+      stage = Stage.GLIDE;
+      glideUntilS = nowS + SotmTuningSettings.GLIDE_S;
+      glideDir = pose.yM > 0 ? -1 : 1;
+      glideJitterUntilS = nowS;
+      glideRandom = new java.util.Random(7);
+      holdPoint = null;
+      lastFixCount = robot.getPositionFixes();
+      lastFixS = nowS;
+      driveStartS = nowS;
+      status = "patrol";
+    }
     boolean pressGoto = SotmTuningSettings.PRESS_GOTO;
     SotmTuningSettings.PRESS_GOTO = false;
     if (pressGoto) {
@@ -636,7 +655,7 @@ public class SotmTuning extends TuningOpMode {
     // Keeps the shot (and on the way, the cameras) on the Cell. Not while idle: the Cell in front is only picked
     // again while nothing aims, and one picked before the tags placed the robot stayed the far one all session
     // Nor once a pass is over: aiming spins the wheels, and between passes they ran the battery down for nothing
-    boolean aim = stage == Stage.TO_START || stage == Stage.READY || stage == Stage.RUN;
+    boolean aim = stage == Stage.TO_START || stage == Stage.READY || stage == Stage.RUN || stage == Stage.GLIDE;
     boolean shotBackward = false; // Hooded on the way: the cameras face the Hive
     if (robot.getPositionFixes() != lastFixCount) {
       lastFixCount = robot.getPositionFixes();
@@ -652,7 +671,26 @@ public class SotmTuning extends TuningOpMode {
       stop(String.format(Locale.US, "stopped: at x %.2f, leaving the half it is kept to (KEEP_X_ABOVE_M)", pose.xM));
     }
     boolean toReload = stage == Stage.TO_RELOAD;
-    if (stage == Stage.TO_START || stage == Stage.RUN || toReload) {
+    if (stage == Stage.GLIDE) {
+      if (nowS >= glideUntilS) {
+        stage = Stage.END;
+        holdPoint = new double[] {pose.xM, pose.yM};
+        status = "patrol done";
+      } else {
+        if (pose.yM * glideDir > SotmTuningSettings.GLIDE_TURN_Y_M) {
+          glideDir = -glideDir;
+        }
+        if (nowS >= glideJitterUntilS) {
+          double a = 2 * Math.PI * glideRandom.nextDouble();
+          double j = SotmTuningSettings.GLIDE_JITTER * glideRandom.nextDouble();
+          glideJitter = new double[] {j * Math.cos(a), j * Math.sin(a)};
+          glideJitterUntilS = nowS + SotmTuningSettings.GLIDE_JITTER_S;
+        }
+        double fx = Math.max(-0.3, Math.min(0.3, 2.0 * (SotmTuningSettings.GLIDE_X_M - pose.xM)));
+        stick = new double[] {fx + glideJitter[0], glideDir * SotmTuningSettings.GLIDE_POWER + glideJitter[1]};
+      }
+    }
+    if (stage == Stage.TO_START || stage == Stage.RUN || toReload || stage == Stage.GLIDE) {
       boolean going = stage == Stage.TO_START || toReload;
       double limit = toReload ? FieldRoute.reloadLimit(reloadX, reloadY)
           : FieldRoute.FIELD_LIMIT_M;

@@ -53,6 +53,17 @@ public final class SotmTuningSettings {
   public static boolean DRY_RUN = false;
   // B runs the first pass whose name contains this, done or not; empty for the plan's order
   public static String ONLY_PASS = "";
+  // Set PRESS_GLIDE from Panels for a patrol: GLIDE_S seconds up and down the strip at field x GLIDE_X_M, turning
+  // round at y +-GLIDE_TURN_Y_M, aiming all the way, as a driver holding RT and driving would. The stick is
+  // GLIDE_POWER along y with up to GLIDE_JITTER added in a new direction every GLIDE_JITTER_S, for a thumb that
+  // is never still. Nothing is fired or written; the log shows how much of it the shot was ready
+  public static boolean PRESS_GLIDE = false;
+  public static double GLIDE_S = 20;
+  public static double GLIDE_X_M = 1.15;
+  public static double GLIDE_TURN_Y_M = 0.75;
+  public static double GLIDE_POWER = 0.5;
+  public static double GLIDE_JITTER = 0.15;
+  public static double GLIDE_JITTER_S = 0.4;
   public static boolean PRESS_GOTO = false;
   public static double GOTO_X_M = 1.25;
   public static double GOTO_Y_M = -0.60;
