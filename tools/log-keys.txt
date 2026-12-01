@@ -40,6 +40,7 @@ Auto/Step
 Auto/TimeS
 Auto/VolleySpot
 Auto/WaitingForOdometry
+Drive/AimSlewing
 Drive/AimSpeedLimitMps
 Drive/AimSpeedScale
 Drive/AimSpeedShare

@@ -17,6 +17,9 @@ public final class DriverConstants {
   // Drive power at full stick while RT or RB is held. Full: the hood, wheels and heading follow the shot's rates
   // now, so the driver doesn't have to slow down to shoot
   public static double AIM_DRIVE_MAX_POWER = 1.0;
+  // While aiming, the drive power moves toward the stick at this much a second (DriveControl.slewWhileAiming), about
+  // 1 m/s^2. 0: the stick is the power at once
+  public static double AIM_STICK_SLEW_PER_S = 0.8;
   // While aiming, the sticks drive no faster than the shot table has a shot for at this distance (toward, away and
   // sideways), with the shot checked at AIM_SPEED_LIMIT_MARGIN times the speed too. Off: any speed, and the shot waits
   public static boolean AIM_SPEED_LIMIT_ON = true;

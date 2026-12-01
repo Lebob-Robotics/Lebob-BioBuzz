@@ -35,4 +35,4 @@ org.firstinspires.ftc.teamcode.shooting.FireConstants.MAX_ACCEL_TO_FIRE_MPS2 = 1
 # 1 Dec: SOTM Tuning stays where a pass ends; the reload corner is on the far half
 org.firstinspires.ftc.teamcode.tuning.SotmTuningSettings.RELOAD_BETWEEN = false
 # 1 Dec: the aim's speed low-pass, from the driving passes
-org.firstinspires.ftc.teamcode.shooting.AimConstants.AIM_VELOCITY_SMOOTHING_S = 0.3
+org.firstinspires.ftc.teamcode.shooting.AimConstants.AIM_VELOCITY_SMOOTHING_S = 0.15

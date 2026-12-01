@@ -23,7 +23,10 @@ public final class AimConstants {
   // 0.12 until 1 Dec: on a slow straight pass the aimed heading then moved with the speed's noise and the lock swung
   // after it, within the shot's 4 deg in 58% of loops and ready to fire in 15% (three passes); at 0.30, 72% and
   // 43%. Slower still to follow a real change of speed, which FireConstants.MAX_AIM_VELOCITY_LAG_MPS waits out
-  public static double AIM_VELOCITY_SMOOTHING_S = 0.30;
+  // 0.30 was then too slow for a driver's stick: on 1 Dec the aim's speed read 0.14 m/s with the robot at 0.53 and
+  // was still catching up half a second on. 0.15 with the drive's power slewed while aiming
+  // (DriverConstants.AIM_STICK_SLEW_PER_S), which takes the sharp changes out at their source
+  public static double AIM_VELOCITY_SMOOTHING_S = 0.15;
 
   // Aim at the up Cell's field position once the tags have placed the robot; the tracker's Cell before that
   public static boolean AIM_AT_FIELD_CELL = true;
