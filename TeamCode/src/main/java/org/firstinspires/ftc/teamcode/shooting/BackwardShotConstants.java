@@ -27,6 +27,11 @@ public final class BackwardShotConstants {
   public static final double[] BACKWARD_DIST_M = {0.42, 0.63, 0.74, 0.79, 0.83, 0.95, 1.3, 1.8, 2.3};
   public static final double[] BACKWARD_RPM = {3270, 3210, 3310, 3320, 3230, 3210, 3210, 3300, 3640};
   public static final double[] BACKWARD_HOOD_DEG = {90.1, 94.4, 95.7, 96.0, 97.1, 99, 99, 99, 99};
+  // Added to every backward shot outside the tuning tools. -60 on 1 Dec: with the flywheels fitted that day backward
+  // volleys went long. The table's balls left 23 rpm under their target (30 Nov, median of 227) and the one logged
+  // on 1 Dec left 24 over it, now the wheels hold on the target, so 45 of this is measured and the rest a margin; the
+  // window is about 80 rpm wide (0.83 m: in at 3180-3260, long from 3270)
+  public static double BACKWARD_RPM_OFFSET = -60;
   // Closer than the table's first point, the first point's shot is used
   public static double BACKWARD_MIN_DIST_M = 0.35;
   public static double BACKWARD_MAX_SPEED_MPS = 0.3; // Toward or sideways
