@@ -155,7 +155,8 @@ final class ShooterControl {
     }
     double toward = finiteOr0(aim.shot.speedTowardCellMps);
     return aim.backward ? SotmConstants.SOTM_BACKWARD_RPM_PER_TOWARD_MPS * toward
-        : AimConstants.HOODED_RPM_OFFSET + SotmConstants.SOTM_RPM_PER_TOWARD_MPS * toward;
+        : AimConstants.HOODED_RPM_OFFSET + SotmConstants.SOTM_RPM_PER_TOWARD_MPS * toward
+            + (volleyAim(aim) ? 0 : ShootOnTheMove.hoodedStandingRpmAdd(aim.shot.distanceToLipM));
   }
 
   /** Launch angle added to a hooded shot for its speed toward the Cell. */

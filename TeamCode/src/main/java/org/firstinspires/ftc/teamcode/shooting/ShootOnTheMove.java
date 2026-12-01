@@ -334,6 +334,18 @@ public final class ShootOnTheMove {
     }
   }
 
+  /** RPM added to a standing hooded shot at this distance to the lip: AimConstants' points, 0 outside them. */
+  public static double hoodedStandingRpmAdd(double distanceToLipM) {
+    double[] d = AimConstants.HOODED_STANDING_ADD_DIST_M;
+    double[] add = AimConstants.HOODED_STANDING_ADD_RPM;
+    if (!(distanceToLipM > d[0]) || !(distanceToLipM < d[d.length - 1])) { // Also NaN
+      return 0;
+    }
+    int i = 1;
+    while (distanceToLipM > d[i]) { i++; }
+    return add[i - 1] + (add[i] - add[i - 1]) * (distanceToLipM - d[i - 1]) / (d[i] - d[i - 1]);
+  }
+
   /**
    * The backward shot: RPM and hood read straight between the calibrated distances (the hood on its lower stop
    * from 0.95 m out).

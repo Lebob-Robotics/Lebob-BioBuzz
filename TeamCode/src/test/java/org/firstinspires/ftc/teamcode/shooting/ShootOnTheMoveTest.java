@@ -572,4 +572,15 @@ public class ShootOnTheMoveTest {
         ShootOnTheMove.stopHint(Shot.impossible(Shot.Reason.SIDEWAYS_TOO_FAST, 1.5, 0, 1.5), false));
     assertNull(ShootOnTheMove.stopHint(Shot.impossible(Shot.Reason.OUT_OF_RANGE, 4, 0, 0), false));
   }
+
+  @Test public void aStandingHoodedShotIsRaisedAroundG5Only() {
+    assertEquals(30, ShootOnTheMove.hoodedStandingRpmAdd(0.79), 1e-9);
+    assertEquals(15, ShootOnTheMove.hoodedStandingRpmAdd(0.695), 1e-9);
+    assertEquals(15, ShootOnTheMove.hoodedStandingRpmAdd(0.895), 1e-9);
+    assertEquals(0, ShootOnTheMove.hoodedStandingRpmAdd(0.60), 1e-9);
+    assertEquals(0, ShootOnTheMove.hoodedStandingRpmAdd(0.40), 1e-9);
+    assertEquals(0, ShootOnTheMove.hoodedStandingRpmAdd(1.00), 1e-9);
+    assertEquals(0, ShootOnTheMove.hoodedStandingRpmAdd(1.60), 1e-9);
+    assertEquals(0, ShootOnTheMove.hoodedStandingRpmAdd(Double.NaN), 1e-9);
+  }
 }

@@ -46,6 +46,12 @@ public final class AimConstants {
   // Added to every hooded shot from the table. 0: the model, refitted to Shot Tuning's hooded balls, fires what they
   // found without one
   public static double HOODED_RPM_OFFSET = 0;
+  // Added to a standing hooded shot by its distance to the lip, between these points and 0 outside them
+  // (ShootOnTheMove.hoodedStandingRpmAdd). At G5, 0.79 m, the table's 3340 rpm at 64.4 deg scored 10 of 17 on 1 Dec
+  // with every miss short, where 3370 had scored 12 of 12 on 29 Nov. Not added to a volley: its spots there (4, 5 and
+  // 12) were tuned on the table as it was and scored 14-17 of 20
+  public static final double[] HOODED_STANDING_ADD_DIST_M = {0.60, 0.79, 1.00};
+  public static final double[] HOODED_STANDING_ADD_RPM = {0, 30, 0};
   // Aim turned anticlockwise on every shot outside the tuning tools, which set their own. Where Shot Tuning's aim
   // search and SOTM Tuning's hooded spots settled, and both tuning tools fire with it. Without it TeleOp aimed ~2 deg
   // right
