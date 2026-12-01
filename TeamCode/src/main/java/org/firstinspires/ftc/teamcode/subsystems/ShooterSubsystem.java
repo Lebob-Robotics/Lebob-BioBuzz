@@ -46,7 +46,8 @@ public class ShooterSubsystem extends SubsystemBase {
   public static double VELOCITY_P = Double.NaN;
   public static double VELOCITY_I = Double.NaN;
   public static double VELOCITY_D = Double.NaN;
-  public static double VELOCITY_F = Double.NaN;
+  // 12.9 (the SDK default) held the new flywheels 37-75 rpm under every target from 3000 to 4000 rpm
+  public static double VELOCITY_F = 13.11;
   /**
    * The speed command leads a moving target (driving toward or away from the Cell) by its rate times this,
    * making up for the wheels' lag behind the command so they are at the target itself.
