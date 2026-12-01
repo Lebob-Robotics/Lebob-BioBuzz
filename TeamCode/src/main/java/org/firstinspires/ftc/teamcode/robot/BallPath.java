@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.robot;
 
+import org.firstinspires.ftc.teamcode.shooting.feed.EmptyFeed;
 import org.firstinspires.ftc.teamcode.shooting.feed.FeedShots;
 import org.firstinspires.ftc.teamcode.shooting.feed.FourthBall;
 import org.firstinspires.ftc.teamcode.shooting.feed.IndexerRetry;
@@ -25,6 +26,7 @@ final class BallPath {
   private boolean wasFull = false;
   private final FourthBall fourthBall = new FourthBall();
   private final FeedShots feedShots = new FeedShots();
+  private final EmptyFeed emptyFeed = new EmptyFeed();
   private final WheelContact wheelContact = new WheelContact();
   private boolean wheelContactFull = false; // A loading ball touched the wheels: the stack is full
   private final StackPressure stackPressure = new StackPressure();
@@ -115,6 +117,14 @@ final class BallPath {
     Logger.recordOutput("Intake/BallShot", shot);
     boolean fourBalls = fourthBall.update(nowS, robot.intake.isBeamBlocked(), shot || (wheelTouch && beams), ejecting,
         loading && loadsBalls(robot.indexer.getIndexerState()));
+    // The feed ran on with the button held and nothing left: the robot is empty, so a count left over is wrong
+    boolean ranEmpty = emptyFeed.update(nowS, fireRequested, "FEEDING".equals(fire.feedGate.stateName()),
+        fire.feedGate.ballLeft());
+    if (ranEmpty && fourthBall.count() > 0) {
+      fourthBall.reset();
+      fourBalls = false;
+    }
+    Logger.recordOutput("Intake/RanEmpty", ranEmpty);
     Logger.recordOutput("Intake/BeamBlocked", robot.intake.isBeamBlocked());
     Logger.recordOutput("Intake/FourBalls", fourBalls);
     Logger.recordOutput("Intake/BeamBlockedLoadingS", fourthBall.blockedLoadingS());
