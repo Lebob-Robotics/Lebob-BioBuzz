@@ -26,7 +26,7 @@ public final class ShotTuningSettings {
   // (3370 rpm, launch 56.0-70.5, middle 63.3, 12/12 marked in at the middle), G10 on 1 Dec, the rest in between
   public static String SKIP_FRONT_SPOTS = "0, 1"; // G2-G10 were searched on 1 Dec on the new flywheels
   // Backward spots B passes over, listed the same way: only G4 is left
-  public static String SKIP_BACK_SPOTS = "4"; // Re-tuned on 1 Dec on the new flywheels; the rest are still to do
+  public static String SKIP_BACK_SPOTS = "4, 5"; // G4 re-tuned on 1 Dec and G5 on 2 Dec on the new flywheels; the rest are still to do
   // Backward spots a carried-on session goes back to though their search reached CONFIRM or DONE, listed the same
   // way. G4 sat in CONFIRM on 30 Nov after 101 balls, 22 in, which carrying on counted as found, so B never
   // returned to it. Empty this once the spot is done
