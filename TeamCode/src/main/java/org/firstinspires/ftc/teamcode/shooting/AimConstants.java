@@ -66,11 +66,17 @@ public final class AimConstants {
   // already within 1 deg of the middle. Back to 0 by 1.57 m: G8 and G9 are not re-tuned, and the older balls at G9
   // went in at the table's angle. Added to a volley too (ShooterControl.standingHoodDeg)
   public static final double[] HOODED_STANDING_HOOD_DIST_M = {0.80, 1.00, 1.27, 1.57};
-  // 1.27 m: 1.0 from 3.3 on 1 Dec. With the flywheels fitted that day turning for the old ball speed, the table's
-  // shot with 3.3 fell short twice at G8 (1.30 m, 60.1 deg) while G7 (1.0 m) and G9 (1.56 m) scored 7 of 7; G8's
-  // window was 61.2-62.2 with the balls 6.5% faster, and that speed moved G9's middle 4 deg, so about 58 now. 58.0
-  // is still inside G10's 55.5-65.0
-  public static final double[] HOODED_STANDING_HOOD_DEG = {0, 1.6, 1.0, 0};
+  // Re-searched on the evening of 1 Dec with the flywheels fitted that day (Shot Tuning session 20261201_205426, balls
+  // 37-127), to the middle of where balls went in:
+  //   1.02 m (G7)  in from 59.4 to 67.9, out below 59 and short from 68.4: middle 63.6 against the table's 58.8. 4.0
+  //                puts it at 62.8, as G6 on the other side is not re-searched
+  //   1.25 m (G10) in from 55.1 to 65.1, short from 65.6: middle 60.1 against 57.1
+  //   1.29 m (G8)  in from 56.5 to 63.5, out at 56.0 and short at 64.0: middle 60.0 against 57.0
+  //   0.80 m (G5)  in from 55.4 to 67.2: the table's 63.7 is inside it and G3 beside it scores only near 63.7, so 0
+  //   1.56 m (G9)  9 of 9 at the table's 56.4-56.8, not searched: 0
+  // G4 (0.75 m, 53 deg off) went long at the table's 63.6 and in from 66.6 to 69.1, where G2 and G3 at the same
+  // distance go in to 64.8 at most: no add by distance serves both, and it is left as it was
+  public static final double[] HOODED_STANDING_HOOD_DEG = {0, 4.0, 3.0, 0};
   // Aim turned anticlockwise on every shot outside the tuning tools, which set their own. Where Shot Tuning's aim
   // search and SOTM Tuning's hooded spots settled, and both tuning tools fire with it. Without it TeleOp aimed ~2 deg
   // right
