@@ -165,4 +165,14 @@ public class TuningResumeTest {
     }
     throw new AssertionError(name + " not found");
   }
+
+  @Test
+  public void anAddedSpotStillToDoGoesFirst() {
+    boolean[] done = new boolean[11];
+    assertEquals(10, TuningResume.nextSpot(-1, done, 10)); // A new session starts at G10
+    assertEquals(10, TuningResume.nextSpot(6, done, 10)); // As does one carried on at G6
+    assertEquals(0, TuningResume.nextSpot(10, done, 10)); // At G10 already: on to the rest
+    done[10] = true;
+    assertEquals(7, TuningResume.nextSpot(6, done, 10)); // Done: the usual order
+  }
 }

@@ -682,7 +682,7 @@ public class ShotTuning extends TuningOpMode {
             aim.shot.distanceToLipM)
         : String.format(Locale.US, "%.0f rpm  launch %.1f deg  at %.2f m", table[0],
             HoodGeometry.ZERO_ANGLE_DEG - table[1], aim.shot.distanceToLipM));
-    line("Spot (B: next)", (spot < 0 ? "none yet: B drives to G0" : "G" + spot + (driving ? " driving" : ""))
+    line("Spot (B: next)", (spot < 0 ? "none yet: B drives to the first still to do" : "G" + spot + (driving ? " driving" : ""))
         + (driveStatus.isEmpty() ? "" : "  " + driveStatus)
         + (holdPoint == null ? "" : String.format(Locale.US, "  held, %.1f cm off",
             100 * Math.hypot(pose.xM - holdPoint[0], pose.yM - holdPoint[1]))));
@@ -716,7 +716,9 @@ public class ShotTuning extends TuningOpMode {
     for (int i = 0; i < done.length; i++) {
       done[i] |= found.containsKey(TuningResume.key(backward, i));
     }
-    int next = TuningResume.nextSpot(spot, done);
+    // The front's added spots (G10 on) first
+    int next = backward ? TuningResume.nextSpot(spot, done)
+        : TuningResume.nextSpot(spot, done, FieldRoute.GRID.length);
     if (next < 0) {
       driveStatus = backward ? "every backward spot is done" : "every front spot is done: LB or L3 for the backward shot";
       return;

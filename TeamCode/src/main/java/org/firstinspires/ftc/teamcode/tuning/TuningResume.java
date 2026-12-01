@@ -115,6 +115,19 @@ public final class TuningResume {
   }
 
   /**
+   * As {@link #nextSpot(int, boolean[])}, but a spot from {@code firstFrom} on that is still to do goes before the
+   * rest: the spots added since the others were tuned, which are the ones a new session is for.
+   */
+  public static int nextSpot(int current, boolean[] done, int firstFrom) {
+    for (int i = Math.max(firstFrom, 0); i < done.length; i++) {
+      if (!done[i] && i != current) {
+        return i;
+      }
+    }
+    return nextSpot(current, done);
+  }
+
+  /**
    * Spots {@code 0..count-1} listed in {@code list}, as "5" or "1, 5": the numbers after the G. Anything else in the
    * list, or a number out of range, is ignored.
    */
