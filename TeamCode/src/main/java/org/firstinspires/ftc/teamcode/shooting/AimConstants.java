@@ -65,12 +65,8 @@ public final class AimConstants {
   // and 59.1; at 1.27 m (G10) from 55.5 to 65.0, middle 60.3 against 57.0. At 0.73-0.80 m (G3, G5) the table was
   // already within 1 deg of the middle. Back to 0 by 1.57 m: G8 and G9 are not re-tuned, and the older balls at G9
   // went in at the table's angle. Added to a volley too (ShooterControl.standingHoodDeg)
-  // Past 1.57 m, which Shot Tuning never reached: 1 Dec (Main_log 170312) two RB volleys from 1.70 and 1.80 m with
-  // wheels and hood on target went long with every ball, and one from 1.75 m whose wheels were 70 rpm under (3751
-  // against 3823) went in with all three. 70 rpm less is about 3.4% less range, as much as 2.5 deg more launch angle
-  // at 56.5 deg. 9 balls: to be checked by Shot Tuning from out there
-  public static final double[] HOODED_STANDING_HOOD_DIST_M = {0.80, 1.00, 1.27, 1.57, 1.75, 2.40};
-  public static final double[] HOODED_STANDING_HOOD_DEG = {0, 1.6, 3.3, 0, 2.5, 2.5};
+  public static final double[] HOODED_STANDING_HOOD_DIST_M = {0.80, 1.00, 1.27, 1.57};
+  public static final double[] HOODED_STANDING_HOOD_DEG = {0, 1.6, 3.3, 0};
   // Aim turned anticlockwise on every shot outside the tuning tools, which set their own. Where Shot Tuning's aim
   // search and SOTM Tuning's hooded spots settled, and both tuning tools fire with it. Without it TeleOp aimed ~2 deg
   // right

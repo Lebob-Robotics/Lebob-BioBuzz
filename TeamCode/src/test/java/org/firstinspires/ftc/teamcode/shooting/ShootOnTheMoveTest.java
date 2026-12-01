@@ -590,10 +590,7 @@ public class ShootOnTheMoveTest {
     assertEquals(3.3, ShootOnTheMove.hoodedStandingHoodAdd(1.27), 1e-9);
     assertEquals(1.65, ShootOnTheMove.hoodedStandingHoodAdd(1.42), 1e-9);
     assertEquals(0, ShootOnTheMove.hoodedStandingHoodAdd(1.57), 1e-9);
-    assertEquals(1.25, ShootOnTheMove.hoodedStandingHoodAdd(1.66), 1e-9); // Past the tuned spots: steeper again
-    assertEquals(2.5, ShootOnTheMove.hoodedStandingHoodAdd(1.75), 1e-9);
-    assertEquals(2.5, ShootOnTheMove.hoodedStandingHoodAdd(2.0), 1e-9);
-    assertEquals(0, ShootOnTheMove.hoodedStandingHoodAdd(2.5), 1e-9);
+    assertEquals(0, ShootOnTheMove.hoodedStandingHoodAdd(2.0), 1e-9);
     assertEquals(0, ShootOnTheMove.hoodedStandingHoodAdd(Double.NaN), 1e-9);
   }
 }
