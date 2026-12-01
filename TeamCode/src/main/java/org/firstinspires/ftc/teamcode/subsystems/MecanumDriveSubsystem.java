@@ -32,13 +32,15 @@ public class MecanumDriveSubsystem extends SubsystemBase {
   // followed at the target's rate on 0.175, 0.225 and 0.335 power, the same whatever KV was, which is 0.12 + 0.107
   // per rad/s. With KV alone no value fits: 0.20 trailed 4 deg at 0.5 rad/s and led 3 at 2; 0.30 led 4.4 at 1 and
   // 14 at 2. In TeleOp the lock trailed a moving aim and RT held on the move fed 6 balls in 46 s (28 Nov - 1 Dec)
-  // Not in use yet (KF 0, KV as it was): on the first driving pass with 0.107 and 0.12 the heading swung 15-20 deg
-  // either side. Driving, the target's rate comes from the robot's own measured speed, and the fixed part kicked
-  // each way on its noise. To be tried again on a smoothed rate
+  // In use at half the fixed part, with KV as it was and the fixed part coming in more gently: driving, the target's
+  // rate comes from the robot's own measured speed, and the full fixed part coming in at 0.15 rad/s kicked each way
+  // on its noise. On slow straight passes (1 Dec, six) this held within 4 deg the whole pass and trailed under 1 deg.
+  // Half also leans less on the exact friction of the wheels and their pulleys, which wear and get replaced: what
+  // the feedforward misses, P and I take up
   public static double HEADING_KV = 0.20;
-  public static double HEADING_KF = 0.0;
+  public static double HEADING_KF = 0.06;
   // HEADING_KF comes in over this target rate, so a still target's noise doesn't kick the robot either way
-  public static double HEADING_KF_FULL_AT_RAD_S = 0.15;
+  public static double HEADING_KF_FULL_AT_RAD_S = 0.3;
   // Least turn power while off by more than HEADING_KS_ABOVE_RAD. Standing still, 0.10 didn't turn the robot
   // and 0.15 did; too little left it stuck outside the shot tolerance.
   public static double HEADING_KS = 0.16;

@@ -46,6 +46,16 @@ public final class SotmTuningSettings {
   // the drive to it or the reload spot that goes under it is refused, and a robot found under it stops. On 1 Dec it
   // drove to the far half twice: to the reload corner, and to a pass planned at the far Cell. -9 for the whole field
   public static double KEEP_X_ABOVE_M = 0.25;
+  // Set PRESS_GOTO from Panels to drive to (GOTO_X_M, GOTO_Y_M) round the Hive and hold there: the way back to its
+  // half for a robot that ended up outside it. The point itself must be inside KEEP_X_ABOVE_M
+  // Passes without balls, to watch the drive and the aim: nothing is written to the CSV. On 1 Dec such passes left
+  // SKIP and not-seen rows in it, which a later session would have carried on from
+  public static boolean DRY_RUN = false;
+  // B runs the first pass whose name contains this, done or not; empty for the plan's order
+  public static String ONLY_PASS = "";
+  public static boolean PRESS_GOTO = false;
+  public static double GOTO_X_M = 1.25;
+  public static double GOTO_Y_M = -0.60;
   public static double RELOAD_X_M = -1.50;
   public static double RELOAD_Y_M = -1.50;
 }

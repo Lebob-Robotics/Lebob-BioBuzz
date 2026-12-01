@@ -20,7 +20,10 @@ public final class AimConstants {
   // it needs the mean velocity over that time, not one loop's Pinpoint sample, whose sideways noise swung the aim
   // heading and the lock chased it. Cost: through a steady 0.4 m/s^2 sideways change the aim lags about 2.5 degrees;
   // the steady gate refuses faster changes. 0 is off
-  public static double AIM_VELOCITY_SMOOTHING_S = 0.12;
+  // 0.12 until 1 Dec: on a slow straight pass the aimed heading then moved with the speed's noise and the lock swung
+  // after it, within the shot's 4 deg in 58% of loops and ready to fire in 15% (three passes); at 0.30, 72% and
+  // 43%. Slower still to follow a real change of speed, which FireConstants.MAX_AIM_VELOCITY_LAG_MPS waits out
+  public static double AIM_VELOCITY_SMOOTHING_S = 0.30;
 
   // Aim at the up Cell's field position once the tags have placed the robot; the tracker's Cell before that
   public static boolean AIM_AT_FIELD_CELL = true;

@@ -51,6 +51,7 @@ final class AimSelector {
   private boolean stopHintRumbled = false;
   private double[] aimVelocity; // Low-passed {x, y} the aim uses; null until the first loop
   private double aimVelocityS;
+  double aimVelocityLagMps; // How far the aim's low-passed speed is from the measured one this loop
 
   AimSelector(Robot robot) {
     this.robot = robot;
@@ -95,6 +96,8 @@ final class AimSelector {
         AimConstants.AIM_VELOCITY_SMOOTHING_S);
     aimVelocityS = velocityNowS;
     Logger.recordOutput("SOTM/AimVelocity", aimVelocity);
+    aimVelocityLagMps = Math.hypot(velocity[0] - aimVelocity[0], velocity[1] - aimVelocity[1]);
+    Logger.recordOutput("SOTM/AimVelocityLagMps", aimVelocityLagMps);
     // Spinning fast, the frame's pose is too uncertain and moves the Cell
     boolean steady = Math.abs(velocity[2]) <= VisionConstants.MAX_OMEGA_FOR_VISION_RAD_S;
     for (CellSighting sighting : robot.vision.takeNewCellSightings()) {

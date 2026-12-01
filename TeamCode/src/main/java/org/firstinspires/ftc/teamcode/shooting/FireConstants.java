@@ -65,6 +65,10 @@ public final class FireConstants {
   public static double FIRE_STEADY_STICK_S = 0.2;
   public static double FIRE_STICK_CHANGE = 0.1;
   public static double MAX_ACCEL_TO_FIRE_MPS2 = 1.5; // Over ACCEL_WINDOW_S
+  // The aim leads the ball by its low-passed speed (AimConstants.AIM_VELOCITY_SMOOTHING_S), which is still catching
+  // up for a while after the robot's speed changes. Until it is within this of the measured speed the shot waits:
+  // 0.12 m/s is about 7 cm at the Cell over a 0.6 s flight
+  public static double MAX_AIM_VELOCITY_LAG_MPS = 0.12;
   // Over 0.1 s the Pinpoint's speed noise alone often read past 1 m/s^2 driving on a stick held still, and the gate
   // held much of RT time. Over 0.2 s it rarely does
   public static double ACCEL_WINDOW_S = 0.2;

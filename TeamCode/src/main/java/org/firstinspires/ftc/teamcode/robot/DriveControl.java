@@ -152,7 +152,8 @@ final class DriveControl {
     double spanS = nowS - oldest[0];
     double accelMps2 = spanS > 0.02 ? Math.hypot(velocity[0] - oldest[1], velocity[1] - oldest[2]) / spanS : 0.0;
     boolean steady = nowS - steadyStickSinceS >= FireConstants.FIRE_STEADY_STICK_S
-        && accelMps2 <= FireConstants.MAX_ACCEL_TO_FIRE_MPS2;
+        && accelMps2 <= FireConstants.MAX_ACCEL_TO_FIRE_MPS2
+        && robot.aimSelector.aimVelocityLagMps <= FireConstants.MAX_AIM_VELOCITY_LAG_MPS;
     Logger.recordOutput("SOTM/AccelMps2", accelMps2);
     Logger.recordOutput("SOTM/Gate/Steady", steady);
     Logger.recordOutput("SOTM/Gate/SteadyBypassed", steadyGateBypassed);

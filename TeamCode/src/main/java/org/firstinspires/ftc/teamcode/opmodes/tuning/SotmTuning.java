@@ -112,6 +112,9 @@ public class SotmTuning extends TuningOpMode {
 
   private double findTagsSinceS = Double.NaN; // Turning to find the tags since; NaN while not
   private double findTagsStepS; // This turn step or pause began
+  private boolean returning; // Driving back inside the fence from outside it (Panels' go-to)
+  private double reloadX = SotmTuningSettings.RELOAD_X_M; // Where TO_RELOAD is headed
+  private double reloadY = SotmTuningSettings.RELOAD_Y_M;
   private Stage stage = Stage.IDLE;
   private SotmPath.Entry entry; // The pass running, or last run
   private SotmPath path; // Its path for the Cell in use
@@ -426,6 +429,15 @@ public class SotmTuning extends TuningOpMode {
     }
   }
   private SotmPath.Entry nextEntry() {
+    String only = SotmTuningSettings.ONLY_PASS;
+    if (only != null && !only.isEmpty()) {
+      for (SotmPath.Entry e : plan()) {
+        if (e.key.contains(only)) {
+          return e;
+        }
+      }
+      return null;
+    }
     for (SotmPath.Entry e : plan()) {
       if (!done.contains(e.key)) {
         return e;
@@ -489,6 +501,11 @@ public class SotmTuning extends TuningOpMode {
             skip.key));
         status = "skipped " + skip.key;
       }
+    }
+    boolean pressGoto = SotmTuningSettings.PRESS_GOTO;
+    SotmTuningSettings.PRESS_GOTO = false;
+    if (pressGoto) {
+      goTo(nowS, pose);
     }
     if (buttons.pressed(Button.BACK)) {
       SotmTuningSettings.GATES = (SotmTuningSettings.GATES + 1) % 3;
@@ -554,6 +571,27 @@ public class SotmTuning extends TuningOpMode {
     status = "driving to the start";
   }
 
+  /** Drives to Panels' point and holds there; from outside the fence too, as long as the point is inside it. */
+  private void goTo(double nowS, FieldPose pose) {
+    double x = SotmTuningSettings.GOTO_X_M;
+    double y = SotmTuningSettings.GOTO_Y_M;
+    if (robot.getLastAim() == null || !robot.isPoseValid()) {
+      status = "can't go to the point: the tags haven't placed the robot";
+      return;
+    }
+    if (x < SotmTuningSettings.KEEP_X_ABOVE_M) {
+      status = "can't go to the point: it is outside KEEP_X_ABOVE_M";
+      return;
+    }
+    reloadX = x;
+    reloadY = y;
+    driveTo(nowS, pose, x, y);
+    returning = pose.xM < SotmTuningSettings.KEEP_X_ABOVE_M;
+    stage = Stage.TO_RELOAD;
+    reloadStatus = String.format(Locale.US, "at (%.2f, %.2f)", x, y);
+    status = String.format(Locale.US, "going to (%.2f, %.2f)%s", x, y, returning ? ", back to its half" : "");
+  }
+
   /** Sets up the drive round the Hive to (x, y). */
   private void driveTo(double nowS, FieldPose pose, double x, double y) {
     route = FieldRoute.route(pose.xM, pose.yM, x, y);
@@ -597,19 +635,26 @@ public class SotmTuning extends TuningOpMode {
     boolean fire = false;
     // Keeps the shot (and on the way, the cameras) on the Cell. Not while idle: the Cell in front is only picked
     // again while nothing aims, and one picked before the tags placed the robot stayed the far one all session
-    boolean aim = stage != Stage.IDLE;
+    // Nor once a pass is over: aiming spins the wheels, and between passes they ran the battery down for nothing
+    boolean aim = stage == Stage.TO_START || stage == Stage.READY || stage == Stage.RUN;
     boolean shotBackward = false; // Hooded on the way: the cameras face the Hive
     if (robot.getPositionFixes() != lastFixCount) {
       lastFixCount = robot.getPositionFixes();
       lastFixS = nowS;
     }
-    if (stage != Stage.IDLE && robot.isPoseValid() && !insideFence(pose, robot.getVelocity())) {
+    if (returning && pose.xM >= SotmTuningSettings.KEEP_X_ABOVE_M) {
+      returning = false; // Back inside: the fence holds again
+    }
+    if (stage != Stage.TO_RELOAD) {
+      returning = false;
+    }
+    if (stage != Stage.IDLE && !returning && robot.isPoseValid() && !insideFence(pose, robot.getVelocity())) {
       stop(String.format(Locale.US, "stopped: at x %.2f, leaving the half it is kept to (KEEP_X_ABOVE_M)", pose.xM));
     }
     boolean toReload = stage == Stage.TO_RELOAD;
     if (stage == Stage.TO_START || stage == Stage.RUN || toReload) {
       boolean going = stage == Stage.TO_START || toReload;
-      double limit = toReload ? FieldRoute.reloadLimit(SotmTuningSettings.RELOAD_X_M, SotmTuningSettings.RELOAD_Y_M)
+      double limit = toReload ? FieldRoute.reloadLimit(reloadX, reloadY)
           : FieldRoute.FIELD_LIMIT_M;
       String why = !robot.isPoseValid() ? "stopped: pose not placed by the tags"
           : going && nowS - lastFixS > FieldRoute.GOTO_BLIND_S ? "stopped: no tags seen for a while"
@@ -691,7 +736,9 @@ public class SotmTuning extends TuningOpMode {
         if (SotmTuningSettings.RELOAD_BETWEEN) {
           // To the corner, so a ball can be loaded by hand; marks and B work on the way
           reloadStatus = "at the reload spot: load a ball. " + status;
-          driveTo(nowS, pose, SotmTuningSettings.RELOAD_X_M, SotmTuningSettings.RELOAD_Y_M);
+          reloadX = SotmTuningSettings.RELOAD_X_M;
+          reloadY = SotmTuningSettings.RELOAD_Y_M;
+          driveTo(nowS, pose, reloadX, reloadY);
           if (routeInsideFence()) {
             stage = Stage.TO_RELOAD;
             status = "going to the reload spot. " + status;
@@ -984,6 +1031,9 @@ public class SotmTuning extends TuningOpMode {
   }
 
   private void append(String row) {
+    if (SotmTuningSettings.DRY_RUN) {
+      return;
+    }
     try {
       if (TuningCsv.append(CSV_PATH, CSV_HEADER, row)) {
         fileError = null;

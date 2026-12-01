@@ -194,6 +194,7 @@ Robot/TuningLive
 SOTM/AccelMps2
 SOTM/AimCell
 SOTM/AimVelocity
+SOTM/AimVelocityLagMps
 SOTM/AimingAtFieldCell
 SOTM/Alliance
 SOTM/Backward
