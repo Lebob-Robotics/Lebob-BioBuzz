@@ -26,6 +26,10 @@ public final class SotmTuningSettings {
   public static double MIN_SPEED_MPS = 0.03; // Asked for less, the drive stops rather than creeping at the least power
   public static double ABORT_TRACK_M = 0.35; // Further than this off the plan's point now, the pass stops
 
+  // Only the straight steady passes up to this speed are planned (SotmPath.quick): the ones a match takes, as the
+  // drive is held to AIM_DRIVE_MAX_POWER while aiming. 0 for the whole plan, which is hundreds of passes
+  public static double QUICK_MAX_SPEED_MPS = 0.35;
+
   public static double READY_MIN_S = 1.0; // Aims at the start this long at least
   public static double READY_MAX_S = 3.0;
   public static double READY_HEADING_DEG = 2.0;

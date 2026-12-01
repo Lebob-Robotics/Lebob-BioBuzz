@@ -161,4 +161,20 @@ public class SotmPathTest {
       assertTrue(e.key, !e.key.equals("F STRAIGHT field +y 1.00 m/s at 0.98 m"));
     }
   }
+
+  @Test
+  public void theQuickPlanKeepsOnlyTheSlowStraightPasses() {
+    java.util.List<SotmPath.Entry> all = SotmPath.plan(false);
+    java.util.List<SotmPath.Entry> quick = SotmPath.quick(all, 0.35);
+    org.junit.Assert.assertTrue("some passes are kept", quick.size() >= 6);
+    org.junit.Assert.assertTrue("most are left out", quick.size() * 5 < all.size());
+    for (SotmPath.Entry e : quick) {
+      org.junit.Assert.assertEquals(SotmPath.Kind.STRAIGHT, e.path.kind);
+      org.junit.Assert.assertTrue(e.key, e.path.speedMps <= 0.35 + 1e-9);
+    }
+    org.junit.Assert.assertSame("0 is the whole plan", all, SotmPath.quick(all, 0));
+    StringBuilder names = new StringBuilder();
+    for (SotmPath.Entry e : SotmPath.spotsFirst(quick)) { names.append(e.key).append('\n'); }
+    System.out.println("QUICKPLAN " + quick.size() + " of " + all.size() + "\n" + names);
+  }
 }

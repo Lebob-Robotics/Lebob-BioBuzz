@@ -202,8 +202,8 @@ public class SotmTuning extends TuningOpMode {
     Thread planner = new Thread(() -> {
       try {
         long t0 = System.nanoTime();
-        List<SotmPath.Entry> b = SotmPath.plan(true);
-        List<SotmPath.Entry> h = SotmPath.plan(false);
+        List<SotmPath.Entry> b = SotmPath.quick(SotmPath.plan(true), SotmTuningSettings.QUICK_MAX_SPEED_MPS);
+        List<SotmPath.Entry> h = SotmPath.quick(SotmPath.plan(false), SotmTuningSettings.QUICK_MAX_SPEED_MPS);
         backwardOrder = SotmPath.spotsFirst(b);
         hoodedOrder = SotmPath.spotsFirst(h);
         backwardPlan = b;

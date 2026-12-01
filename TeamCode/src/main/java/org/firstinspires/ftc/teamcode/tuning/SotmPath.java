@@ -666,6 +666,24 @@ public final class SotmPath {
     return out;
   }
 
+  /**
+   * The plan's straight steady passes no faster than maxSpeedMps, in plan order; the whole plan for 0 or less. Lebot
+   * Teleop holds the drive to DriverConstants.AIM_DRIVE_MAX_POWER while it aims (about 0.35 m/s), so the faster
+   * passes tune shots a match never takes.
+   */
+  public static List<Entry> quick(List<Entry> plan, double maxSpeedMps) {
+    if (!(maxSpeedMps > 0)) {
+      return plan;
+    }
+    List<Entry> out = new ArrayList<>();
+    for (Entry e : plan) {
+      if (e.path.kind == Kind.STRAIGHT && e.path.speedMps <= maxSpeedMps + 1e-9) {
+        out.add(e);
+      }
+    }
+    return out;
+  }
+
   /** Kinds fired mid-change, which the match's steady-motion gate would hold back. */
   static boolean firesMidChange(Kind kind) {
     return kind != Kind.STRAIGHT && kind != Kind.ARC && kind != Kind.STOP_FIRE;
