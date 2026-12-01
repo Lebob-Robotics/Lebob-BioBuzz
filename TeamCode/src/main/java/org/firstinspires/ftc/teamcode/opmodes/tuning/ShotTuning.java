@@ -1015,8 +1015,10 @@ public class ShotTuning extends TuningOpMode {
     if (aim == null) {
       return;
     }
-    // A new search waits for the robot to be placed at its spot: before the tags are seen the Cell may be a guess
-    if (restartSearch && (resumeSpotPending || camerasToHive() || !robot.isPoseValid())) {
+    // A new search waits for the robot to be placed at its spot: before the tags are seen the Cell may be a guess.
+    // And for a drive to end: one asked for with LB before the tags were seen began as the drive back to the carried-on
+    // spot set off, 1.4 m from it, and every ball there was "moved" and never counted (1 Dec, G5: 17 balls)
+    if (restartSearch && (resumeSpotPending || driving || camerasToHive() || !robot.isPoseValid())) {
       return;
     }
     double[] table = tableShot();
