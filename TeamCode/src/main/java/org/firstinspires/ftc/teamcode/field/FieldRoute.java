@@ -52,6 +52,8 @@ public final class FieldRoute {
    */
   public static final double[][] GRID_MORE = {
       {-0.95, 1.00}, // 1.2 m from the lip, 69 degrees off
+      // 2 Dec: 185 of 780 TeleOp balls since 30 Nov left from past spot 9, 1.6-2.1 m from the lip, about (-1.2, 1.4)
+      {-1.22, 1.35}, // 1.7 m from the lip, on the field limit
   };
 
   /** A standing spot by Shot Tuning's number: GRID's, then GRID_MORE's. */

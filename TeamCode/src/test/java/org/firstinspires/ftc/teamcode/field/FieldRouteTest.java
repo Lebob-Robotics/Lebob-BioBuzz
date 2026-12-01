@@ -43,7 +43,9 @@ public class FieldRouteTest {
     for (int i = 0; i < FieldRoute.STANDING_SPOTS; i++) { // GRID_MORE's too
       double[] p = FieldRoute.standingSpot(i);
       // The trials' own margin: 0.1 m inside the field limit, a robot half width clear of the Hive
-      assertTrue(Math.abs(p[0]) <= FieldRoute.FIELD_LIMIT_M - 0.1 && Math.abs(p[1]) <= FieldRoute.FIELD_LIMIT_M - 0.1);
+      // but the far spot (2 Dec), on the limit itself: TeleOp's long shots leave from there and beyond
+      double margin = i == FieldRoute.STANDING_SPOTS - 1 ? 0 : 0.1;
+      assertTrue(Math.abs(p[0]) <= FieldRoute.FIELD_LIMIT_M - margin && Math.abs(p[1]) <= FieldRoute.FIELD_LIMIT_M - margin);
       assertTrue(Math.abs(p[0]) >= FieldRoute.HIVE_HALF_X_M + 0.15 || Math.abs(p[1]) >= FieldRoute.HIVE_HALF_Y_M + 0.15);
     }
   }

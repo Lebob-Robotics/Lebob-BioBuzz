@@ -94,10 +94,10 @@ public final class VolleySpotDrive {
   /**
    * The spots Volley Tuning visits, in order: the spot added on 1 Dec first, as it is the one never tuned, then the
    * auto's two shots (the park, spot 4), then the side spots TeleOp volleys from, with the extra spots beside their
-   * neighbours. Not spots 0-3: they are within BACKWARD_ONLY_WEDGE_DEG
+   * neighbours, and last the far spot added on 2 Dec, past spot 9. Not spots 0-3: they are within BACKWARD_ONLY_WEDGE_DEG
    * of straight out from the Cell, where TeleOp now shoots backward, and hooded volleys there bounced.
    */
-  static final int[] VOLLEY_ORDER = {MORE_FIRST, PARK, 4, PARK + 1, PARK + 2, 5, 6, 7, 8, 9};
+  static final int[] VOLLEY_ORDER = {MORE_FIRST, PARK, 4, PARK + 1, PARK + 2, 5, 6, 7, 8, 9, MORE_FIRST + 1};
   /**
    * The backward spots, most used first: TeleOp's backward volleys left from the side wall near B3 and B4; B1 is
    * 0.40 m out.

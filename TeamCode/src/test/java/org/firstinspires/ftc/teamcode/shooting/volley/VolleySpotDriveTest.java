@@ -25,7 +25,8 @@ public class VolleySpotDriveTest {
     assertEquals(4, VolleySpotDrive.nextVolleySpot(VolleySpotDrive.PARK, done));
     assertEquals(VolleySpotDrive.PARK + 1, VolleySpotDrive.nextVolleySpot(4, done));
     assertEquals(5, VolleySpotDrive.nextVolleySpot(VolleySpotDrive.PARK + 2, done));
-    assertEquals(VolleySpotDrive.MORE_FIRST, VolleySpotDrive.nextVolleySpot(9, done)); // Wraps to the start
+    assertEquals(VolleySpotDrive.MORE_FIRST + 1, VolleySpotDrive.nextVolleySpot(9, done)); // The far spot, last
+    assertEquals(VolleySpotDrive.MORE_FIRST, VolleySpotDrive.nextVolleySpot(VolleySpotDrive.MORE_FIRST + 1, done)); // Wraps
     assertEquals(VolleySpotDrive.MORE_FIRST, VolleySpotDrive.nextVolleySpot(0, done)); // From a front spot: the start
     assertEquals(VolleySpotDrive.PARK, VolleySpotDrive.nextVolleySpot(VolleySpotDrive.MORE_FIRST, done));
     done[VolleySpotDrive.PARK] = done[4] = done[VolleySpotDrive.PARK + 1] = done[VolleySpotDrive.PARK + 2] = true;
@@ -221,7 +222,10 @@ public class VolleySpotDriveTest {
   @Test public void laterSpotsComeAfterTheBackwardOnesAndAreHooded() {
     int s = VolleySpotDrive.MORE_FIRST;
     assertEquals(17, s); // Saved spot numbers 0-16 keep their meaning
-    assertEquals(s + 1, VolleySpotDrive.SPOTS);
+    assertEquals(s + 2, VolleySpotDrive.SPOTS);
+    assertEquals("18", VolleySpotDrive.name(s + 1)); // The far spot, 2 Dec
+    assertFalse(VolleySpotDrive.isBackward(s + 1));
+    assertArrayEquals(new double[] {-1.22, 1.35}, VolleySpotDrive.point(s + 1, -.44, -.324), 1e-9);
     assertFalse(VolleySpotDrive.isBackward(s));
     assertEquals("17", VolleySpotDrive.name(s));
     assertArrayEquals(new double[] {-0.95, 1.00}, VolleySpotDrive.point(s, -.44, -.324), 1e-9);
