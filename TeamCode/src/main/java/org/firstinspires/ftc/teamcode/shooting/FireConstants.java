@@ -26,6 +26,11 @@ public final class FireConstants {
   public static boolean PRESPIN_ON = true; // Flywheels track the aimed RPM whenever the Cell is known
   public static double PRESPIN_HOLD_S = 1.5; // Keeps that speed this long after the shot goes invalid
   public static double HOOD_TOLERANCE_DEG = 1.0;
+  // On the move (MOVING_SHOT_SPEED_MPS and over). Shot Tuning's standing balls went in over a launch angle 9-10 deg
+  // wide from 1.0 m out and 12-14 wide nearer (29 Nov - 1 Dec), so 1.5 either way is still well inside. On the
+  // patrol test with an unsteady stick the hood was within 1.0 for 70% of the time and within 1.5 for 89%, and the
+  // shot was ready 50% of the time against 41%
+  public static double MOVING_HOOD_TOLERANCE_DEG = 1.5;
   // Otherwise it grows large at short range. The geometric clearance leaves nothing for the other errors: every
   // moving ball that scored left within 1.1 degrees, the misses far wider and all the way the robot moved. 4 keeps
   // most of moving READY time

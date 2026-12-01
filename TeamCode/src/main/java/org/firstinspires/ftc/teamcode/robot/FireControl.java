@@ -82,7 +82,8 @@ final class FireControl {
     }
     // A volley's hood stays put between balls, so after the first it needn't wait to settle
     hoodReady = volleyShot && volleyFeedGate.ballsLeft() > 0
-        ? robot.hood.atTarget(volleyHoodToleranceTicks()) : robot.hood.atTargetSteady(hoodToleranceTicks());
+        ? robot.hood.atTarget(volleyHoodToleranceTicks())
+        : robot.hood.atTargetSteady(hoodToleranceTicks(Math.hypot(velocity[0], velocity[1])));
     motionSteady = robot.driveControl.updateMotionSteady(aiming, velocity);
     ready = aim != null && motionSteady && ShootOnTheMove.readyToFire(aim, flywheelsReady, hoodReady,
         pose.headingRad, velocity[2], robot.driveControl.turningRateRadPerSec, robot.closeMovingGateBypassed);
@@ -151,8 +152,11 @@ final class FireControl {
     return (int) Math.round(VolleyConstants.VOLLEY_HOOD_TOLERANCE_DEG * HoodGeometry.TICKS_PER_DEG);
   }
 
-  private static int hoodToleranceTicks() {
-    return (int) Math.round(FireConstants.HOOD_TOLERANCE_DEG * HoodGeometry.TICKS_PER_DEG);
+  /** The hood's tolerance: wider on the move, where its target keeps moving and it trails a little. */
+  static int hoodToleranceTicks(double speedMps) {
+    double deg = speedMps >= FireConstants.MOVING_SHOT_SPEED_MPS ? FireConstants.MOVING_HOOD_TOLERANCE_DEG
+        : FireConstants.HOOD_TOLERANCE_DEG;
+    return (int) Math.round(deg * HoodGeometry.TICKS_PER_DEG);
   }
 
   /** Top of a volley's matched band: tighter for a backward burst, which goes long when fed fast. */

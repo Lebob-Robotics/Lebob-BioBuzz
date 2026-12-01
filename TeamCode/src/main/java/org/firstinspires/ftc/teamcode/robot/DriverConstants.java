@@ -20,9 +20,10 @@ public final class DriverConstants {
   // full power RT on the move was ready to fire for 0.2 s of 20
   public static double AIM_DRIVE_MAX_POWER = 0.5;
   // While aiming, the drive power moves toward the stick at this much a second (DriveControl.slewWhileAiming), about
-  // 0.5 m/s^2: the ball leaves 0.3 s after the decision, by when the speed has changed 0.15 m/s at the most. 0: the
-  // stick is the power at once
-  public static double AIM_STICK_SLEW_PER_S = 0.4;
+  // 0.4 m/s^2: the ball leaves 0.3 s after the decision, by when the speed has changed 0.12 m/s at the most. On the
+  // patrol test with an unsteady stick the shot was ready 41% of the time at 0.4 and 52% at 0.25. 0: the stick is the
+  // power at once
+  public static double AIM_STICK_SLEW_PER_S = 0.3;
   // While aiming, the sticks drive no faster than the shot table has a shot for at this distance (toward, away and
   // sideways), with the shot checked at AIM_SPEED_LIMIT_MARGIN times the speed too. Off: any speed, and the shot waits
   public static boolean AIM_SPEED_LIMIT_ON = true;
