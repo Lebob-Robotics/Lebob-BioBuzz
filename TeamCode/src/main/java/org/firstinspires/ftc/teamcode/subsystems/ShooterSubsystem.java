@@ -77,6 +77,15 @@ public class ShooterSubsystem extends SubsystemBase {
   // there and only slowed the first spin-up. 11 was the value tried
   public static double SPIN_UP_FULL_POWER_VOLTS = 0;
   private static final double SHOOTER_VELOCITY = 4000;
+  /**
+   * Every flywheel speed in the code (the shot table, the tuning files, the log) is in the rpm of the flywheels the
+   * table was fitted for. The ones fitted on 1 Dec throw a ball faster at the same rpm, so they turn this much
+   * slower for the same speed asked, and their reading is scaled back up by it. Shot Tuning's first 34 balls on them
+   * (session 20261201_202058, logged in their own rpm) went long at the table's angle on all three spots (1.0, 1.3
+   * and 1.56 m), and tools/shots/fit-shots.js put their ball speed at 1.07-1.08 times the table's against 1.01 for
+   * the wheels before, at the same launch offset. 1 is the old wheels
+   */
+  public static double TABLE_RPM_PER_WHEEL_RPM = 1.065;
   /** Motor encoder ticks per motor revolution (goBILDA 5203 6000 RPM). */
   private static final double MOTOR_TICKS_PER_REV = 28.0; // TODO verify
   /** Motor revolutions per flywheel revolution: 23 tooth wheel pulley over 33 tooth motor pulley (CAD). */
@@ -338,11 +347,11 @@ public class ShooterSubsystem extends SubsystemBase {
   }
 
   private static double ticksPerSecToRpm(double ticksPerSec) {
-    return ticksPerSec / MOTOR_TICKS_PER_REV / MOTOR_REVS_PER_WHEEL_REV * 60.0;
+    return ticksPerSec / MOTOR_TICKS_PER_REV / MOTOR_REVS_PER_WHEEL_REV * 60.0 * TABLE_RPM_PER_WHEEL_RPM;
   }
 
   private static double rpmToTicksPerSec(double rpm) {
-    return rpm * MOTOR_REVS_PER_WHEEL_REV * MOTOR_TICKS_PER_REV / 60.0;
+    return rpm / TABLE_RPM_PER_WHEEL_RPM * MOTOR_REVS_PER_WHEEL_REV * MOTOR_TICKS_PER_REV / 60.0;
   }
 
   public boolean isAtSpeed() {
