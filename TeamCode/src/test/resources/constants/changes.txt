@@ -32,3 +32,5 @@ org.firstinspires.ftc.teamcode.shooting.volley.VolleySpotDrive.SPOTS = 18
 org.firstinspires.ftc.teamcode.shooting.volley.VolleySpotDrive.VOLLEY_ORDER = [17, 10, 4, 11, 12, 5, 6, 7, 8, 9]
 org.firstinspires.ftc.teamcode.shooting.FireConstants.FIRE_STEADY_STICK_S = 0.2
 org.firstinspires.ftc.teamcode.shooting.FireConstants.MAX_ACCEL_TO_FIRE_MPS2 = 1.5
+# 1 Dec: SOTM Tuning stays where a pass ends; the reload corner is on the far half
+org.firstinspires.ftc.teamcode.tuning.SotmTuningSettings.RELOAD_BETWEEN = false
