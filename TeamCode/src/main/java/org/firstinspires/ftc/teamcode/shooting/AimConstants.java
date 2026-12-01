@@ -56,11 +56,11 @@ public final class AimConstants {
   // (ShootOnTheMove.hoodedStandingRpmAdd). At G5, 0.79 m, the table's 3340 rpm at 64.4 deg scored 10 of 17 on 1 Dec
   // with every miss short, where 3370 had scored 12 of 12 on 29 Nov. Not added to a volley: its spots there (4, 5 and
   // 12) were tuned on the table as it was and scored 14-17 of 20
-  // From 1.57 m (G9), 1 Dec on the new flywheels: the hood is on its stop at 55.2 and balls went in only from there to
-  // 56.8, short at 56.9, with the table's 56.7 at that edge. 50 rpm lifts the edge about 0.9 deg (230 rpm moved a
-  // window's middle 4 deg). Held to 2.0 m and back to 0 by 2.4, where nothing has been shot: an estimate
-  public static final double[] HOODED_STANDING_ADD_DIST_M = {0.60, 0.79, 1.00, 1.30, 1.57, 2.00, 2.40};
-  public static final double[] HOODED_STANDING_ADD_RPM = {0, 30, 0, 0, 50, 50, 0};
+  // 1.57 m (G9) on the new flywheels, 1 Dec: the table's shot (56.4-56.9 asked, the hood at 56.2-56.7) scored 9 of
+  // 10, and the search found balls in from the hood's stop at 55.2 up to 56.4, 6 of 7. Nothing is added there: more
+  // RPM to lift the short edge was not tried
+  public static final double[] HOODED_STANDING_ADD_DIST_M = {0.60, 0.79, 1.00};
+  public static final double[] HOODED_STANDING_ADD_RPM = {0, 30, 0};
   // Launch angle added to a standing hooded shot by its distance to the lip, the same way
   // (ShootOnTheMove.hoodedStandingHoodAdd): to the middle of where Shot Tuning's balls went in on 29 Nov - 1 Dec. The
   // table's shot scored at each of these spots, but from 1.0 m out it sat 2-3 deg from the flat edge of a 9-10 deg

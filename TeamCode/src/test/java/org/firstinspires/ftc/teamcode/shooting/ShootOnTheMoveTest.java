@@ -580,10 +580,7 @@ public class ShootOnTheMoveTest {
     assertEquals(0, ShootOnTheMove.hoodedStandingRpmAdd(0.60), 1e-9);
     assertEquals(0, ShootOnTheMove.hoodedStandingRpmAdd(0.40), 1e-9);
     assertEquals(0, ShootOnTheMove.hoodedStandingRpmAdd(1.00), 1e-9);
-    assertEquals(0, ShootOnTheMove.hoodedStandingRpmAdd(1.30), 1e-9);
-    assertEquals(50, ShootOnTheMove.hoodedStandingRpmAdd(1.60), 1e-9);
-    assertEquals(25, ShootOnTheMove.hoodedStandingRpmAdd(2.20), 1e-9);
-    assertEquals(0, ShootOnTheMove.hoodedStandingRpmAdd(2.40), 1e-9);
+    assertEquals(0, ShootOnTheMove.hoodedStandingRpmAdd(1.60), 1e-9);
     assertEquals(0, ShootOnTheMove.hoodedStandingRpmAdd(Double.NaN), 1e-9);
   }
 
