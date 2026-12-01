@@ -46,9 +46,14 @@ public final class VolleySpotDrive {
    */
   static final int BACKWARD_FIRST = PARK + 1 + EXTRA.length;
   static final int BACKWARD_SPOTS = 4;
-  public static final int SPOTS = BACKWARD_FIRST + BACKWARD_SPOTS;
+  /**
+   * Hooded spots added since, after the backward ones so every saved spot number keeps its meaning:
+   * {@link FieldRoute#GRID_MORE}. Shown by their number.
+   */
+  static final int MORE_FIRST = BACKWARD_FIRST + BACKWARD_SPOTS;
+  public static final int SPOTS = MORE_FIRST + FieldRoute.GRID_MORE.length;
 
-  public static boolean isBackward(int index) { return index >= BACKWARD_FIRST; }
+  public static boolean isBackward(int index) { return index >= BACKWARD_FIRST && index < MORE_FIRST; }
   static final double PARK_APPROACH_M = 1.30;
   static final double PARK_CREEP_STICK = 0.25;
   static final double PARK_PUSH_STICK = 0.15;
@@ -61,7 +66,8 @@ public final class VolleySpotDrive {
   static final double PARK_POSE_SLACK_M = 0.10;
 
   public static double[] point(int index, double cellX, double cellY) {
-    double[] p = index == PARK ? parkPoint() : isBackward(index) ? FieldRoute.GRID[index - BACKWARD_FIRST]
+    double[] p = index == PARK ? parkPoint() : index >= MORE_FIRST ? FieldRoute.GRID_MORE[index - MORE_FIRST]
+        : isBackward(index) ? FieldRoute.GRID[index - BACKWARD_FIRST]
         : index > PARK ? EXTRA[index - PARK - 1] : FieldRoute.GRID[index];
     return new double[] {p[0] * (cellX < 0 ? 1 : -1), p[1] * (cellY < 0 ? 1 : -1)};
   }
@@ -87,10 +93,10 @@ public final class VolleySpotDrive {
 
   /**
    * The spots Volley Tuning visits, in order: the auto's two shots (the park, spot 4), then the side spots TeleOp
-   * volleys from, with the extra spots beside their neighbours. Not spots 0-3: they are within BACKWARD_ONLY_WEDGE_DEG
+   * volleys from, with the extra and later spots beside their neighbours. Not spots 0-3: they are within BACKWARD_ONLY_WEDGE_DEG
    * of straight out from the Cell, where TeleOp now shoots backward, and hooded volleys there bounced.
    */
-  static final int[] VOLLEY_ORDER = {PARK, 4, PARK + 1, PARK + 2, 5, 6, 7, 8, 9};
+  static final int[] VOLLEY_ORDER = {PARK, 4, PARK + 1, PARK + 2, 5, 6, 7, 8, MORE_FIRST, 9};
   /**
    * The backward spots, most used first: TeleOp's backward volleys left from the side wall near B3 and B4; B1 is
    * 0.40 m out.

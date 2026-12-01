@@ -216,4 +216,16 @@ public class VolleySpotDriveTest {
     }
   }
 
+
+  @Test public void laterSpotsComeAfterTheBackwardOnesAndAreHooded() {
+    int s = VolleySpotDrive.MORE_FIRST;
+    assertEquals(17, s); // Saved spot numbers 0-16 keep their meaning
+    assertEquals(s + 1, VolleySpotDrive.SPOTS);
+    assertFalse(VolleySpotDrive.isBackward(s));
+    assertEquals("17", VolleySpotDrive.name(s));
+    assertArrayEquals(new double[] {-0.95, 1.00}, VolleySpotDrive.point(s, -.44, -.324), 1e-9);
+    assertArrayEquals(new double[] {0.95, -1.00}, VolleySpotDrive.point(s, .44, .324), 1e-9);
+    boolean[] done = new boolean[VolleySpotDrive.SPOTS];
+    assertEquals(s, VolleySpotDrive.nextVolleySpot(8, done)); // Beside spot 9 (index 8), its neighbour
+  }
 }

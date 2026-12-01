@@ -198,7 +198,7 @@ public class ShotTuning extends TuningOpMode {
     robot.setAllianceFromTags(true); // Tunes on whichever Cell the cameras face
     resumeData = readLastSession();
     // A session whose front spots are all finished starts a new pass: carried on, B went nowhere on the front
-    resume = resumeData == null || !resumeData.frontFinished(FieldRoute.GRID.length, frontSkipped());
+    resume = resumeData == null || !resumeData.frontFinished(FieldRoute.STANDING_SPOTS, frontSkipped());
     pushShot();
   }
 
@@ -302,11 +302,12 @@ public class ShotTuning extends TuningOpMode {
     return first.search.startsWith("rpm:") && shot.valid && Math.abs(first.launchDeg - shot.hoodDeg) <= 0.6;
   }
 
-  /** GRID's spot, mirrored onto the Cell in use; GRID is for the Cell at -x, -y. */
+  /** A standing spot (GRID's, then GRID_MORE's), mirrored onto the Cell in use; they are for the Cell at -x, -y. */
   private double[] spotPoint(int index) {
     double mirrorX = robot.getAimCellX() < 0 ? 1 : -1;
     double mirrorY = robot.getAimCellY() < 0 ? 1 : -1;
-    return new double[] {FieldRoute.GRID[index][0] * mirrorX, FieldRoute.GRID[index][1] * mirrorY};
+    double[] p = FieldRoute.standingSpot(index);
+    return new double[] {p[0] * mirrorX, p[1] * mirrorY};
   }
 
   /** Once the Cell and pose are known, holds the resumed spot, driving the route there if it's far. */
@@ -635,13 +636,13 @@ public class ShotTuning extends TuningOpMode {
 
   /** {@link ShotTuningSettings#SKIP_FRONT_SPOTS} by spot: B passes over these. */
   private static boolean[] frontSkipped() {
-    return TuningResume.skipped(ShotTuningSettings.SKIP_FRONT_SPOTS, FieldRoute.GRID.length);
+    return TuningResume.skipped(ShotTuningSettings.SKIP_FRONT_SPOTS, FieldRoute.STANDING_SPOTS);
   }
 
   private String spotsLeft() {
     StringBuilder front = new StringBuilder();
     boolean[] skipped = frontSkipped();
-    for (int i = 0; i < FieldRoute.GRID.length; i++) {
+    for (int i = 0; i < FieldRoute.STANDING_SPOTS; i++) {
       if (!found.containsKey("FRONT G" + i) && !skipped[i]) { front.append(" G").append(i); }
     }
     for (int i = 0; i < skipped.length; i++) {

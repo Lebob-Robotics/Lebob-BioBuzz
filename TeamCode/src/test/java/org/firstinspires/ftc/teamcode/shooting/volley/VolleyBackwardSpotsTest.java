@@ -17,7 +17,7 @@ public class VolleyBackwardSpotsTest {
 
   @Test public void backwardSpotsAreGridOneToFourAfterTheExtraOnes() {
     assertEquals(VolleySpotDrive.PARK + 3, VolleySpotDrive.BACKWARD_FIRST);
-    assertEquals(VolleySpotDrive.BACKWARD_FIRST + 4, VolleySpotDrive.SPOTS);
+    assertEquals(VolleySpotDrive.BACKWARD_FIRST + 4, VolleySpotDrive.MORE_FIRST); // Later spots come after, not between
     for (int k = 0; k < 4; k++) {
       int s = VolleySpotDrive.BACKWARD_FIRST + k;
       assertTrue(VolleySpotDrive.isBackward(s));

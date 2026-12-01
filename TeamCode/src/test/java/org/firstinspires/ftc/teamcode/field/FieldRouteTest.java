@@ -40,7 +40,8 @@ public class FieldRouteTest {
 
   @Test
   public void everyGridPointIsInsideTheAreaAndClearOfTheHive() {
-    for (double[] p : FieldRoute.GRID) {
+    for (int i = 0; i < FieldRoute.STANDING_SPOTS; i++) { // GRID_MORE's too
+      double[] p = FieldRoute.standingSpot(i);
       // The trials' own margin: 0.1 m inside the field limit, a robot half width clear of the Hive
       assertTrue(Math.abs(p[0]) <= FieldRoute.FIELD_LIMIT_M - 0.1 && Math.abs(p[1]) <= FieldRoute.FIELD_LIMIT_M - 0.1);
       assertTrue(Math.abs(p[0]) >= FieldRoute.HIVE_HALF_X_M + 0.15 || Math.abs(p[1]) >= FieldRoute.HIVE_HALF_Y_M + 0.15);

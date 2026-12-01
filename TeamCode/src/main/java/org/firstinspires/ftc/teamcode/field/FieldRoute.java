@@ -44,6 +44,23 @@ public final class FieldRoute {
       {-1.22, 1.22},  // 1.57, 63
   };
 
+  /**
+   * More standing spots, kept apart from GRID so its spots keep their numbers (saved tuning is by number). Shot Tuning
+   * numbers them on from GRID's (G10...), Volley Tuning after its backward spots. Where TeleOp shot hooded from on
+   * 1 Dec more than 0.3 m from every spot: 9 of 81 balls from about (-0.90, 0.95), 1.19 m from the lip, between spots
+   * 6, 8 and 9 and closer in to the Hive than any of them.
+   */
+  public static final double[][] GRID_MORE = {
+      {-0.95, 1.00}, // 1.2 m from the lip, 69 degrees off
+  };
+
+  /** A standing spot by Shot Tuning's number: GRID's, then GRID_MORE's. */
+  public static double[] standingSpot(int index) {
+    return index < GRID.length ? GRID[index] : GRID_MORE[index - GRID.length];
+  }
+
+  public static final int STANDING_SPOTS = GRID.length + GRID_MORE.length;
+
   public static final double GOTO_STICK = 0.6;
   // Into the corner at GOTO_STICK it came in too fast: its stop fell past the check and the drive stopped short
   public static final double RELOAD_STICK = 0.4;
