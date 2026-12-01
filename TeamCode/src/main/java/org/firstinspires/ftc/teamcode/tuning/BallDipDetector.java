@@ -6,7 +6,9 @@ package org.firstinspires.ftc.teamcode.tuning;
  */
 public final class BallDipDetector {
   // The one-ball gate pulses the feeder again ~0.8 s after a pulse that delivered nothing; those dipped under 150 rpm
-  private static final double DIP_RPM = 200;
+  // The flywheels fitted 1 Dec dip 165-230 per ball where the ones before dipped 300-430: at 200, Shot Tuning wrote
+  // 4 of about 35 balls and its search never moved on
+  private static final double DIP_RPM = 150;
   private static final double WINDOW_S = 0.6;
 
   /** What the feed has shown so far. */

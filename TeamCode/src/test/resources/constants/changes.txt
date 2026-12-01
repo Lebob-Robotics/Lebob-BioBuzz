@@ -46,3 +46,5 @@ org.firstinspires.ftc.teamcode.opmodes.Main.MOTOR_CONFIG_READ_PERIOD_S = 30.0
 # 1 Dec: the hood's loop every 12 ms: the main loop 5 ms quicker and the hood tracks as well
 org.firstinspires.ftc.teamcode.subsystems.hood.HoodSubsystem.FAST_PERIOD_MS = 12.0
 org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem.VELOCITY_F = 13.11
+# 1 Dec: the new flywheels dip 165-230 rpm per ball; at 200 Shot Tuning wrote 4 balls of about 35
+org.firstinspires.ftc.teamcode.tuning.BallDipDetector.DIP_RPM = 150.0
