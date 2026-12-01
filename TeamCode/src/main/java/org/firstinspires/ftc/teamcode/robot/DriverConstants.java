@@ -39,7 +39,7 @@ public final class DriverConstants {
   // INIT tells the driver to swap a battery under this at rest (it rumbles once)
   public static double SWAP_BATTERY_V = 12.3;
   // Lebot Teleop: the intake only spins while LT is held, so it isn't pushing at 5-6 A all match. B's eject still
-  // runs it backward. The tuning tools keep it running. False: always on
+  // runs it backward. The tuning tools too, since 1 Dec. False: always on
   public static boolean INTAKE_ONLY_ON_LT = true;
   public static double RPM_TRIM_STEP = 50; // Per D-pad press while aiming
   public static double AIM_START_RPM = 2500; // Held while aiming until the first valid shot. Middle of the table

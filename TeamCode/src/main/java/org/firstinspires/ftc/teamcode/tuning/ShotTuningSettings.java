@@ -19,9 +19,11 @@ public final class ShotTuningSettings {
   public static double BACKWARD_STEEPEN_DEG = 2.0;
   public static double BACKWARD_STEEPEST_DEG = 90; // Straight up
   public static double SEARCH_MOVED_M = 0.15; // Further than this from where the search began, marks no longer feed it
-  // Front spots B passes over, as "5" or "1, 5". G5 was tuned on 29 Nov (3370 rpm, launch 56.0-70.5, middle 63.3,
-  // 12/12 marked in at the middle), so the new session leaves it out
-  public static String SKIP_FRONT_SPOTS = "5";
+  // Front spots B passes over, as "5" or "1, 5". On 1 Dec only G7, G8 and G9 are left: G5 was tuned on 29 Nov
+  // (3370 rpm, launch 56.0-70.5, middle 63.3, 12/12 marked in at the middle), G10 on 1 Dec, the rest in between
+  public static String SKIP_FRONT_SPOTS = "0, 1, 2, 3, 4, 5, 6, 10";
+  // Backward spots B passes over, listed the same way: only G4 is left
+  public static String SKIP_BACK_SPOTS = "0, 1, 2, 3, 5";
   // Backward spots a carried-on session goes back to though their search reached CONFIRM or DONE, listed the same
   // way. G4 sat in CONFIRM on 30 Nov after 101 balls, 22 in, which carrying on counted as found, so B never
   // returned to it. Empty this once the spot is done

@@ -650,8 +650,9 @@ public class ShotTuning extends TuningOpMode {
       if (skipped[i]) { front.append(" (G").append(i).append(" skipped)"); }
     }
     StringBuilder back = new StringBuilder();
+    boolean[] backSkipped = TuningResume.skipped(ShotTuningSettings.SKIP_BACK_SPOTS, BACKWARD_SPOTS);
     for (int i = 0; i < BACKWARD_SPOTS; i++) {
-      if (!found.containsKey("BACK G" + i)) { back.append(" G").append(i); }
+      if (!found.containsKey("BACK G" + i) && !backSkipped[i]) { back.append(" G").append(i); }
     }
     return "front" + (front.length() == 0 ? " all done" : front) + "  |  back" + (back.length() == 0 ? " all done" : back);
   }
@@ -712,7 +713,8 @@ public class ShotTuning extends TuningOpMode {
       driveStatus = "B needs the Cell known: point the cameras at the Hive";
       return;
     }
-    boolean[] done = backward ? new boolean[BACKWARD_SPOTS] : frontSkipped();
+    boolean[] done = backward ? TuningResume.skipped(ShotTuningSettings.SKIP_BACK_SPOTS, BACKWARD_SPOTS)
+        : frontSkipped();
     for (int i = 0; i < done.length; i++) {
       done[i] |= found.containsKey(TuningResume.key(backward, i));
     }

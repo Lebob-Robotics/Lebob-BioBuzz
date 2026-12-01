@@ -126,8 +126,8 @@ final class BallPath {
     }
     wasFull = full;
 
-    boolean intakeWanted = robot.tuningMode || !DriverConstants.INTAKE_ONLY_ON_LT
-        || loadTrigger > Robot.TRIGGER_PRESSED;
+    // The tuning modes too: theirs ran the whole time, pushing at the stack between shots
+    boolean intakeWanted = !DriverConstants.INTAKE_ONLY_ON_LT || loadTrigger > Robot.TRIGGER_PRESSED;
     intakeOn = intakeWanted;
     boolean fullNow = full || fourthBall.fourCounted();
     // TeleOp, full and not shooting: the intake runs backward, so a 5th ball is pushed away
