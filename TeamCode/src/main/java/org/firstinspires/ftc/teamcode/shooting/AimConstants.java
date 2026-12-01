@@ -66,7 +66,11 @@ public final class AimConstants {
   // already within 1 deg of the middle. Back to 0 by 1.57 m: G8 and G9 are not re-tuned, and the older balls at G9
   // went in at the table's angle. Added to a volley too (ShooterControl.standingHoodDeg)
   public static final double[] HOODED_STANDING_HOOD_DIST_M = {0.80, 1.00, 1.27, 1.57};
-  public static final double[] HOODED_STANDING_HOOD_DEG = {0, 1.6, 3.3, 0};
+  // 1.27 m: 1.0 from 3.3 on 1 Dec. With the flywheels fitted that day turning for the old ball speed, the table's
+  // shot with 3.3 fell short twice at G8 (1.30 m, 60.1 deg) while G7 (1.0 m) and G9 (1.56 m) scored 7 of 7; G8's
+  // window was 61.2-62.2 with the balls 6.5% faster, and that speed moved G9's middle 4 deg, so about 58 now. 58.0
+  // is still inside G10's 55.5-65.0
+  public static final double[] HOODED_STANDING_HOOD_DEG = {0, 1.6, 1.0, 0};
   // Aim turned anticlockwise on every shot outside the tuning tools, which set their own. Where Shot Tuning's aim
   // search and SOTM Tuning's hooded spots settled, and both tuning tools fire with it. Without it TeleOp aimed ~2 deg
   // right

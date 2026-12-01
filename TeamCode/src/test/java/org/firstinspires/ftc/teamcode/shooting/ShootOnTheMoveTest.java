@@ -587,8 +587,8 @@ public class ShootOnTheMoveTest {
   @Test public void aStandingHoodedShotIsSteeperFrom1mOutWhereTuningFoundTheMiddle() {
     assertEquals(0, ShootOnTheMove.hoodedStandingHoodAdd(0.79), 1e-9);
     assertEquals(1.6, ShootOnTheMove.hoodedStandingHoodAdd(1.00), 1e-9);
-    assertEquals(3.3, ShootOnTheMove.hoodedStandingHoodAdd(1.27), 1e-9);
-    assertEquals(1.65, ShootOnTheMove.hoodedStandingHoodAdd(1.42), 1e-9);
+    assertEquals(1.0, ShootOnTheMove.hoodedStandingHoodAdd(1.27), 1e-9);
+    assertEquals(0.5, ShootOnTheMove.hoodedStandingHoodAdd(1.42), 1e-9);
     assertEquals(0, ShootOnTheMove.hoodedStandingHoodAdd(1.57), 1e-9);
     assertEquals(0, ShootOnTheMove.hoodedStandingHoodAdd(2.0), 1e-9);
     assertEquals(0, ShootOnTheMove.hoodedStandingHoodAdd(Double.NaN), 1e-9);

@@ -35,7 +35,9 @@ public final class OneBallFeedGate {
   // reading in the feed. Under target alone counted dry pulses as balls; a bigger fall from the peak missed real
   // balls, mostly the last, costing a pause and a retry and letting a second ball follow unseen. The wheels at rest
   // wander 60 under to 66 over, so 170 can't come from wandering
-  public static double VOLLEY_DIP_RPM = 150;
+  // 90 from 150 on 1 Dec: the flywheels fitted that day hold on the target and a ball takes them only 45-176 under
+  // it (229-393 from the peak), where the ones before sat 30-60 under and fell 300-430
+  public static double VOLLEY_DIP_RPM = 90;
   public static double VOLLEY_PEAK_DROP_RPM = 170;
   private double minFeedSpacingS = 0;
   private boolean pulsing = true;
