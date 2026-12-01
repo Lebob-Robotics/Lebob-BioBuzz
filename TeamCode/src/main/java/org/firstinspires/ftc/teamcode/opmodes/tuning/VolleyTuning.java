@@ -65,6 +65,14 @@ public class VolleyTuning extends Main {
    * {@link #FIRST_UNTUNED} for the first unconfirmed spot in Circle's order, or -1 to resume the CSV's last spot.
    */
   public static int START_SPOT = -2;
+  /**
+   * The first session on the flywheels fitted 1 Dec. A spot with no row from then on has only the old flywheels'
+   * search: carrying on, Volley Tuning starts that spot's search afresh, and writes a RESET row for the spot with
+   * its first ball so Lebot Teleop drops the old search then too. Until a spot is shot again Teleop keeps its old
+   * settings. Empty carries every spot on as saved.
+   */
+  public static String FRESH_FROM_SESSION = "20261201_221516";
+  private final java.util.Set<Integer> freshSpots = new java.util.HashSet<>();
   static final int FIRST_UNTUNED = -2;
   private boolean backwardMode;
   static final double SKIP_MARKS_S = 2.0;
@@ -349,10 +357,46 @@ public class VolleyTuning extends Main {
     VolleyAutoTuner t = spots.get(spot);
     if (t == null) {
       t = new VolleyAutoTuner();
-      if (carryOn) { t.replay(rowsForSpot(history, spot)); }
+      if (carryOn) {
+        List<String> rows = rowsForSpot(history, spot);
+        if (onlyOlder(history, spot, FRESH_FROM_SESSION)) {
+          freshSpots.add(spot); // Its search is from the old flywheels: started over, not replayed
+        } else {
+          t.replay(rows);
+        }
+      }
       spots.put(spot, t);
     }
     return t;
+  }
+
+  /**
+   * True when the spot has rows, and none at or after the first row of session {@code from} (so none on the new
+   * flywheels). False when {@code from} is empty or not in the file: then everything is carried on.
+   */
+  static boolean onlyOlder(List<String> lines, int spot, String from) {
+    if (from == null || from.isEmpty() || lines.isEmpty()) { return false; }
+    int col = column(lines.get(0), "spot");
+    int ses = column(lines.get(0), "session");
+    if (col < 0 || ses < 0) { return false; }
+    int first = -1;
+    boolean any = false;
+    String name = Integer.toString(spot);
+    for (int i = 1; i < lines.size(); i++) {
+      String[] cells = lines.get(i).split(",", -1);
+      if (cells.length <= Math.max(col, ses)) { continue; }
+      if (first < 0 && from.equals(cells[ses])) { first = i; }
+      if (name.equals(cells[col])) {
+        if (first >= 0) { return false; }
+        any = true;
+      }
+    }
+    return first >= 0 && any;
+  }
+
+  /** A RESET row for one spot: its search starts over from here, the other spots' carry on. */
+  static String resetCsvRow(String session, int spot) {
+    return resetCsvRow(session).replaceFirst(",-1(,|$)", "," + spot + "$1");
   }
 
   static String resetCsvRow(String session) {
@@ -367,6 +411,15 @@ public class VolleyTuning extends Main {
     return row.toString();
   }
 
+  /** A RESET row naming no spot (-1 or blank) starts every spot over; one naming a spot, only that spot. */
+  static boolean resetsEverySpot(String spotCell) {
+    try {
+      return Integer.parseInt(spotCell.trim()) < 0;
+    } catch (NumberFormatException e) {
+      return true;
+    }
+  }
+
   /** Keeps independent searches per spot; a global RESET applies to all of them. */
   public static List<String> rowsForSpot(List<String> lines, int spot) {
     List<String> out = new ArrayList<>();
@@ -378,7 +431,7 @@ public class VolleyTuning extends Main {
     for (String line : lines.subList(1, lines.size())) {
       String[] cells = line.split(",", -1);
       if (cells.length > Math.max(col, mark) && (Integer.toString(spot).equals(cells[col])
-          || VolleyCalibration.RESET.equals(cells[mark]))) { out.add(line); }
+          || (VolleyCalibration.RESET.equals(cells[mark]) && resetsEverySpot(cells[col])))) { out.add(line); }
     }
     return out;
   }
@@ -403,7 +456,7 @@ public class VolleyTuning extends Main {
     for (String line : lines.subList(1, lines.size())) {
       String[] cells = line.split(",", -1);
       if (cells.length <= Math.max(col, mark)) { continue; }
-      boolean reset = VolleyCalibration.RESET.equals(cells[mark]);
+      boolean reset = VolleyCalibration.RESET.equals(cells[mark]) && resetsEverySpot(cells[col]);
       for (int i = 0; i < spots; i++) {
         if (reset || names[i].equals(cells[col])) { out.get(i).add(line); }
       }
@@ -486,6 +539,9 @@ public class VolleyTuning extends Main {
 
   private void write(Ball ball) {
     double[] p = VolleySpotDrive.point(selectedSpot, robot().getAimCellX(), robot().getAimCellY());
+    if (freshSpots.remove(selectedSpot)) {
+      append(resetCsvRow(session, selectedSpot)); // The old flywheels' search for this spot ends here for Teleop too
+    }
     append(resultRow(session, cal, ball, trialSettings, selectedSpot, p, trialSeconds, trialReason));
   }
 

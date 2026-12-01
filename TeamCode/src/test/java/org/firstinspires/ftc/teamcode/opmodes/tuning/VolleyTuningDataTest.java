@@ -101,4 +101,32 @@ public class VolleyTuningDataTest {
     assertFalse(VolleyTuning.restNeverLeft(0, 2));
     assertTrue("a volley where nothing left", VolleyTuning.restNeverLeft(0, 0));
   }
+
+  @Test public void aSpotWithOnlyOldFlywheelRowsStartsOverAndTheOthersCarryOn() {
+    List<String> lines = Arrays.asList("session,mark,spot", "old,IN,3", "old,IN,7", "new,IN,7", "new,IN,17");
+    assertEquals(true, VolleyTuning.onlyOlder(lines, 3, "new"));
+    assertEquals("shot on the new flywheels", false, VolleyTuning.onlyOlder(lines, 7, "new"));
+    assertEquals(false, VolleyTuning.onlyOlder(lines, 17, "new"));
+    assertEquals("never shot: nothing to start over", false, VolleyTuning.onlyOlder(lines, 5, "new"));
+    assertEquals("no such session: all carried on", false, VolleyTuning.onlyOlder(lines, 3, "missing"));
+    assertEquals(false, VolleyTuning.onlyOlder(lines, 3, ""));
+  }
+
+  @Test public void aResetForOneSpotLeavesTheOthersAlone() {
+    String header = VolleyTuning.CSV_HEADER;
+    String reset3 = VolleyTuning.resetCsvRow("new", 3);
+    List<String> lines = Arrays.asList("session,mark,spot", "old,IN,3", "old,IN,7", "new,RESET,3", "new,IN,3");
+    assertEquals(Arrays.asList(lines.get(0), lines.get(1), lines.get(3), lines.get(4)), VolleyTuning.rowsForSpot(lines, 3));
+    assertEquals(Arrays.asList(lines.get(0), lines.get(2)), VolleyTuning.rowsForSpot(lines, 7));
+    List<List<String>> bySpot = VolleyTuning.rowsBySpot(lines, 8);
+    assertEquals(VolleyTuning.rowsForSpot(lines, 3), bySpot.get(3));
+    assertEquals(VolleyTuning.rowsForSpot(lines, 7), bySpot.get(7));
+    String[] names = header.split(",", -1);
+    String[] cells = reset3.split(",", -1);
+    assertEquals(names.length, cells.length);
+    for (int i = 0; i < names.length; i++) {
+      if (names[i].equals("spot")) { assertEquals("3", cells[i]); }
+      if (names[i].equals("mark")) { assertEquals(VolleyCalibration.RESET, cells[i]); }
+    }
+  }
 }
