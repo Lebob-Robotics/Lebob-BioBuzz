@@ -28,8 +28,8 @@ public final class BackwardShotConstants {
   // 0.79 m, 1 Dec on the new flywheels (G4, 15 balls): at 96 deg it was long from 3260 and short to 3240; 2 deg
   // steeper at 93.9 it went in from 3050 to 3230, 3 of 3 at 3140. The table holds 3200, as BACKWARD_RPM_OFFSET takes
   // 60 off. The other points are not re-tuned
-  public static final double[] BACKWARD_RPM = {3270, 3210, 3310, 3200, 3320, 3210, 3210, 3300, 3640};
-  public static final double[] BACKWARD_HOOD_DEG = {90.1, 94.4, 95.7, 93.9, 94.1, 99, 99, 99, 99};
+  public static final double[] BACKWARD_RPM = {3360, 3230, 3250, 3200, 3320, 3210, 3210, 3300, 3640};
+  public static final double[] BACKWARD_HOOD_DEG = {90.1, 94.0, 95.6, 93.9, 94.1, 99, 99, 99, 99};
   // Added to every backward shot outside the tuning tools. -60 on 1 Dec: with the flywheels fitted that day backward
   // volleys went long. The table's balls left 23 rpm under their target (30 Nov, median of 227) and the one logged
   // on 1 Dec left 24 over it, now the wheels hold on the target, so 45 of this is measured and the rest a margin; the

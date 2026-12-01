@@ -420,11 +420,11 @@ public class ShootOnTheMoveTest {
 
   @Test public void backwardCloseInLiftsTheHoodOffItsStop() {
     Shot close = ShootOnTheMove.calculateBackward(0.40, 0, 0); // Inside the first point: its shot
-    assertEquals(3270, close.targetRpm, 1e-6);
+    assertEquals(3360, close.targetRpm, 1e-6);
     assertEquals(90.1, close.hoodDeg, 1e-6);
     Shot between = ShootOnTheMove.calculateBackward(0.765, 0, 0); // Halfway from 0.74 to 0.79 m
-    assertEquals(3255, between.targetRpm, 1e-6);
-    assertEquals(94.8, between.hoodDeg, 1e-6);
+    assertEquals(3225, between.targetRpm, 1e-6);
+    assertEquals(94.75, between.hoodDeg, 1e-6);
   }
 
   @Test public void backwardJustInsideTheTableUsesItsFirstPoint() {
