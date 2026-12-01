@@ -49,15 +49,15 @@ public class VolleyBackwardSpotsTest {
 
   @Test public void startsAndMovesOnAtTheFirstUntunedSpotOfTheSetInUse() {
     boolean[] done = new boolean[VolleySpotDrive.SPOTS];
-    assertEquals(VolleySpotDrive.PARK, VolleySpotDrive.firstUntuned(done, VolleySpotDrive.order(false)));
-    done[VolleySpotDrive.PARK] = done[4] = true;
+    assertEquals(VolleySpotDrive.MORE_FIRST, VolleySpotDrive.firstUntuned(done, VolleySpotDrive.order(false)));
+    done[VolleySpotDrive.MORE_FIRST] = done[VolleySpotDrive.PARK] = done[4] = true;
     assertEquals(VolleySpotDrive.PARK + 1, VolleySpotDrive.firstUntuned(done, VolleySpotDrive.order(false)));
     assertEquals(VolleySpotDrive.BACKWARD_FIRST + 2, VolleySpotDrive.firstUntuned(done, VolleySpotDrive.order(true)));
     done[VolleySpotDrive.BACKWARD_FIRST + 2] = true;
     assertEquals(VolleySpotDrive.BACKWARD_FIRST + 3,
         VolleySpotDrive.nextVolleySpot(VolleySpotDrive.BACKWARD_FIRST + 2, done, VolleySpotDrive.order(true)));
     for (int s : VolleySpotDrive.VOLLEY_ORDER) { done[s] = true; }
-    assertEquals(VolleySpotDrive.PARK, VolleySpotDrive.firstUntuned(done, VolleySpotDrive.order(false)));
+    assertEquals(VolleySpotDrive.MORE_FIRST, VolleySpotDrive.firstUntuned(done, VolleySpotDrive.order(false)));
   }
 
   @Test public void trimsOnlyApplyToTheShotTheyWereTunedOn() {

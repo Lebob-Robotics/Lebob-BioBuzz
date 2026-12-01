@@ -29,4 +29,4 @@ org.firstinspires.ftc.teamcode.shooting.volley.VolleyConstants.VOLLEY_BACKWARD_L
 # 1 Dec: one more hooded standing spot (FieldRoute.GRID_MORE, spot 17 in Volley Tuning, G10 in Shot Tuning) at
 # (-0.95, 1.00), 1.2 m from the lip, where 9 of 81 of the morning's TeleOp balls left over 0.3 m from any spot
 org.firstinspires.ftc.teamcode.shooting.volley.VolleySpotDrive.SPOTS = 18
-org.firstinspires.ftc.teamcode.shooting.volley.VolleySpotDrive.VOLLEY_ORDER = [10, 4, 11, 12, 5, 6, 7, 8, 17, 9]
+org.firstinspires.ftc.teamcode.shooting.volley.VolleySpotDrive.VOLLEY_ORDER = [17, 10, 4, 11, 12, 5, 6, 7, 8, 9]

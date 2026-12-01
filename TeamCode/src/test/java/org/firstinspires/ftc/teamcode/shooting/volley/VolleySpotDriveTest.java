@@ -25,8 +25,9 @@ public class VolleySpotDriveTest {
     assertEquals(4, VolleySpotDrive.nextVolleySpot(VolleySpotDrive.PARK, done));
     assertEquals(VolleySpotDrive.PARK + 1, VolleySpotDrive.nextVolleySpot(4, done));
     assertEquals(5, VolleySpotDrive.nextVolleySpot(VolleySpotDrive.PARK + 2, done));
-    assertEquals(VolleySpotDrive.PARK, VolleySpotDrive.nextVolleySpot(9, done));
-    assertEquals(VolleySpotDrive.PARK, VolleySpotDrive.nextVolleySpot(0, done)); // From a front spot: the start
+    assertEquals(VolleySpotDrive.MORE_FIRST, VolleySpotDrive.nextVolleySpot(9, done)); // Wraps to the start
+    assertEquals(VolleySpotDrive.MORE_FIRST, VolleySpotDrive.nextVolleySpot(0, done)); // From a front spot: the start
+    assertEquals(VolleySpotDrive.PARK, VolleySpotDrive.nextVolleySpot(VolleySpotDrive.MORE_FIRST, done));
     done[VolleySpotDrive.PARK] = done[4] = done[VolleySpotDrive.PARK + 1] = done[VolleySpotDrive.PARK + 2] = true;
     done[5] = true;
     assertEquals(6, VolleySpotDrive.nextVolleySpot(VolleySpotDrive.PARK, done));
@@ -226,6 +227,7 @@ public class VolleySpotDriveTest {
     assertArrayEquals(new double[] {-0.95, 1.00}, VolleySpotDrive.point(s, -.44, -.324), 1e-9);
     assertArrayEquals(new double[] {0.95, -1.00}, VolleySpotDrive.point(s, .44, .324), 1e-9);
     boolean[] done = new boolean[VolleySpotDrive.SPOTS];
-    assertEquals(s, VolleySpotDrive.nextVolleySpot(8, done)); // Beside spot 9 (index 8), its neighbour
+    assertEquals(s, VolleySpotDrive.firstUntuned(done, VolleySpotDrive.order(false))); // Never tuned: first
+    assertEquals(9, VolleySpotDrive.nextVolleySpot(8, done));
   }
 }
