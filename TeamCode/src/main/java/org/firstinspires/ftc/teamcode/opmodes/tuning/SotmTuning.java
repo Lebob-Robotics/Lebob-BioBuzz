@@ -112,6 +112,7 @@ public class SotmTuning extends TuningOpMode {
 
   private double findTagsSinceS = Double.NaN; // Turning to find the tags since; NaN while not
   private double findTagsStepS; // This turn step or pause began
+  private static final double GLIDE_MAX_POWER = 0.7;
   private double glideUntilS;
   private double glideDir = 1;
   private double glideJitterUntilS;
@@ -687,7 +688,19 @@ public class SotmTuning extends TuningOpMode {
           glideJitterUntilS = nowS + SotmTuningSettings.GLIDE_JITTER_S;
         }
         double fx = Math.max(-0.3, Math.min(0.3, 2.0 * (SotmTuningSettings.GLIDE_X_M - pose.xM)));
-        stick = new double[] {fx + glideJitter[0], glideDir * SotmTuningSettings.GLIDE_POWER + glideJitter[1]};
+        // Never over GLIDE_MAX_POWER, whatever Panels holds: on 1 Dec a full-power setting left from another test
+        // took a patrol to the wall at 1.2 m/s before the fence check could stop it
+        double power = Math.min(SotmTuningSettings.GLIDE_POWER, GLIDE_MAX_POWER);
+        // Turns round where it can still stop short of the turn line
+        if ((pose.yM + FieldRoute.stopDistance(robot.getVelocity()[1])) * glideDir > SotmTuningSettings.GLIDE_TURN_Y_M) {
+          glideDir = -glideDir;
+        }
+        stick = new double[] {fx + glideJitter[0], glideDir * power + glideJitter[1]};
+        double mag = Math.hypot(stick[0], stick[1]);
+        if (mag > GLIDE_MAX_POWER) {
+          stick[0] *= GLIDE_MAX_POWER / mag;
+          stick[1] *= GLIDE_MAX_POWER / mag;
+        }
       }
     }
     if (stage == Stage.TO_START || stage == Stage.RUN || toReload || stage == Stage.GLIDE) {
