@@ -30,6 +30,11 @@ final class FireControl {
       FireConstants.AIMED_FEED_STOP_UNREADY_S, VolleyConstants.VOLLEY_FEED_PULSE_S,
       VolleyConstants.VOLLEY_FEED_PAUSE_S,
       VolleyConstants.VOLLEY_MIN_GAP_S, true);
+  // Y's wall shot feeds as an aimed shot does: one ball at a time, each once the wheels are back up to speed
+  private final OneBallFeedGate wallFeedGate = new OneBallFeedGate(
+      FireConstants.AIMED_READY_S, FireConstants.AIMED_FEED_STOP_UNREADY_S,
+      FireConstants.AIMED_FEED_PULSE_S, FireConstants.AIMED_FEED_PAUSE_S,
+      FireConstants.MIN_BALL_GAP_S);
   OneBallFeedGate feedGate = aimedFeedGate; // The one feeding this loop
   boolean volleyShot = false; // This loop's shot is a volley
   final RpmTrend rpmTrend = new RpmTrend(FireConstants.RPM_TREND_WINDOW_S);
@@ -40,6 +45,7 @@ final class FireControl {
   private boolean shotLost;
   boolean aimedFeed; // The aimed or volley gate feeds this loop
   boolean manualReady; // The manual gate, without the Cell, feeds this loop
+  boolean wallFeed; // Y's wall shot feeds this loop
 
   private final Robot robot;
 
@@ -118,7 +124,14 @@ final class FireControl {
     boolean readyButWheels = aim != null && motionSteady && hoodReady && ShootOnTheMove.readyToFire(aim, true,
         hoodReady, pose.headingRad, velocity[2], robot.driveControl.turningRateRadPerSec,
         robot.closeMovingGateBypassed);
-    aimedFeed = feedGate.update(robot.clock.seconds(),
+    boolean wallShot = robot.shooterControl.wallShot;
+    wallFeed = wallFeedGate.update(robot.clock.seconds(),
+        wallShot && !robot.holdFire && !loadingShooter.blocksSpin(), robot.shooterControl.wallShotReady(),
+        robot.shooter.getRpm(), robot.shooter.getTargetRpm());
+    if (wallShot) {
+      feedGate = wallFeedGate; // So the ball count and the indexer follow its balls
+    }
+    aimedFeed = feedGate == wallFeedGate ? wallFeed : feedGate.update(robot.clock.seconds(),
         ((shootAll && aim != null) || oneBall) && !robot.holdFire && !loadingShooter.blocksSpin(),
         oneBall ? oneBallReady : ready, robot.shooter.getRpm(), robot.shooter.getTargetRpm(), oneBall, shotLost,
         readyButWheels && !robot.shooter.isStalled());

@@ -54,6 +54,11 @@ public final class DriverConstants {
   // RT or RB let go mid-feed keeps feeding until that feed ends, at most this long, so a ball halfway through the
   // feeder goes out and is counted. Let go between feeds, they stop at once
   public static double SHOT_RELEASE_HOLD_S = 0.25;
+  // Y's wall shot: the wheels and hood for one spot, set without the Cell or the pose, for when vision or the
+  // odometry is off. The spot is square on the wall in front of the Hive, shooting backward, 0.91 m from the lip:
+  // where the robot stood at the end of the 1 Dec 07:51 run, with the backward table's speed and angle for it
+  public static double WALL_SHOT_RPM = 3220;
+  public static double WALL_SHOT_HOOD_DEG = 98.4;
   // The touchpad's counted shot (CountedShot): one ball per click, at most this many waiting at once
   public static int COUNTED_SHOT_MAX_BALLS = 4;
   // It gives up this long after the last click or ball out: the robot is empty, or there is no shot from here

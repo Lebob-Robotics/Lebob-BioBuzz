@@ -27,6 +27,9 @@ final class ShooterControl {
   private boolean shooterStopLatched = false; // X: flywheels off until the driver next asks for a shot
   private double lastShotKnownS = Double.NEGATIVE_INFINITY;
 
+  // Y held, with nothing aiming or ejecting: the wheels and hood go to DriverConstants' wall shot
+  boolean wallShot = false;
+
   ShooterControl(Robot robot) {
     this.robot = robot;
   }
@@ -52,8 +55,9 @@ final class ShooterControl {
       aimRpm = aim.rpmNow;
     }
 
-    boolean fullPower = robot.driver.y && robot.buttonsFree();
     boolean eject = robot.driver.b && robot.buttonsFree();
+    boolean fullPower = robot.driver.y && robot.buttonsFree(); // Y: the wall shot
+    wallShot = fullPower && !aiming && !eject;
     if (aiming || fullPower || eject) {
       shooterStopLatched = false;
     } else if (robot.driver.x && robot.buttonsFree()) {
@@ -79,12 +83,9 @@ final class ShooterControl {
           : aim == null ? robot.shooter.getMaxRpm() : shotRpm(aim),
           ShooterTuning.RPM_OVERRIDE > 0 ? 0.0 : rpmRate);
     } else if (fullPower) {
-      if (ShooterTuning.RPM_OVERRIDE > 0) {
-        robot.shooter.setShooterState(ShooterState.AIM);
-        robot.shooter.setTargetRpm(ShooterTuning.RPM_OVERRIDE);
-      } else {
-        robot.shooter.setShooterState(ShooterState.SHOOT);
-      }
+      robot.shooter.setShooterState(ShooterState.AIM);
+      robot.shooter.setTargetRpm(ShooterTuning.RPM_OVERRIDE > 0 ? ShooterTuning.RPM_OVERRIDE
+          : DriverConstants.WALL_SHOT_RPM);
     } else if (shooterStopLatched || robot.tuningMode) { // The tuning OpModes rest the wheels between shots
       robot.shooter.setShooterState(ShooterState.STOP);
     } else if (shotKnown && FireConstants.PRESPIN_ON) {
@@ -120,9 +121,9 @@ final class ShooterControl {
       }
     } else if (!robot.buttonsFree()) {
       return; // The D-pad sets the tuning shot, or marks balls, instead
-    } else if (robot.driver.dpad_up) {
-      robot.hood.setPreset(HoodPreset.FAR);
-    } else if (robot.driver.dpad_down) {
+    } else if (wallShot) {
+      robot.hood.setTargetTicks(wallShotHoodTicks());
+    } else if (robot.driver.dpad_down) { // D-pad up is the ramp's alone: it used to set a far preset too
       robot.hood.setPreset(HoodPreset.CLOSE);
     }
     if (!robot.buttonsFree()) {
@@ -135,6 +136,17 @@ final class ShooterControl {
       if (aiming || prepositioning) { robot.hoodLiftTrimDeg += steppedLift - lift; }
       robot.hood.setTargetLiftDegrees(steppedLift);
     }
+  }
+
+  /** Never under just above the lower stop, as a backward shot's hood. */
+  private static int wallShotHoodTicks() {
+    return Math.max(HoodSubsystem.minTargetTicks(), HoodSubsystem.angleToTicks(DriverConstants.WALL_SHOT_HOOD_DEG));
+  }
+
+  /** Y's wall shot may feed: the wheels are at its speed and the hood at its angle. */
+  boolean wallShotReady() {
+    return wallShot && !robot.shooter.isStalled() && robot.shooter.atSpeed(FireConstants.RPM_TOLERANCE)
+        && robot.hood.atTarget((int) Math.round(FireConstants.HOOD_TOLERANCE_DEG * HoodGeometry.TICKS_PER_DEG));
   }
 
   double tableRpmOffset(Aim aim) {

@@ -135,7 +135,8 @@ final class BallPath {
     boolean rejecting = DriverConstants.FULL_INTAKE_REVERSES && fullNow && !robot.autonomous && !robot.tuningMode
         && !fireRequested && reverseAllowed(nowS - intakeForwardS);
     robot.intake.setIntakeState(intakeCommand(fullNow, ejecting, intakeWanted, rejecting));
-    boolean feeding = enabledShot && (!aiming || ready);
+    // Y's wall shot waits for its gate too: it used to feed at once, at whatever speed the wheels had
+    boolean feeding = enabledShot && (!aiming && !robot.shooterControl.wallShot || ready);
     // Full power, a volley's feed too: its indexer share (0.75) left balls sitting 3-6 s with the feed running
     // (19 Nov Volley Tuning), as the auto's slowed last roller brought the next ball up too little
     double indexerPower = 1.0;
