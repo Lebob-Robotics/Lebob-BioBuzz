@@ -297,6 +297,13 @@ final class DriveControl {
       slewed = translation; // Starts from what the wheels have now
       return translation;
     }
+    // Down to the aiming speed at once: RT pressed at full speed otherwise kept the robot over it for more than a
+    // second while the power eased down (1 Dec: up to 0.98 power and 0.84 m/s with RT held)
+    double was = Math.hypot(slewed[0], slewed[1]);
+    if (was > DriverConstants.AIM_DRIVE_MAX_POWER) {
+      slewed = new double[] {slewed[0] * DriverConstants.AIM_DRIVE_MAX_POWER / was,
+          slewed[1] * DriverConstants.AIM_DRIVE_MAX_POWER / was};
+    }
     slewed = slew(slewed, translation, rate * dtS);
     Logger.recordOutput("Drive/AimSlewing", slewed != translation);
     return slewed;

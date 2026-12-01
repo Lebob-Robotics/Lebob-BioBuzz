@@ -159,9 +159,14 @@ final class ShooterControl {
             + (volleyAim(aim) ? 0 : ShootOnTheMove.hoodedStandingRpmAdd(aim.shot.distanceToLipM));
   }
 
-  /** Launch angle added to a hooded shot that is not a volley, for its distance (hoodedStandingHoodAdd). */
+  /**
+   * Launch angle added to a hooded shot for its distance (hoodedStandingHoodAdd). A volley's too since the driver's
+   * test on 1 Dec, where most balls went long: its hood was 55.3-56.8 deg from 1.0-1.25 m, on the flat, long edge of
+   * where Shot Tuning's standing balls went in (55-56.6 to 65), and a volley's later balls leave faster than a
+   * standing one. In Volley Tuning's marked balls the misses were long 7-27% against short 1-8%.
+   */
   private double standingHoodDeg(Aim aim) {
-    if (aim == null || aim.backward || volleyAim(aim) || (robot.tuningMode && !robot.tuningLive)) {
+    if (aim == null || aim.backward || (robot.tuningMode && !robot.tuningLive)) {
       return 0;
     }
     return ShootOnTheMove.hoodedStandingHoodAdd(aim.shot.distanceToLipM);

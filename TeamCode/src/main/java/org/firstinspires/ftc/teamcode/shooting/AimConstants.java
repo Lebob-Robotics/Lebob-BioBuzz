@@ -64,7 +64,7 @@ public final class AimConstants {
   // window: at 1.01 m (G6, G7) balls went in from 55-56.6 to 65.1 deg, middles 60.9 and 60.1 against the table's 58.6
   // and 59.1; at 1.27 m (G10) from 55.5 to 65.0, middle 60.3 against 57.0. At 0.73-0.80 m (G3, G5) the table was
   // already within 1 deg of the middle. Back to 0 by 1.57 m: G8 and G9 are not re-tuned, and the older balls at G9
-  // went in at the table's angle. Not added to a volley, whose trims were tuned on the table as it was
+  // went in at the table's angle. Added to a volley too (ShooterControl.standingHoodDeg)
   public static final double[] HOODED_STANDING_HOOD_DIST_M = {0.80, 1.00, 1.27, 1.57};
   public static final double[] HOODED_STANDING_HOOD_DEG = {0, 1.6, 3.3, 0};
   // Aim turned anticlockwise on every shot outside the tuning tools, which set their own. Where Shot Tuning's aim
