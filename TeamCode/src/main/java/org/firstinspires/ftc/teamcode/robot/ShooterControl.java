@@ -260,7 +260,7 @@ final class ShooterControl {
           Math.min(boost + VolleyConstants.VOLLEY_READY_ABOVE_RPM, above));
       followDeg = gain * (ShootOnTheMove.hoodOffsetForRpmAbove(lipM, towardMps, above) - boostDeg);
     }
-    return finiteOr0(boostDeg + followDeg) + volleyTrimDeg(false);
+    return finiteOr0(boostDeg + followDeg) + volleyTrimDeg(false) + VolleyConstants.VOLLEY_HOOD_BIAS_DEG;
   }
 
   /** The trim for the ball about to go (VolleyConfig.trimDeg). */

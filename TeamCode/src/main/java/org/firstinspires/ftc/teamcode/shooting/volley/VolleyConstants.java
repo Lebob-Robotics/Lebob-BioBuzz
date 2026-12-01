@@ -29,7 +29,14 @@ public final class VolleyConstants {
   // the volley target. Below is RT's 100: the hub's speed control sits 50-80 RPM under the target at rest, and in
   // Volley Tuning balls fed 50-100 under went in as often as balls fed on it
   public static double VOLLEY_READY_BELOW_RPM = 100;
-  public static double VOLLEY_READY_ABOVE_RPM = 75;
+  // The top was 75 until 1 Dec. In Volley Tuning's marked balls those that left 100-150 over the target went long 24%
+  // of the time against 8% within 50, and in the driver's tests that day 5 of 17 left over 100 with the misses long
+  // or bounced out
+  public static double VOLLEY_READY_ABOVE_RPM = 50;
+  // Launch angle added to every hooded volley ball, on top of its spot's trims: steeper is shorter. The driver's
+  // tests on 1 Dec missed long or bounced out, hardly ever short, with the hood already at the standing shot's
+  // centring; a volley's balls leave faster than a standing one. To be found again by Volley Tuning on the new wheels
+  public static double VOLLEY_HOOD_BIAS_DEG = 1.5;
   // Backward shots burst too, for the Hive-front wedge. Their balls dip the wheels as hooded ones do, so the
   // recovery and the double-ball check carry over, but fed above the table's speed they go long. So the band's top
   // is 25 for a backward burst; its bottom stays VOLLEY_READY_BELOW_RPM (the wheels sit 50-80 under at rest). No
