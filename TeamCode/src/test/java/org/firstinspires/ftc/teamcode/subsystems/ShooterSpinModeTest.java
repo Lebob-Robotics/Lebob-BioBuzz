@@ -73,4 +73,12 @@ public class ShooterSpinModeTest {
     mode = ShooterSubsystem.nextSpinMode(mode, 90, 200, 100);
     assertEquals(SpinMode.SPEED, mode);
   }
+
+  @Test public void spinUpPowerIsCutOnAFreshBatteryToWhatALowOneGives() {
+    assertEquals(1.0, ShooterSubsystem.spinUpPower(10.2, 11.0), 1e-9);
+    assertEquals(1.0, ShooterSubsystem.spinUpPower(11.0, 11.0), 1e-9);
+    assertEquals(11.0 / 13.2, ShooterSubsystem.spinUpPower(13.2, 11.0), 1e-9);
+    assertEquals(1.0, ShooterSubsystem.spinUpPower(Double.NaN, 11.0), 1e-9); // No reading yet
+    assertEquals(1.0, ShooterSubsystem.spinUpPower(13.2, 0), 1e-9); // Off
+  }
 }

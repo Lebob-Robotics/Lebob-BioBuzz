@@ -245,6 +245,7 @@ Shooter/Rpm
 Shooter/RpmLeft
 Shooter/RpmRight
 Shooter/SpinMode
+Shooter/SpinUpPower
 Shooter/StallGuard/LeftAmps
 Shooter/StallGuard/RightAmps
 Shooter/StallGuard/Tripped

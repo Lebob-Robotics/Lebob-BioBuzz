@@ -52,6 +52,7 @@ final class BatteryMonitor {
       lastBatterySampleS = now;
       batteryVolts = battery.getVoltage();
       robot.hood.setBatteryVolts(batteryVolts);
+      robot.shooter.setBatteryVolts(batteryVolts);
       batteryMinVolts = Double.isNaN(batteryMinVolts)
           ? batteryVolts : Math.min(batteryMinVolts, batteryVolts);
     }

@@ -39,6 +39,7 @@ import org.firstinspires.ftc.teamcode.control.MotorReversalGuard;
 @Configurable
 public class ShooterSubsystem extends SubsystemBase {
   private double maxMeasuredRpm = Double.NaN;
+  private double batteryVolts = Double.NaN;
   // ---- Tuning ----------------------------------------------------------
   // Flywheel velocity PIDF for AIM, in SDK units. NaN takes the SDK default at startup, so Panels
   // shows the values actually in use. Edits apply on the next loop.
@@ -57,6 +58,11 @@ public class ShooterSubsystem extends SubsystemBase {
   // control wound up the hub's integral, and the wheels then ran fast for so long that no shot was ever ready
   public static double OPEN_LOOP_BELOW_RPM = 400;
   public static double HANDBACK_RPM = 150;
+  // That spin-up's power is cut on a battery above this, to what this voltage gives at full power, so the wheels come
+  // back at the same rate on any battery. At full power on a fresh one (12.5 V at the shots, 1 Dec 08:10) they ran past
+  // the target as the next ball of a volley fed: 21% of balls left over 100 RPM fast against 12% at 11.2 V, and
+  // those balls went long. 0 for full power always
+  public static double SPIN_UP_FULL_POWER_VOLTS = 11.0;
   private static final double SHOOTER_VELOCITY = 4000;
   /** Motor encoder ticks per motor revolution (goBILDA 5203 6000 RPM). */
   private static final double MOTOR_TICKS_PER_REV = 28.0; // TODO verify
@@ -187,6 +193,19 @@ public class ShooterSubsystem extends SubsystemBase {
     spinHandbackRpm = handbackRpm;
   }
 
+  /** The battery's latest reading, for the spin-up's power; NaN (full power) until there is one. */
+  public void setBatteryVolts(double volts) {
+    batteryVolts = volts;
+  }
+
+  /** Spin-up power for this battery: full at fullPowerVolts or under, less above it so the motors see the same. */
+  static double spinUpPower(double batteryVolts, double fullPowerVolts) {
+    if (!(fullPowerVolts > 0) || !(batteryVolts > fullPowerVolts)) { // Also a missing reading
+      return 1.0;
+    }
+    return fullPowerVolts / batteryVolts;
+  }
+
   /** In AIM: full power while far below the target, and speed control started afresh on getting back near it. */
   private void updateSpinMode() {
     if (shooterState != ShooterState.AIM || stallGuard.isTripped() || reversalScale < 1) {
@@ -197,8 +216,9 @@ public class ShooterSubsystem extends SubsystemBase {
         Double.isNaN(spinOpenLoopBelowRpm) ? OPEN_LOOP_BELOW_RPM : spinOpenLoopBelowRpm,
         Double.isNaN(spinHandbackRpm) ? HANDBACK_RPM : spinHandbackRpm);
     if (next == SpinMode.SPIN_UP) {
-      shooterRight.setOpenLoopPower(1.0);
-      shooterLeft.setOpenLoopPower(1.0);
+      double power = spinUpPower(batteryVolts, SPIN_UP_FULL_POWER_VOLTS);
+      shooterRight.setOpenLoopPower(power);
+      shooterLeft.setOpenLoopPower(power);
     } else if (next == SpinMode.FAR_ABOVE && spinMode == SpinMode.SPIN_UP) {
       setShooterRpm(commandRpm); // Overshot: speed control brakes it; restarted once near the target
     } else if (next == SpinMode.SPEED && spinMode != SpinMode.SPEED) {
@@ -207,6 +227,7 @@ public class ShooterSubsystem extends SubsystemBase {
       setShooterRpm(commandRpm);
     }
     spinMode = next;
+    Logger.recordOutput("Shooter/SpinUpPower", spinUpPower(batteryVolts, SPIN_UP_FULL_POWER_VOLTS));
   }
 
   public void setShooterState(ShooterState newShooterState) {
