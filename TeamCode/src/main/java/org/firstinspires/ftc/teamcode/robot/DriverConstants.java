@@ -25,7 +25,10 @@ public final class DriverConstants {
   // 0.4 m/s^2: the ball leaves 0.3 s after the decision, by when the speed has changed 0.12 m/s at the most. On the
   // patrol test with an unsteady stick the shot was ready 41% of the time at 0.4 and 52% at 0.25. 0: the stick is the
   // power at once
-  public static double AIM_STICK_SLEW_PER_S = 0.3;
+  // 1.2 on 2 Dec: at 0.3 a change of direction took over a second to reach the wheels (the full reverse at the aiming
+  // power, 2.7 s) and the driver could not steer a path of their own with RT held. At 1.2 the aiming power is reached
+  // in a third of a second; the shot waits out the change instead (FireConstants.MAX_ACCEL_TO_FIRE_MPS2)
+  public static double AIM_STICK_SLEW_PER_S = 1.2;
   // While aiming, the sticks drive no faster than the shot table has a shot for at this distance (toward, away and
   // sideways), with the shot checked at AIM_SPEED_LIMIT_MARGIN times the speed too. Off: any speed, and the shot waits
   public static boolean AIM_SPEED_LIMIT_ON = true;
