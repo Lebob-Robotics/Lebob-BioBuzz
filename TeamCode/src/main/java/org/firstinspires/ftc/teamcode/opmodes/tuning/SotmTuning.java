@@ -62,7 +62,9 @@ import org.firstinspires.ftc.teamcode.tuning.TuningCsv;
  *       mark, Y instead writes it down as not seen.</li>
  *   <li>X tapped: the last ball went in. X held, D-pad tapped, X let go: where it missed. Up long, down short,
  *       left, right, as seen from behind the shot; two can be combined. A: it went in and bounced out.</li>
- *   <li>Left trigger held: intake. Right bumper: fire one ball where it stands.</li>
+ *   <li>Left trigger held: intake. Right bumper, with no pass running: aims and fires one ball, standing or on a
+ *       path the driver drives, at the tables' shot with the moving corrections and the match's gates. It is written
+ *       with the robot's state as any ball is, and the report's gain fits use it.</li>
  *   <li>Left bumper (between passes): hooded or backward shot.</li>
  *   <li>After each pass it drives to the reload spot (SotmTuningSettings.RELOAD_X_M, RELOAD_Y_M) and holds there
  *       for a ball to be loaded; B starts the next pass from there, or on the way.</li>
@@ -857,9 +859,12 @@ public class SotmTuning extends TuningOpMode {
     robot.setCloseMovingGateBypassed(stage == Stage.RUN && SotmTuningSettings.GATES != 1
         && (relaxed || SotmTuningSettings.FIRE_CLOSE_MOVING));
     // A spot's trims from its search; the checks fire with the standing aim trim and the table's range
-    robot.setHeadingTrimDeg(spot != null ? spot.headingTrimDeg() : standingTrimDeg());
-    robot.setHoodAngleTrimDeg(spot != null && !spot.rpm ? spot.rangeTrim() : 0);
-    robot.setRpmTrim(spot != null && spot.rpm ? spot.rangeTrim() : 0);
+    // Not while idle: a ball the driver fires on a path of their own (RB) is written as the table's shot, and with the
+    // last spot's search trim still on it would be shot with one the row doesn't hold
+    SotmSpotSearch live = stage == Stage.IDLE ? null : spot;
+    robot.setHeadingTrimDeg(live != null ? live.headingTrimDeg() : standingTrimDeg());
+    robot.setHoodAngleTrimDeg(live != null && !live.rpm ? live.rangeTrim() : 0);
+    robot.setRpmTrim(live != null && live.rpm ? live.rangeTrim() : 0);
   }
 
   /** The robot, and where it would stop, are on the side of {@link SotmTuningSettings#KEEP_X_ABOVE_M} it is kept to. */
@@ -1112,6 +1117,9 @@ public class SotmTuning extends TuningOpMode {
       line("Search", spotNote(spot));
     }
     line("Status", status);
+    if (stage == Stage.IDLE) {
+      line("Own path", "drive it yourself and hold RB: it aims and fires one ball as you move. Mark it as usual");
+    }
     String markHint = keys.isMarking() ? "MARKING " + keys.pending() + " (let go of X to save)"
         : lastShotRow != null && !lastShotMarked ? "MARK THE LAST BALL: tap X in, hold X + D-pad for the miss, A bounced, Y not seen"
         : lastMark == null ? "" : "last ball " + lastMark;
