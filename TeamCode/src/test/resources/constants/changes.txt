@@ -51,3 +51,8 @@ org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem.VELOCITY_F = 13.11
 org.firstinspires.ftc.teamcode.tuning.BallDipDetector.DIP_RPM = 150.0
 # 1 Dec: the new flywheels hold on target and a ball takes them 45-176 rpm under it
 org.firstinspires.ftc.teamcode.shooting.feed.OneBallFeedGate.VOLLEY_DIP_RPM = 90.0
+
+# 2 Dec: moving hooded shots from SOTM Tuning's spots on the new flywheels (0.30 m/s, five spots)
+org.firstinspires.ftc.teamcode.shooting.SotmConstants.SOTM_HOOD_DEG_PER_TOWARD_MPS = 4.0
+org.firstinspires.ftc.teamcode.shooting.SotmConstants.SOTM_HOOD_TRIM_DIST_M = [0.97, 1.23, 1.55]
+org.firstinspires.ftc.teamcode.shooting.SotmConstants.SOTM_HOOD_TRIM_DEG = [-1.7, 1.2, 0.3]

@@ -22,11 +22,11 @@ public class AimTrimTest {
 
   @Test
   public void movingHoodTrimFollowsDistanceAndFadesAtRest() {
-    // 7 Nov spots: near shots needed the hood lower, far ones higher; toward-right 0.50 at 0.91 m scored only -3.7..-1.5
-    assertEquals(-2.3, ShooterControl.movingHoodTrimDeg(0.91, 0.5), 1e-9);
-    assertEquals(-0.8, ShooterControl.movingHoodTrimDeg(1.215, 0.5), 1e-6);
-    assertEquals(0.7, ShooterControl.movingHoodTrimDeg(1.6, 0.3), 1e-9);
-    assertEquals(-1.15, ShooterControl.movingHoodTrimDeg(0.9, 0.15), 1e-9); // Half the moving shot speed, half the trim
+    // 2 Dec spots on the new flywheels: -1.7 at 0.97 m, +1.2 at 1.23 m, +0.3 at 1.55 m, held past the ends
+    assertEquals(-1.7, ShooterControl.movingHoodTrimDeg(0.91, 0.5), 1e-9);
+    assertEquals(-0.25, ShooterControl.movingHoodTrimDeg(1.10, 0.5), 1e-6);
+    assertEquals(0.3, ShooterControl.movingHoodTrimDeg(1.6, 0.3), 1e-9);
+    assertEquals(-0.85, ShooterControl.movingHoodTrimDeg(0.9, 0.15), 1e-9); // Half the moving shot speed, half the trim
     assertEquals(0, ShooterControl.movingHoodTrimDeg(1.0, 0), 1e-9); // Standing shots keep the table's
     assertEquals(0, ShooterControl.movingHoodTrimDeg(Double.NaN, 0.5), 1e-9);
   }
