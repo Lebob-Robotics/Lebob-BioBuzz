@@ -146,6 +146,7 @@ public class FourthBallTest {
     loadFor(false, 0.2);
     pass();
     pass();
+    run(false, false, 0.16); // Later than LOADING_COAST_S after LT: sooner is a ball arriving (3 Dec)
     run(true, false, 0.5); // Feeder held backward between shots
     run(false, false, 0.5);
     assertEquals(2, b.count());
@@ -175,6 +176,36 @@ public class FourthBallTest {
   @Test public void shotsNeverCountBelowZero() {
     shot();
     shot();
+    assertEquals(0, b.count());
+  }
+
+  @Test public void aBallReachingTheBeamAsLtIsLetGoStillCounts() {
+    loadFor(false, 0.2);
+    pass();
+    loadFor(false, 0.3);
+    step(true, false, false, true); // Its first blocked loop is the last loop of loading
+    run(true, false, 1.0);
+    assertEquals(2, b.count());
+  }
+
+  @Test public void aBallBlockingInTheLoopLoadingStopsStillCounts() {
+    loadFor(false, 0.2);
+    pass();
+    loadFor(false, 0.3);
+    run(true, false, 1.0);
+    assertEquals(2, b.count());
+  }
+
+  @Test public void aBallSettlingBackAfterLtIsLetGoIsNotCountedAgain() {
+    loadFor(false, 0.2);
+    pass();
+    run(false, false, 0.16); // 135956, 20.1 s: re-blocked 0.17 s after the release
+    run(true, false, 1.8);
+    assertEquals(1, b.count());
+  }
+
+  @Test public void aBallInTheBeamBeforeAnyLoadingIsNotCounted() {
+    run(true, false, 1.0);
     assertEquals(0, b.count());
   }
 }

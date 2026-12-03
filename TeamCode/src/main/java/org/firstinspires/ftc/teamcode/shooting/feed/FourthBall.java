@@ -5,8 +5,8 @@ import com.bylazar.configurables.annotations.Configurable;
 /**
  * Counts the balls in the robot, from the beam breaks at the 4th ball's spot and the shots seen leaving, and tells
  * when it holds 4. The path is one ball wide, so every ball loaded passes through the beam: each one entering it
- * while LT loads adds one, each shot takes one off. Entries count only while loading: between shots the
- * backward-held feeder rolls the last ball back into the beam.
+ * while LT loads adds one, each shot takes one off. Entries count only while loading, or just after it
+ * ({@link #LOADING_COAST_S}): between shots the backward-held feeder rolls the last ball back into the beam.
  *
  * <p>Full needs the beam to agree: the 4th ball stays in the beam, a ball with room ahead passes through. So the
  * stack is full once a ball has been held in the beam {@link #HOLD_S} of loading with 3 or more counted, and a ball
@@ -33,6 +33,13 @@ public class FourthBall {
   public static double GAP_S = 0.05;
   /** Loading time a ball stays in the beam before it counts as the 4th, held by a full stack. Passes take 0.61 s. */
   public static double HOLD_S = 0.8;
+  /**
+   * A ball that first blocks the beam this soon after loading stopped still counts: it arrived on the driven rollers
+   * and LT was let go before its second blocked loop. 3 Dec: 14 of 30 blocks that began after LT was released began
+   * within 0.09 s of it, and a count of 1 went into a firing of three balls (135124, 39-46 s). Longer and a counted
+   * ball settling back counts twice: one re-blocked 0.17 s after the release (135956, 20.1 s).
+   */
+  public static double LOADING_COAST_S = 0.1;
 
   private int count = 0;
   private boolean confirmed = false; // A ball held in the beam showed the stack really is full
@@ -43,6 +50,8 @@ public class FourthBall {
   private double clearSinceS = Double.NaN;
   private double heldLoadingS = 0;
   private double lastS = Double.NaN;
+  private boolean wasLoading = false;
+  private double loadingEndedS = Double.NaN; // The first loop after loading that wasn't loading
 
   /**
    * @param blocked  either beam sees a ball this loop
@@ -54,6 +63,10 @@ public class FourthBall {
   public boolean update(double nowS, boolean blocked, boolean ballLeft, boolean ejecting, boolean loading) {
     double dt = Double.isNaN(lastS) ? 0 : Math.max(0, nowS - lastS);
     lastS = nowS;
+    if (wasLoading && !loading) {
+      loadingEndedS = nowS;
+    }
+    wasLoading = loading;
     blockedLoops = blocked ? blockedLoops + 1 : 0;
     if (blockedLoops == 1) {
       firstBlockedS = nowS;
@@ -83,7 +96,8 @@ public class FourthBall {
     if (passed && loading && count >= CAPACITY && !confirmed) {
       count = CAPACITY - 1; // Room ahead: it wasn't the 4th
     }
-    if (entered && loading && !ejecting) {
+    boolean arrivedLoading = loading || firstBlockedS - loadingEndedS <= LOADING_COAST_S; // False while never loaded
+    if (entered && arrivedLoading && !ejecting) {
       count = Math.min(CAPACITY, count + 1);
       confirmed = false;
       heldLoadingS = 0;
