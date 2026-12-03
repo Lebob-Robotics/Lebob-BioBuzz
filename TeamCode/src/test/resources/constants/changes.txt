@@ -57,6 +57,6 @@ org.firstinspires.ftc.teamcode.shooting.SotmConstants.SOTM_HOOD_DEG_PER_TOWARD_M
 org.firstinspires.ftc.teamcode.shooting.SotmConstants.SOTM_HOOD_TRIM_DIST_M = [0.97, 1.23, 1.55]
 org.firstinspires.ftc.teamcode.shooting.SotmConstants.SOTM_HOOD_TRIM_DEG = [-1.7, 1.2, 0.3]
 
-# 3 Dec: Pymble afternoon, tags dim against a bright background: margins 19-42 at 2 ms / gain 20 and 8-23 at 1 ms
-org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem.COMP_EXPOSURE_MS = 3
-org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem.COMP_GAIN = 40
+# 3 Dec: Pymble afternoon, tags dim against a bright background: margins 8-23 at 1 ms / gain 20, 19-42 at 2 / 20, 25-35 at 3 / 40, 46-67 at 4 / 60
+org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem.COMP_EXPOSURE_MS = 4
+org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem.COMP_GAIN = 60
