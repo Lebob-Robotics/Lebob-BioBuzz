@@ -15,15 +15,14 @@ import org.firstinspires.ftc.teamcode.hardware.OptionalHardware;
  * flop, and TeleOp's D-pad up toggles it. Find the two positions with the Ramp Servo Check OpMode.
  */
 public class RampSubsystem extends SubsystemBase {
+  /** False sends nothing to the servo, so the ramp is limp: for a servo whose two pulses below aren't found yet. */
+  public static boolean POSITIONS_SET = true;
   /**
-   * False until both pulses below have been found on the robot with Ramp Servo Check: nothing is sent to the servo
-   * then, so the ramp is limp. The REV servo's 1380 and 490 us are other angles on this one, which turns further for
-   * the same pulse and sits differently on its spline, and it has the torque to break the ramp against its stop.
+   * The pulse the Hub sends for each, found with Ramp Servo Check on 3 Dec for the goBILDA servo. The REV servo's
+   * were 1380 and 490 us, other angles on this one.
    */
-  public static boolean POSITIONS_SET = false;
-  /** The pulse the Hub sends for each. */
-  public static double STOWED_US = 1500;
-  public static double DEPLOYED_US = 1500;
+  public static double STOWED_US = 2340;
+  public static double DEPLOYED_US = 1270;
   /** The pulse that setPosition's 0 and 1 send: the goBILDA servo's whole travel. The SDK's default is 600-2400. */
   public static final double PWM_LOWER_US = 500;
   public static final double PWM_UPPER_US = 2500;

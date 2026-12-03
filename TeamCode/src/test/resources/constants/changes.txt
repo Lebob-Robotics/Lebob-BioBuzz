@@ -61,8 +61,8 @@ org.firstinspires.ftc.teamcode.shooting.SotmConstants.SOTM_HOOD_TRIM_DEG = [-1.7
 org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem.COMP_EXPOSURE_MS = 4
 org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem.COMP_GAIN = 60
 
-# 3 Dec: the ramp's REV servo was replaced with a goBILDA torque servo; its pulses are placeholders until found with Ramp Servo Check (POSITIONS_SET false sends nothing)
-org.firstinspires.ftc.teamcode.subsystems.RampSubsystem.STOWED_US = 1500.0
-org.firstinspires.ftc.teamcode.subsystems.RampSubsystem.DEPLOYED_US = 1500.0
+# 3 Dec: the ramp's REV servo was replaced with a goBILDA torque servo; its pulses were found with Ramp Servo Check that evening
+org.firstinspires.ftc.teamcode.subsystems.RampSubsystem.STOWED_US = 2340.0
+org.firstinspires.ftc.teamcode.subsystems.RampSubsystem.DEPLOYED_US = 1270.0
 org.firstinspires.ftc.teamcode.subsystems.RampSubsystem.PWM_LOWER_US = 500.0
 org.firstinspires.ftc.teamcode.subsystems.RampSubsystem.PWM_UPPER_US = 2500.0
