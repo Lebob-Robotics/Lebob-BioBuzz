@@ -56,3 +56,6 @@ org.firstinspires.ftc.teamcode.shooting.feed.OneBallFeedGate.VOLLEY_DIP_RPM = 90
 org.firstinspires.ftc.teamcode.shooting.SotmConstants.SOTM_HOOD_DEG_PER_TOWARD_MPS = 4.0
 org.firstinspires.ftc.teamcode.shooting.SotmConstants.SOTM_HOOD_TRIM_DIST_M = [0.97, 1.23, 1.55]
 org.firstinspires.ftc.teamcode.shooting.SotmConstants.SOTM_HOOD_TRIM_DEG = [-1.7, 1.2, 0.3]
+
+# 3 Dec: Pymble, frames at 2 ms were 112-164 of 255 by the afternoon and tag margins fell from 150-185 to 19-42
+org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem.COMP_EXPOSURE_MS = 1
