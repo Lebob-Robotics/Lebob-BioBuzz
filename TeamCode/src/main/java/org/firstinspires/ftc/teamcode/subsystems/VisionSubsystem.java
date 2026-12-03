@@ -62,11 +62,13 @@ public class VisionSubsystem extends SubsystemBase {
    * home, and 3 ms / gain 30 was still washed out. At 2 ms / gain 15 the clipping was background: tags under 2 m
    * read better in the brighter frames. Gain 20 moves toward that, still well short of 3 ms / gain 30.
    *
-   * <p>Pymble, 3 Dec: 1 ms. At 2 ms / gain 20 the morning frames averaged 58-97 of 255 and tags 30 and 31 read at
-   * margins of 150-185. By 13:15 the frames were 112-164 with up to 22% clipped, and the few tags seen read 19-42.
+   * <p>Pymble, 3 Dec afternoon: 3 ms / gain 40. The tags there are dim against a bright background, so their
+   * margin follows the light let in, clipped background or not: 8-23 at 1 ms / gain 20, 19-42 at 2 ms / gain 20 with
+   * the best of those in frames 29% clipped. Nearly all were under MIN_DECISION_MARGIN and dropped. (That morning
+   * tags 30 and 31 read 150-185 at 2 ms / gain 20.)
    */
-  public static int COMP_EXPOSURE_MS = 1;
-  public static int COMP_GAIN = 20;
+  public static int COMP_EXPOSURE_MS = 3;
+  public static int COMP_GAIN = 40;
   /** Set by Vision Calibration's exposure sweep; -1 uses the field preset. Cleared whenever a VisionSubsystem is made. */
   public static int overrideExposureMs = -1;
   public static int overrideGain = -1;
