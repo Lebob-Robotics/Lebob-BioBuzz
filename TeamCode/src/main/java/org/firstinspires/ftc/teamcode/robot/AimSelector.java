@@ -52,6 +52,9 @@ final class AimSelector {
   private double[] aimVelocity; // Low-passed {x, y} the aim uses; null until the first loop
   private double aimVelocityS;
   double aimVelocityLagMps; // How far the aim's low-passed speed is from the measured one this loop
+  boolean aimingForStop = false; // RB's shot aimed from its held spot standing still: not to be fired yet
+  private boolean holdStopped = false; // The robot has stopped at RB's spot this press
+  private double holdSinceS = Double.NaN;
 
   AimSelector(Robot robot) {
     this.robot = robot;
@@ -143,13 +146,35 @@ final class AimSelector {
     }
     aimCellX = cellX;
     aimCellY = cellY;
-    Aim hooded = ShootOnTheMove.aimHooded(pose, aimVelocity[0], aimVelocity[1], cellX, cellY);
+    double[] anchor = aiming && !robot.autonomous && !robot.tuningMode ? robot.driveControl.holdAnchor() : null;
+    if (anchor == null || !AimConstants.HOLD_AIMS_STOPPED) {
+      holdStopped = false;
+      aimingForStop = false;
+      holdSinceS = Double.NaN;
+    } else {
+      if (Double.isNaN(holdSinceS)) {
+        holdSinceS = velocityNowS;
+      }
+      holdStopped = holdStopped || velocityNowS - holdSinceS >= AimConstants.HOLD_STOP_TIMEOUT_S || holdStopped(Math.hypot(anchor[0] - pose.xM, anchor[1] - pose.yM),
+          Math.hypot(velocity[0], velocity[1]), Math.hypot(aimVelocity[0], aimVelocity[1]));
+      aimingForStop = !holdStopped;
+    }
+    Logger.recordOutput("SOTM/AimingForStop", aimingForStop);
+    FieldPose from = pose;
+    double aimVx = aimVelocity[0];
+    double aimVy = aimVelocity[1];
+    if (aimingForStop) {
+      from = new FieldPose(anchor[0], anchor[1], pose.headingRad);
+      aimVx = 0;
+      aimVy = 0;
+    }
+    Aim hooded = ShootOnTheMove.aimHooded(from, aimVx, aimVy, cellX, cellY);
     if (hoodedOnly) {
       aimBackwardLatched = false;
       prepositionBackward = false;
       return hooded;
     }
-    Aim backward = ShootOnTheMove.aimBackward(pose, aimVelocity[0], aimVelocity[1], cellX, cellY);
+    Aim backward = ShootOnTheMove.aimBackward(from, aimVx, aimVy, cellX, cellY);
     if (robot.tuningMode && robot.tuningLive) {
       return tuningBackward ? backward : hooded;
     }
@@ -207,6 +232,15 @@ final class AimSelector {
       }
     }
     return aimBackwardLatched ? backward : hooded;
+  }
+
+  /**
+   * Whether the robot has stopped at RB's held spot: near it and slow, by the measured speed and by the aim's
+   * low-passed one, which is the speed the shot is then solved for.
+   */
+  static boolean holdStopped(double awayM, double speedMps, double aimSpeedMps) {
+    return awayM <= AimConstants.HOLD_STOPPED_WITHIN_M
+        && Math.max(speedMps, aimSpeedMps) <= AimConstants.HOLD_STOPPED_BELOW_MPS;
   }
 
   /** Also rumbles once each time the shot becomes ready. */

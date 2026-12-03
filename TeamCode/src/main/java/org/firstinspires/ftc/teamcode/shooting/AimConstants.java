@@ -28,6 +28,18 @@ public final class AimConstants {
   // (DriverConstants.AIM_STICK_SLEW_PER_S), which takes the sharp changes out at their source
   public static double AIM_VELOCITY_SMOOTHING_S = 0.15;
 
+  // RB holds the robot where it was pressed, so until it has stopped there the heading, wheels and hood go to the
+  // shot from that spot standing still, and nothing fires. Aimed from the pose and speed each loop instead, the
+  // targets moved the whole time the robot slowed: at Pymble on 3 Dec the heading jumped 10-14 degrees, the wheels
+  // about 300 RPM and the hood 3-6 degrees some 0.5 s after the press, and the first ball left a median 1.2 s after
+  // it (24 presses made above 0.3 m/s). Once stopped (both below) the aim is the pose's and speed's again for the
+  // rest of the press. Those presses fed at 0.09 m/s at most, 0.09 m from the spot at most. False is as before
+  public static boolean HOLD_AIMS_STOPPED = true;
+  public static double HOLD_STOPPED_WITHIN_M = 0.10;
+  public static double HOLD_STOPPED_BELOW_MPS = 0.15;
+  // A robot that never gets there (pushed, or held off the spot) still shoots: from then it aims as before
+  public static double HOLD_STOP_TIMEOUT_S = 1.5;
+
   // Aim at the up Cell's field position once the tags have placed the robot; the tracker's Cell before that
   public static boolean AIM_AT_FIELD_CELL = true;
   // Aim at our Cell on the robot's side of the Hive (x > 0 AUDIENCE, x < 0 SCORING), not the one the tags vote up:

@@ -161,7 +161,8 @@ final class DriveControl {
     Logger.recordOutput("SOTM/AccelMps2", accelMps2);
     Logger.recordOutput("SOTM/Gate/Steady", steady);
     Logger.recordOutput("SOTM/Gate/SteadyBypassed", steadyGateBypassed);
-    return steady || steadyGateBypassed;
+    // Aimed for where it will stop, the shot is wrong until it has
+    return (steady || steadyGateBypassed) && !robot.aimSelector.aimingForStop;
   }
 
   /** {forward, right} for the drive, from the left stick or, while one is set, {@link Robot#setDriveOverride}. */
@@ -179,6 +180,9 @@ final class DriveControl {
   }
 
   boolean isHolding() { return !Double.isNaN(holdAnchorX); }
+
+  /** Field {x, y} RB holds the robot at; null while not holding. */
+  double[] holdAnchor() { return isHolding() ? new double[] {holdAnchorX, holdAnchorY} : null; }
 
   /** {forward, right} power back to RB's held spot, damped by the speed. Not curved as a stick is. */
   private double[] holdTranslation(FieldPose pose, double minPower) {
