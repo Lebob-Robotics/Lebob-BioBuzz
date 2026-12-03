@@ -94,7 +94,7 @@ public final class AutoSequence implements AutoPlan<AutoSequence.Step> {
    */
   public static double AGITATE_RUN_S = 0.4;
   public static double AGITATE_STOP_S = 0.2;
-  /** The arm's move between stowed and deployed: about 130 degrees on the REV servo. */
+  /** The arm's move between stowed and deployed: about 130 degrees; timed on the REV servo, before the goBILDA one of 3 Dec. */
   public static double ARM_MOVE_S = 0.4;
   /** Longest to face a Flower from the stop short of it; then the arm is lowered anyway as the robot drives in. */
   public static double FACE_FLOWER_MAX_S = 2.0;

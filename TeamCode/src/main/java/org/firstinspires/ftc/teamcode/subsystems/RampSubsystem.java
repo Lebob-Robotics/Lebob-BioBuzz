@@ -10,24 +10,23 @@ import org.firstinspires.ftc.teamcode.hardware.HardwareNames;
 import org.firstinspires.ftc.teamcode.hardware.OptionalHardware;
 
 /**
- * The Pollen ramp: one REV servo, RampServo on Expansion Hub servo port 1, stowed or deployed. It is stowed when an
- * OpMode INITs, so the servo holds it there instead of letting it flop, and TeleOp's D-pad up toggles it. Find the
- * two positions with the Ramp Servo Check OpMode.
+ * The Pollen ramp: one goBILDA torque servo (fitted 3 Dec in place of the REV one), RampServo on Expansion Hub servo
+ * port 1, stowed or deployed. It is stowed when an OpMode INITs, so the servo holds it there instead of letting it
+ * flop, and TeleOp's D-pad up toggles it. Find the two positions with the Ramp Servo Check OpMode.
  */
 public class RampSubsystem extends SubsystemBase {
-  /** The pulse the Hub sends for each, found with Ramp Servo Check after the arm was refitted on the spline. */
-  // 15 degrees forward of the 1490 first found: the servo's gears are loose from about 1630 (30 Nov), where it buzzed
-  // and could not pull the ramp back, and 1490 left the ramp only 19 degrees from there
-  public static double STOWED_US = 1380;
-  // Just past the REV servo's rated 500-2500 us. At 475 (30 Nov, for 2 degrees lower) the ramp stopped stowing and
-  // deploying properly
-  public static double DEPLOYED_US = 490;
   /**
-   * The pulse that setPosition's 0 and 1 send. Wider than the SDK's default 600-2400, which can't reach deployed, and
-   * than the servo's rated 500-2500.
+   * False until both pulses below have been found on the robot with Ramp Servo Check: nothing is sent to the servo
+   * then, so the ramp is limp. The REV servo's 1380 and 490 us are other angles on this one, which turns further for
+   * the same pulse and sits differently on its spline, and it has the torque to break the ramp against its stop.
    */
-  public static final double PWM_LOWER_US = 400;
-  public static final double PWM_UPPER_US = 2600;
+  public static boolean POSITIONS_SET = false;
+  /** The pulse the Hub sends for each. */
+  public static double STOWED_US = 1500;
+  public static double DEPLOYED_US = 1500;
+  /** The pulse that setPosition's 0 and 1 send: the goBILDA servo's whole travel. The SDK's default is 600-2400. */
+  public static final double PWM_LOWER_US = 500;
+  public static final double PWM_UPPER_US = 2500;
 
   private final Servo servo; // Null until the robot configuration has RampServo
   private boolean commanded = false;
@@ -77,11 +76,12 @@ public class RampSubsystem extends SubsystemBase {
   public void periodic() {
     double position = positionFor(deployed);
     // Only on a change: every servo write is a trip over the hub link the loop waits on
-    if (servo != null && commanded && position != written) {
+    if (servo != null && POSITIONS_SET && commanded && position != written) {
       servo.setPosition(position);
       written = position;
     }
     Logger.recordOutput("Ramp/Present", servo != null);
+    Logger.recordOutput("Ramp/PositionsSet", POSITIONS_SET);
     Logger.recordOutput("Ramp/Deployed", deployed);
     Logger.recordOutput("Ramp/Position", Double.isNaN(written) ? -1 : written);
   }

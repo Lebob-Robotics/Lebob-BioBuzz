@@ -282,3 +282,5 @@ org.firstinspires.ftc.teamcode.auto.CornerSequence.CORNER_PARK -> (deleted)
 # Shoot Auto no longer pushes into our wall once parked: LEAVE needs the robot off it
 org.firstinspires.ftc.teamcode.auto.ShootAuto.PARK_PUSH_POWER -> (deleted)
 org.firstinspires.ftc.teamcode.auto.ShootAuto.PARK_PUSH_S -> (deleted)
+org.firstinspires.ftc.teamcode.opmodes.check.RampServoCheck.LOWER_US -> (deleted)
+org.firstinspires.ftc.teamcode.opmodes.check.RampServoCheck.UPPER_US -> (deleted)
