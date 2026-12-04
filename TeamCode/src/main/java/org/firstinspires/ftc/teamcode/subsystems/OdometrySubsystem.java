@@ -95,12 +95,38 @@ public class OdometrySubsystem extends SubsystemBase {
     configure();
     // Robot must be stationary during this call.
     pinpoint.resetPosAndIMU();
+    setCachedReads(pinpoint, 0f); // The reset's zeros are then never a jump from the OpMode before
     resetPending = true;
     resetAskedNanos = System.nanoTime();
     lastGoodPose = ZERO_POSE;
     offsetXM = 0;
     offsetYM = 0;
     offsetHeadingRad = 0;
+  }
+
+  /** The SDK driver's fields holding the last accepted x (mm), y (mm) and unwrapped heading (rad). */
+  static final String[] DRIVER_CACHED_READS = {"xPosition", "yPosition", "hOrientation"};
+
+  /**
+   * Overwrites the pose the SDK driver last accepted. The driver throws away a read more than 5 m or 120 rad from
+   * the one before, keeps the old one and reports FAULT_BAD_READ, and the heading it compares is unwrapped: after an
+   * OpMode that ended more than 19 turns round one way, the next OpMode's reset to zero was 120 rad away, every read
+   * was thrown away and the pose stayed at the start with the heading frozen (4 Dec, 11:40 and 13:38). Zero takes
+   * reads near zero; NaN takes any read, as the driver's comparison with NaN is false.
+   *
+   * @return false if the driver has no such fields (a new SDK): nothing was changed
+   */
+  static boolean setCachedReads(GoBildaPinpointDriver driver, float value) {
+    try {
+      for (String name : DRIVER_CACHED_READS) {
+        java.lang.reflect.Field field = GoBildaPinpointDriver.class.getDeclaredField(name);
+        field.setAccessible(true);
+        field.setFloat(driver, value);
+      }
+      return true;
+    } catch (ReflectiveOperationException | RuntimeException e) {
+      return false;
+    }
   }
 
   /** Offsets, pods and directions: the Pinpoint forgets them if it resets. */
@@ -157,6 +183,7 @@ public class OdometrySubsystem extends SubsystemBase {
       reconfigures++;
       configure();
       pinpoint.setPosition(lastGoodPose);
+      setCachedReads(pinpoint, Float.NaN); // Whatever it reads next is taken
     }
     Logger.recordOutput("Odometry/Faulted", isFaulted());
     Logger.recordOutput("Odometry/Reconfigures", reconfigures);
