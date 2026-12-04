@@ -19,10 +19,10 @@ public class RampSubsystem extends SubsystemBase {
   public static boolean POSITIONS_SET = true;
   /**
    * The pulse the Hub sends for each, found with Ramp Servo Check on 3 Dec for the goBILDA servo. The REV servo's
-   * were 1380 and 490 us, other angles on this one.
+   * were 1380 and 490 us, other angles on this one. Deployed was 1270 until 4 Dec.
    */
   public static double STOWED_US = 2340;
-  public static double DEPLOYED_US = 1270;
+  public static double DEPLOYED_US = 1310;
   /** The pulse that setPosition's 0 and 1 send: the goBILDA servo's whole travel. The SDK's default is 600-2400. */
   public static final double PWM_LOWER_US = 500;
   public static final double PWM_UPPER_US = 2500;

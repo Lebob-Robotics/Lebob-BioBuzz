@@ -193,7 +193,7 @@ From `subsystems/`, `subsystems/hood/`, `hardware/` and `control/`.
 - `readDevice()`: 13 Nov 223434, the reset from INIT finished 0.17 s after START, and the pose jumped 0.45 m and 32 degrees, so the Scoring Auto drove off the field.
 
 ### RampSubsystem (subsystems)
-- `STOWED_US` (1490): the positions were found with Ramp Servo Check on 14 Nov, after the arm was refitted on the spline. Stowed was 1430 on 14 Nov, moved 60 us (~8 degrees) further back on 15 Nov. On 3 Dec the REV servo was replaced with a goBILDA torque servo: those pulses no longer apply; 2340 stowed and 1270 deployed were found with Ramp Servo Check that evening.
+- `STOWED_US` (1490): the positions were found with Ramp Servo Check on 14 Nov, after the arm was refitted on the spline. Stowed was 1430 on 14 Nov, moved 60 us (~8 degrees) further back on 15 Nov. On 3 Dec the REV servo was replaced with a goBILDA torque servo: those pulses no longer apply; 2340 stowed and 1270 deployed were found with Ramp Servo Check that evening. Deployed was moved to 1310 on 4 Dec.
 
 ### ShooterStallGuard (subsystems)
 - Class Javadoc (burnout): measured on Mark 3 on 25 Oct. The 6.4-7 A at 480-700 ticks/s ran for about 3 minutes across several runs. Once one motor died, the other drew 7 to 9.6 A at 0 ticks/s. Running freely the same motors drew 0.3 to 0.5 A at 2300 to 2460 ticks/s.
