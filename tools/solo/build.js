@@ -10,6 +10,9 @@ const {execFile, execFileSync} = require('child_process');
 const SoloView = require('./view.js');
 
 const dir = __dirname;
+// --name synergy: synergy-trace.js (SynergyAutoSimTest with WRITE_SYNERGY_TRACE=1) to synergy.html, .gif and .mp4
+const nameAt = process.argv.indexOf('--name');
+const NAME = nameAt >= 0 ? process.argv[nameAt + 1] : 'solo';
 
 function fieldDir() {
   if (process.env.SOLO_FIELD_DIR) return process.env.SOLO_FIELD_DIR;
@@ -44,7 +47,7 @@ function fieldImage(file) {
   };
 }
 
-const traceJs = fs.readFileSync(path.join(dir, 'solo-trace.js'), 'utf8');
+const traceJs = fs.readFileSync(path.join(dir, `${NAME}-trace.js`), 'utf8');
 const data = new Function(traceJs + '; return SOLO_TRACE;')();
 const img = fieldImage();
 const viewJs = fs.readFileSync(path.join(dir, 'view.js'), 'utf8');
@@ -53,7 +56,7 @@ const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Solo auto: every branch</title>
+<title>${NAME} auto: every branch</title>
 <style>
   body { font-family: "DejaVu Sans", Arial, sans-serif; margin: 16px; background: #fafafa; }
   #controls { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; max-width: 1000px; }
@@ -120,8 +123,8 @@ const html = `<!doctype html>
 </body>
 </html>
 `;
-fs.writeFileSync(path.join(dir, 'solo.html'), html);
-console.log(`${path.join(dir, 'solo.html')} (field from ${img.folder})`);
+fs.writeFileSync(path.join(dir, `${NAME}.html`), html);
+console.log(`${path.join(dir, `${NAME}.html`)} (field from ${img.folder})`);
 
 /** Each frame's SVG, every stepS of the auto, in a new temporary folder, the field picture resized to widthPx. */
 function writeFrames(stepS, widthPx) {
@@ -155,7 +158,7 @@ async function main() {
   if (process.argv.includes('--gif')) {
     const {frames, files} = writeFrames(0.2, 1000); // Each frame shown 0.1 s: twice real time
     const lastFrame = files.pop();
-    const out = path.join(dir, 'solo.gif');
+    const out = path.join(dir, `${NAME}.gif`);
     execFileSync('magick', ['-delay', '10', ...files, '-delay', '300', lastFrame, '-resize', '800x', '+dither',
       '-loop', '0', '-layers', 'Optimize', out], {stdio: 'inherit'});
     fs.rmSync(frames, {recursive: true});
@@ -166,7 +169,7 @@ async function main() {
     const {frames, files} = writeFrames(1 / FPS, 1200); // The field is 1200 px across at twice the size
     // Twice the SVG's size, then scaled down in the encode: sharper text and lines
     await eachInParallel(files, (file) => ['-density', '192', file, file.replace(/\.svg$/, '.png')]);
-    const out = path.join(dir, 'solo.mp4');
+    const out = path.join(dir, `${NAME}.mp4`);
     execFileSync(process.env.FFMPEG || 'ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS),
       '-i', path.join(frames, 'f%04d.png'), '-vf', 'scale=1500:-2:flags=lanczos,tpad=stop_mode=clone:stop_duration=3',
       '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out],

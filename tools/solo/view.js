@@ -26,8 +26,9 @@
     TAKE_PARTNER_BALLS: "taking the partner's preloads", SHOOT_PARK: 'shooting from the park',
   };
 
-  /** The panel's and timeline's entry for a step: its name and category. */
-  function group(step) {
+  /** The panel's and timeline's entry for a step: its name and category. Another auto's trace names its own. */
+  function group(step, data) {
+    if (data && data.groups && data.groups[step]) return data.groups[step];
     if (step === 'SHOOT_PRELOAD') return ['Preloads into the near Cell', 'shoot'];
     if (/GARDEN/.test(step)) return ['Garden', 'garden'];
     if (step === 'CHECK_TIP') return ['Check the Hive', 'check'];
@@ -44,7 +45,7 @@
   function segments(data, run) {
     const out = [];
     for (const r of run.trace) {
-      const [name, cat] = group(data.steps[r[6]]);
+      const [name, cat] = group(data.steps[r[6]], data);
       const last = out[out.length - 1];
       if (last && last.name === name) last.t1 = r[0];
       else out.push({name, cat, t0: r[0], t1: r[0]});
@@ -60,6 +61,8 @@
   const f = (v) => v.toFixed(1);
   /** When the run goes its own way: the Hive check's split, or later where it leaves its parent run. */
   const start = (data, run) => (run.parent >= 0 ? run.branchS : data.splitS);
+  /** What the robot is doing in a step, under its name. */
+  const detail = (data, step) => (data.detail && data.detail[step]) || DETAIL[step];
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const text = (x, y, s, a = '') => `<text x="${f(x)}" y="${f(y)}" ${a}>${esc(s)}</text>`;
   const rect = (x0, x1, y0, y1, a) =>
@@ -133,7 +136,7 @@
     for (const [name, p] of Object.entries(fd.cells)) {
       const near = name === fd.nearCell;
       o.push(`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="5" fill="none" stroke="#fff" stroke-width="2"/>`);
-      o.push(text(px(p[0]), py(p[1]) + 20, near ? 'near Cell' : 'far Cell', `text-anchor="middle" font-size="12"
+      o.push(text(px(p[0]), py(p[1]) + 20, (data.cellNames && data.cellNames[name]) || (near ? 'near Cell' : 'far Cell'), `text-anchor="middle" font-size="12"
         font-weight="bold" fill="#a01818" ${halo}`));
     }
     for (const s of fd.spots) {
@@ -167,7 +170,7 @@
     y += 20;
     shared.forEach((s) => row(s, SHARED));
     y += 4;
-    o.push(text(PANEL_X, y, `Split at ${data.splitS.toFixed(1)} s by the Hive check`, `font-size="12"
+    o.push(text(PANEL_X, y, `Split at ${data.splitS.toFixed(1)} s: ${data.splitWhy || 'the Hive check'}`, `font-size="12"
       font-style="italic" fill="#555"`));
     y += 24;
     data.runs.forEach((run, i) => {
@@ -246,10 +249,10 @@
     const split = Math.min(t, data.splitS);
     const o = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"
       font-family="DejaVu Sans, Arial, sans-serif" font-size="13">`, `<rect width="${W}" height="${H}" fill="#fff"/>`];
-    o.push(text(OX, 26, `Lets Solo ${data.alliance === 'RED' ? 'Red' : 'Blue'}: every branch, simulated`,
+    o.push(text(OX, 26, data.title || `Lets Solo ${data.alliance === 'RED' ? 'Red' : 'Blue'}: every branch, simulated`,
       'font-size="20" font-weight="bold"'));
-    o.push(text(OX, 46, 'Pedro on the simulated robot (SoloAutoSimTest), its drives matched to the regionals logs.'
-      + ' Black bar: intake, white dot: shooter', 'font-size="12" fill="#666"'));
+    o.push(text(OX, 46, data.subtitle || 'Pedro on the simulated robot (SoloAutoSimTest), its drives matched to the'
+      + ' regionals logs. Black bar: intake, white dot: shooter', 'font-size="12" fill="#666"'));
     o.push(text(W - 20, 40, `t = ${t.toFixed(1)} s`, 'text-anchor="end" font-size="26" font-weight="bold"'));
     o.push(field(data, img));
     // The partner's preloads, there until the run with no partner has them in
@@ -275,7 +278,7 @@
     if (t <= data.splitS) {
       const p = at(data.runs[0], t);
       o.push(balls(data.runs[0], t, SHARED));
-      o.push(robot(data, p, SHARED, 'every run', DETAIL[data.steps[p.step]]));
+      o.push(robot(data, p, SHARED, 'every run', detail(data, data.steps[p.step])));
     } else {
       data.runs.forEach((run, i) => live[i] && o.push(balls(run, t, RUN_COLORS[i])));
       const drawn = [];
@@ -283,7 +286,7 @@
         if (!live[i]) return;
         const p = at(run, t);
         const near = drawn.filter((q) => Math.hypot(q.x - p.x, q.y - p.y) < 0.45).length;
-        o.push(robot(data, p, RUN_COLORS[i], run.name, DETAIL[data.steps[p.step]], near * 30));
+        o.push(robot(data, p, RUN_COLORS[i], run.name, detail(data, data.steps[p.step]), near * 30));
         drawn.push(p);
       });
     }

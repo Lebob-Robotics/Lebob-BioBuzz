@@ -13,6 +13,11 @@ autos' drives to 0.05 s on average.
     node tools/solo/build.js --gif    # and solo.gif (needs ImageMagick's magick)
     node tools/solo/build.js --mp4    # and solo.mp4, real time (magick and ffmpeg: $FFMPEG or the PATH; ~2 min)
 
+The synergy auto (`auto/SynergyAuto`, Lebot Synergy Red / Blue) likewise, the partner tipping the Hive at 6 s and never:
+
+    WRITE_SYNERGY_TRACE=1 ./gradlew :TeamCode:testDebugUnitTest --offline --tests '*SynergyAutoSimTest'
+    node tools/solo/build.js --name synergy --mp4    # synergy.html and synergy.mp4
+
 The first writes `solo-trace.js`. `build.js` takes the field from AdvantageScope's assets folder, which AdvantageScope
 fills once it has run online (`SOLO_FIELD_DIR` picks another folder holding `image.png` and `config.json`). The
 outputs are generated, so git ignores them.
