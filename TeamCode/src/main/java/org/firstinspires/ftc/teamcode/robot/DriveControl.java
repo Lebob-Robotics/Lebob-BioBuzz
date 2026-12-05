@@ -39,6 +39,9 @@ final class DriveControl {
   double[] driveOverride = null; // Field-frame stick {+x, +y} for a scripted drive; null for the driver's
   private double holdAnchorX = Double.NaN; // Where RB holds the robot; NaN while not holding
   private double holdAnchorY = Double.NaN;
+  private boolean rbHold; // The hold is RB's (or a counted shot's): DriverConstants' RB_HOLD, at full power
+  private boolean brakedForHold; // The drive brake was turned on for RB's hold
+  private boolean brakeBeforeHold; // ...and goes back to this when it ends
   double[] holdPoint = null; // A scripted field spot held while no drive is scripted; null for none
   boolean sticksLocked = false; // The drive and turn sticks do nothing
   double turnOverride = 0; // Turn stick for a scripted turn while the sticks are locked
@@ -85,6 +88,17 @@ final class DriveControl {
     if (holdPoint != null && driveOverride == null) {
       holdAnchorX = holdPoint[0];
       holdAnchorY = holdPoint[1];
+    }
+    rbHold = holdShot && isHolding() && !(holdPoint != null && driveOverride == null);
+    // Braked, so a shove between the hold's corrections doesn't roll the wheels
+    if (rbHold != brakedForHold) {
+      if (rbHold) {
+        brakeBeforeHold = robot.drive.isBrake();
+        robot.drive.setBrake(true);
+      } else {
+        robot.drive.setBrake(brakeBeforeHold);
+      }
+      brakedForHold = rbHold;
     }
   }
 
@@ -184,22 +198,34 @@ final class DriveControl {
   /** Field {x, y} RB holds the robot at; null while not holding. */
   double[] holdAnchor() { return isHolding() ? new double[] {holdAnchorX, holdAnchorY} : null; }
 
-  /** {forward, right} power back to RB's held spot, damped by the speed. Not curved as a stick is. */
+  /** {forward, right} power back to a scripted hold's spot, damped by the speed. Not curved as a stick is. */
   private double[] holdTranslation(FieldPose pose, double minPower) {
+    return holdTranslation(pose, HOLD_DEADBAND_M, minPower, HOLD_GAIN_PER_M, HOLD_DAMPING_S * HOLD_GAIN_PER_M,
+        HOLD_MAX_POWER);
+  }
+
+  /** RB's hold: as {@link #holdTranslation}, as stiff as {@link DriverConstants}' RB_HOLD settings, to full power. */
+  private double[] rbHoldTranslation(FieldPose pose) {
+    return holdTranslation(pose, DriverConstants.RB_HOLD_DEADBAND_M, DriverConstants.RB_HOLD_MIN_POWER,
+        DriverConstants.RB_HOLD_POWER_PER_M, DriverConstants.RB_HOLD_DAMPING_PER_MPS, DriverConstants.RB_HOLD_MAX_POWER);
+  }
+
+  private double[] holdTranslation(FieldPose pose, double deadbandM, double minPower, double powerPerM,
+      double dampingPerMps, double maxPower) {
     double ex = holdAnchorX - pose.xM;
     double ey = holdAnchorY - pose.yM;
     double away = Math.hypot(ex, ey);
-    double vx = -HOLD_DAMPING_S * HOLD_GAIN_PER_M * robot.lastVelocity[0];
-    double vy = -HOLD_DAMPING_S * HOLD_GAIN_PER_M * robot.lastVelocity[1];
-    if (away > HOLD_DEADBAND_M) {
-      double power = Math.min(HOLD_MAX_POWER, minPower + HOLD_GAIN_PER_M * (away - HOLD_DEADBAND_M));
+    double vx = -dampingPerMps * robot.lastVelocity[0];
+    double vy = -dampingPerMps * robot.lastVelocity[1];
+    if (away > deadbandM) {
+      double power = Math.min(maxPower, minPower + powerPerM * (away - deadbandM));
       vx += ex / away * power;
       vy += ey / away * power;
     }
     double magnitude = Math.hypot(vx, vy);
-    if (magnitude > HOLD_MAX_POWER) {
-      vx *= HOLD_MAX_POWER / magnitude;
-      vy *= HOLD_MAX_POWER / magnitude;
+    if (magnitude > maxPower) {
+      vx *= maxPower / magnitude;
+      vy *= maxPower / magnitude;
     }
     Logger.recordOutput("Drive/PositionHold/ErrorM", away);
     double f = robot.driverForwardHeadingRad();
@@ -236,6 +262,7 @@ final class DriveControl {
     double maxPower = aiming ? DriverConstants.AIM_DRIVE_MAX_POWER : 1.0;
     double[] translation = !isHolding() ? stickTranslation(maxPower)
         : holdPoint != null && driveOverride == null ? holdPointTranslation(pose)
+        : rbHold ? rbHoldTranslation(pose)
         : holdTranslation(pose, HOLD_MIN_POWER);
     if (aiming && aim != null && !isHolding() && driveOverride == null && !robot.tuningMode) {
       translation = limitToShot(translation, aim, pose);

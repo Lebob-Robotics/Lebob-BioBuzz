@@ -65,6 +65,10 @@ public class GobildaMotor {
     }
   }
 
+  public boolean isBrake() {
+    return brake;
+  }
+
   /** Capped to MAX_OUTPUT either way. Skips the hardware write if unchanged. */
   public void setPower(double power) {
     resumeIfCut();

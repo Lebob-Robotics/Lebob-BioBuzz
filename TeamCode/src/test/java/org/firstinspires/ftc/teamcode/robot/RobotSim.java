@@ -82,6 +82,8 @@ final class RobotSim {
 
   /** Where the robot really is, {x, y, heading} on the field; null keeps the cameras blind. Odometry drifts from it. */
   double[] truth;
+  /** Another robot shoving ours, {x, y} on the field in our drive's power (1 pushes as hard as our wheels); null for none. */
+  double[] push;
   Cell redUp = Cell.AUDIENCE;
   Cell blueUp = Cell.SCORING;
   private double[] truthAtFrame;
@@ -358,6 +360,12 @@ final class RobotSim {
     double forward = (fl + fr + bl + br) / 4;
     double right = (fl - fr - bl + br) / 4;
     double clockwise = (fl - fr + bl - br) / 4;
+    if (push != null) {
+      double hc = Math.cos(pinpoint.h);
+      double hs = Math.sin(pinpoint.h);
+      forward += push[0] * hc + push[1] * hs;
+      right += push[0] * hs - push[1] * hc;
+    }
     double lag = DT_S / 0.15;
     vForward += (forward * 1.8 - vForward) * lag;
     vRight += (right * 1.5 - vRight) * lag;

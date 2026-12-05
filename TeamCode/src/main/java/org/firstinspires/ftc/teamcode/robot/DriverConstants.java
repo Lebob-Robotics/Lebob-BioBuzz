@@ -71,6 +71,15 @@ public final class DriverConstants {
   // where the robot stood at the end of the 1 Dec 07:51 run, with the backward table's speed and angle for it
   public static double WALL_SHOT_RPM = 3220;
   public static double WALL_SHOT_HOOD_DEG = 98.4;
+  // RB's hold (and a counted shot's): pushed off the spot RB was pressed on, it drives back with RB_HOLD_MIN_POWER
+  // as soon as it is past RB_HOLD_DEADBAND_M, RB_HOLD_POWER_PER_M more per metre, full power from about 11 cm, less
+  // RB_HOLD_DAMPING_PER_MPS per m/s of its own speed so it doesn't run through the spot. The drive brakes while it
+  // holds. At 0.4 power at most (5 Dec) a defender pushed it off the spot
+  public static double RB_HOLD_DEADBAND_M = 0.01;
+  public static double RB_HOLD_MIN_POWER = 0.15;
+  public static double RB_HOLD_POWER_PER_M = 8.0;
+  public static double RB_HOLD_DAMPING_PER_MPS = 0.8;
+  public static double RB_HOLD_MAX_POWER = 1.0;
   // The touchpad's counted shot (CountedShot): one ball per click, at most this many waiting at once
   public static int COUNTED_SHOT_MAX_BALLS = 4;
   // It gives up this long after the last click or ball out: the robot is empty, or there is no shot from here

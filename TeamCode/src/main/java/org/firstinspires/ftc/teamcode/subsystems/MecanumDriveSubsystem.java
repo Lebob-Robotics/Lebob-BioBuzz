@@ -466,6 +466,11 @@ public class MecanumDriveSubsystem extends SubsystemBase {
     backRight.setBrake(on);
   }
 
+  /** The wheels brake at zero power. */
+  public boolean isBrake() {
+    return frontLeft.isBrake();
+  }
+
   /** Cuts power to all four wheels. */
   public void stop() {
     lockedLastCall = false;
