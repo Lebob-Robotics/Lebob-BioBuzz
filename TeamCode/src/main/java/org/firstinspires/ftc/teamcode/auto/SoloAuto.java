@@ -38,8 +38,24 @@ public abstract class SoloAuto extends BaseAuto<SoloSequence.Step, SoloSequence>
   public static double ALONG_ON_AXIS_BY = 0.10;
   public static double ALONG_TURN_FROM = 0.80;
   public static double ALONG_END_BY = 0.90;
+  /**
+   * The Move auto drives into the near and far volleys' spots on a run-in this long, straight along the line to the
+   * Cell, facing it, slow and steady, and shoots from its start: SOTM Tuning's straight passes at 0.2-0.4 m/s scored
+   * 82% of 244 balls, against 59-60% faster. A stopped volley waited 0.75-1.1 s after the stop for its first ball
+   * (3 Dec), the hood and aim settling after the fast drive.
+   */
+  public static double RUN_IN_M = 0.35;
+  /** Pedro's powers on the run-in: about 0.3 m/s along the robot's forward axis (1.5 m/s at full power). */
+  public static double RUN_IN_SCALE = 0.2;
+  /** The run-in takes over this close to its start, before Pedro brakes there. */
+  public static double RUN_IN_SWITCH_M = 0.15;
 
   private final boolean partnerBalls;
+  private final boolean moving;
+  /** On the way to a run-in's start (Pedro), else null. */
+  private Pose runInStart;
+  private Pose runInEnd;
+  private boolean onRunIn;
   private TipPredictor tips;
   private Cell checkUpAtStart;
   private int checkFramesAtStart;
@@ -52,8 +68,17 @@ public abstract class SoloAuto extends BaseAuto<SoloSequence.Step, SoloSequence>
 
   /** @param partnerBalls no partner: its preloads are taken from the loading zone ({@link SoloSequence}) */
   protected SoloAuto(Alliance alliance, boolean partnerBalls) {
+    this(alliance, partnerBalls, false);
+  }
+
+  /**
+   * @param moving the near and far volleys shot from a slow run-in to their spots ({@link #RUN_IN_M}), every volley
+   *               left {@link SoloSequence#MOVE_EMPTY_AFTER_BALL_S} after its last ball
+   */
+  protected SoloAuto(Alliance alliance, boolean partnerBalls, boolean moving) {
     super(alliance);
     this.partnerBalls = partnerBalls;
+    this.moving = moving;
   }
 
   @Override
@@ -65,7 +90,7 @@ public abstract class SoloAuto extends BaseAuto<SoloSequence.Step, SoloSequence>
   protected SoloSequence newPlan() {
     tips = new TipPredictor(robot.getUpCell());
     sinksSeen = robot.getUpCellSinks();
-    return new SoloSequence(0, partnerBalls);
+    return new SoloSequence(0, partnerBalls, moving);
   }
 
   @Override
@@ -79,7 +104,8 @@ public abstract class SoloAuto extends BaseAuto<SoloSequence.Step, SoloSequence>
   @Override
   protected String status(double t) {
     Boolean tipped = plan.tipped();
-    return String.format(Locale.US, "SOLO%s %s  %.1f s  %d shot  aim %s  %s", partnerBalls ? " NO PARTNER" : "",
+    return String.format(Locale.US, "SOLO%s%s %s  %.1f s  %d shot  aim %s  %s", partnerBalls ? " NO PARTNER" : "",
+        moving ? " MOVE" : "",
         plan.step(), t, plan.ballsShot(),
         aimCell(), tipped == null ? "" : tipped ? "TIPPED" : "NOT TIPPED");
   }
@@ -155,6 +181,9 @@ public abstract class SoloAuto extends BaseAuto<SoloSequence.Step, SoloSequence>
         && robotSpeedMps <= ScoringAuto.WALL_STOPPED_MPS) {
       return true;
     }
+    if (onRunIn || runInStart != null) {
+      return onRunIn; // The volley starts with the run-in; the fire gate waits for a steady, aimed shot
+    }
     if (!facingStep) {
       return !follower.following();
     }
@@ -188,6 +217,8 @@ public abstract class SoloAuto extends BaseAuto<SoloSequence.Step, SoloSequence>
 
   @Override
   protected void startStep(SoloSequence.Step step) {
+    runInStart = null;
+    onRunIn = false;
     FieldPose now = pose();
     Pose here = new Pose(now.xM / Units.M_PER_IN, now.yM / Units.M_PER_IN, now.headingRad);
     boolean slow = step == SoloSequence.Step.SWEEP_GARDEN || step == SoloSequence.Step.INTAKE_WALL_FLOWER
@@ -197,7 +228,7 @@ public abstract class SoloAuto extends BaseAuto<SoloSequence.Step, SoloSequence>
     drivetrain.setStrafeBias(onWall ? ScoringAuto.WALL_PUSH : 0.0);
     drivetrain.setForwardBias(0.0);
     lockHeading(lockedHeading(step));
-    Pose park = poseOf(SoloSequence.parkSpot(alliance));
+    Pose park = poseOf(plan.parkedSpot(alliance));
     switch (step) {
       case SHOOT_PRELOAD: // Off the wall during the spin-up, turning to the near Cell on the way
         line(here, poseOf(SoloSequence.preloadSpot(alliance)), true);
@@ -217,13 +248,13 @@ public abstract class SoloAuto extends BaseAuto<SoloSequence.Step, SoloSequence>
         line(here, AutoField.pedroShotSpot(alliance, SoloSequence.nearCell(alliance)), true);
         break;
       case SHOOT_NEAR:
-        lineTo(here, AutoField.pedroShotSpot(alliance, SoloSequence.nearCell(alliance)));
+        toVolley(here, AutoField.pedroShotSpot(alliance, SoloSequence.nearCell(alliance)));
         break;
-      case DRIVE_TO_PARK:
+      case DRIVE_TO_PARK: // Intake on, to the park turned to the Cell it shoots there
         toPark(here, now, park);
         break;
       case SHOOT_FAR:
-        lineTo(here, AutoField.pedroShotSpot(alliance, SoloSequence.parkCell(alliance)));
+        toVolley(here, AutoField.pedroShotSpot(alliance, SoloSequence.parkCell(alliance)));
         break;
       case DRIVE_TO_WALL_FLOWER:
         lineTo(here, pedro(AutoField.WALL_FLOWER, alliance));
@@ -255,20 +286,80 @@ public abstract class SoloAuto extends BaseAuto<SoloSequence.Step, SoloSequence>
       case TAKE_PARTNER_BALLS: // Straight into the wall through them, wiggling as in a Flower
         line(here, pedro(AutoField.partnerBallsEnd(), alliance), false);
         break;
-      case SHOOT_PARK: // Back off the wall to the park, turning to the Cell
-        lineTo(here, poseOf(plan.parkedSpot(alliance)));
+      case SHOOT_PARK: // At the park already, or back off the wall from the partner's preloads, turning to the Cell
+        lineTo(here, park);
         break;
-      case PARKED: // Held off our wall: square to it, or where the park volley was shot. Pushed off, it drives back
+      case PARKED: // Held where the park volley was shot. Pushed off, it drives back
         follower.hold(poseOf(plan.parkedSpot(alliance)));
         holdPark(plan.parkedSpot(alliance));
         break;
     }
   }
 
+  /**
+   * To a volley's spot: straight, or for the Move auto to its run-in's start first, unless the drive there would
+   * cross our wall's Flower (from the Garden's corner to the far Cell's spot): then straight, shot stopped.
+   */
+  private void toVolley(Pose here, Pose spot) {
+    double[] start = runInStart(new double[] {spot.x() * Units.M_PER_IN, spot.y() * Units.M_PER_IN, spot.heading()});
+    double[] from = {here.x() * Units.M_PER_IN, here.y() * Units.M_PER_IN, here.heading()};
+    if (!moving || SoloSequence.crossesWallFlower(AutoField.forAlliance(from, alliance),
+        AutoField.forAlliance(start, alliance))) {
+      lineTo(here, spot);
+      return;
+    }
+    runInEnd = spot;
+    Pose startPose = poseOf(start);
+    if (here.distance(startPose) * Units.M_PER_IN <= RUN_IN_SWITCH_M
+        || here.distance(spot) * Units.M_PER_IN <= RUN_IN_M) {
+      startRunIn(here);
+      return;
+    }
+    runInStart = startPose;
+    lineTo(here, startPose);
+  }
+
+  /**
+   * Where a run-in to this spot (field {x, y, heading}, its front away from the Cell) starts: RUN_IN_M further out
+   * along the line to the Cell, so it drives straight toward the Cell. From nearer in it would start 0.57 m from the
+   * aim point, beside the Hive, and run from it.
+   */
+  static double[] runInStart(double[] spot) {
+    return new double[] {spot[0] + RUN_IN_M * Math.cos(spot[2]), spot[1] + RUN_IN_M * Math.sin(spot[2]), spot[2]};
+  }
+
+  @Override
+  protected void updateDrive() {
+    if (onRunIn && !follower.following()) {
+      drivetrain.setScale(1.0); // Stopped on the spot: held at full strength for the rest of the volley
+      return;
+    }
+    if (runInStart == null) {
+      return;
+    }
+    FieldPose now = pose();
+    Pose here = new Pose(now.xM / Units.M_PER_IN, now.yM / Units.M_PER_IN, now.headingRad);
+    if (here.distance(runInStart) * Units.M_PER_IN <= RUN_IN_SWITCH_M || !follower.following()) {
+      runInStart = null;
+      startRunIn(here);
+    }
+  }
+
+  private void startRunIn(Pose here) {
+    onRunIn = true;
+    drivetrain.setScale(RUN_IN_SCALE);
+    if (here.distance(runInEnd) < MIN_PATH_IN) {
+      follower.hold(runInEnd);
+    } else {
+      follower.follow(Paths.line(here, runInEnd).constant(runInEnd.heading()));
+    }
+  }
+
   /** To the park: straight, or bent over our wall's Flower where straight crosses it. */
   private void toPark(Pose here, FieldPose now, Pose park) {
     double[] control = SoloSequence.parkControl(
-        AutoField.forAlliance(new double[] {now.xM, now.yM, now.headingRad}, alliance));
+        AutoField.forAlliance(new double[] {now.xM, now.yM, now.headingRad}, alliance),
+        AutoField.forAlliance(plan.parkedSpot(alliance), alliance));
     if (control != null && here.distance(park) >= MIN_PATH_IN) {
       follower.follow(turning(Paths.curve(here, pedro(control, alliance), park), here, park));
     } else {

@@ -82,12 +82,13 @@ public final class AutoSequence implements AutoPlan<AutoSequence.Step> {
   /** In the Flower, once the drive in is done, this long for the last balls to come in. */
   public static double FLOWER_DWELL_S = 1.0;
   /**
-   * In a Flower, once driven in, the robot wiggles, turning this far either side of facing it, for the intake to
-   * take every ball. Guesses: tune on the field.
+   * In a Flower, once driven in, the robot wiggles once, left, right, left, turning this far either side of facing
+   * it, then waits facing it for the rest of the dwell while the last balls come in. Guesses: tune on the field.
    */
   public static double WIGGLE_RAD = Math.toRadians(7);
-  /** One wiggle, left and right and back: two in the dwell. */
+  /** One swing left and right and back; the wiggle is one and a half of these (left, right, left). */
   public static double WIGGLE_PERIOD_S = 0.5;
+  private static final double WIGGLE_PERIODS = 1.5;
   /**
    * Taking the Garden and the Flowers, the indexer agitates: it loads AGITATE_RUN_S, stops AGITATE_STOP_S, and over,
    * so balls jammed in the intake's mouth settle in. Guesses: tune on the field. 0 stop is off.
@@ -369,10 +370,18 @@ public final class AutoSequence implements AutoPlan<AutoSequence.Step> {
 
   /**
    * The wiggle in a Flower, this long after the drive in was done: {heading offset from facing it, its rate}, radians and rad/s,
-   * CCW positive. Starts at 0 turning left, so the heading doesn't jump.
+   * CCW positive. Starts at 0 turning left, so the heading doesn't jump; after one wiggle it holds facing the Flower.
    */
   public static double[] flowerWiggle(double inStepS) {
+    if (inStepS >= wiggleS()) {
+      return new double[] {0, 0};
+    }
     double w = 2 * Math.PI / WIGGLE_PERIOD_S;
     return new double[] {WIGGLE_RAD * Math.sin(w * inStepS), WIGGLE_RAD * w * Math.cos(w * inStepS)};
+  }
+
+  /** How long the one wiggle in a Flower takes. */
+  public static double wiggleS() {
+    return WIGGLE_PERIODS * WIGGLE_PERIOD_S;
   }
 }

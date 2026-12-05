@@ -173,9 +173,21 @@ public final class AutoField {
     return new double[] {PARTNER_BALLS_IN[0], -AT_WALL_M - PARTNER_PUSH_M, PARTNER_BALLS_IN[2]};
   }
 
+  /**
+   * {@link #EDGE_PARK} at the loading zone's other end, the audience one: for a partner parking at the rear end.
+   * Reaching {@link #PARK_IN_ZONE_M} over the zone's line there, the same gap to our wall, square to it.
+   */
+  public static final double[] EDGE_PARK_AUDIENCE = {LOADING_ZONE[1] - PARK_IN_ZONE_M + ROBOT_HALF_M,
+      EDGE_PARK[1], -Math.PI / 2};
+
   /** {@link #EDGE_PARK} for the alliance. */
   public static double[] edgePark(Alliance alliance) {
     return forAlliance(EDGE_PARK, alliance);
+  }
+
+  /** {@link #EDGE_PARK_AUDIENCE} for the alliance. */
+  public static double[] edgeParkAudience(Alliance alliance) {
+    return forAlliance(EDGE_PARK_AUDIENCE, alliance);
   }
 
   private AutoField() {}

@@ -10,6 +10,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.field.Alliance;
 import org.firstinspires.ftc.teamcode.field.Cell;
 import org.firstinspires.ftc.teamcode.field.FieldPose;
+import org.firstinspires.ftc.teamcode.opmodes.CompCameras;
 import org.firstinspires.ftc.teamcode.opmodes.LebotOpMode;
 import org.firstinspires.ftc.teamcode.opmodes.Main;
 import org.firstinspires.ftc.teamcode.pedro.CapturedDrivetrain;
@@ -96,12 +97,21 @@ public abstract class BaseAuto<S extends Enum<S>, P extends AutoPlan<S>> extends
     return false;
   }
 
+  /** The Comp autos run the cameras at {@link CompCameras}' setting. */
+  protected boolean compCameras() {
+    return false;
+  }
+
   /** First in each loop, before the aim. */
   protected void onLoopStart(double t) {
   }
 
   /** A ball left the shooter this loop. */
   protected void onBallLeft(double t) {
+  }
+
+  /** Each loop before the step's arrival is checked: a drive in parts goes on to its next one. */
+  protected void updateDrive() {
   }
 
   /** The heading the wiggle turns to this loop. */
@@ -121,6 +131,9 @@ public abstract class BaseAuto<S extends Enum<S>, P extends AutoPlan<S>> extends
 
   @Override
   protected void onPsiKitInit() {
+    if (compCameras()) {
+      CompCameras.apply();
+    }
     if (!Main.PANELS_ENABLED) {
       Panels.INSTANCE.disable();
     }
@@ -225,6 +238,7 @@ public abstract class BaseAuto<S extends Enum<S>, P extends AutoPlan<S>> extends
     if (ballLeft) {
       onBallLeft(t);
     }
+    updateDrive();
     plan.update(t, stepArrived(), ballLeft, robot.isFeederEmpty(), robot.isStackFull());
     if (plan.takeNewStep()) {
       stepStartS = t;
@@ -318,8 +332,14 @@ public abstract class BaseAuto<S extends Enum<S>, P extends AutoPlan<S>> extends
 
   @Override
   protected void onPsiKitStop() {
-    if (robot != null) {
-      robot.stop();
+    try {
+      if (robot != null) {
+        robot.stop();
+      }
+    } finally {
+      if (compCameras()) {
+        CompCameras.restore();
+      }
     }
   }
 }

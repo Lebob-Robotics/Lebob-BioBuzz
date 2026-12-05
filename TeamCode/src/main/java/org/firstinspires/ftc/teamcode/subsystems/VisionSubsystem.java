@@ -64,7 +64,10 @@ public class VisionSubsystem extends SubsystemBase {
    *
    * <p>Pymble, 3 Dec afternoon: 4 ms / gain 60. The cameras look up at tags in shadow against a lit ceiling, so the
    * frame clips (about 40% here) while the tags are dim: tag white was only about 110 of 255 at 3 ms / gain 40.
-   * Margins were 8-23 at 1 ms / gain 20, 19-42 at 2 ms / gain 20, 25-35 at 3 ms / gain 40 and 46-67 here.
+   * Margins were 8-23 at 1 ms / gain 20, 19-42 at 2 ms / gain 20, 25-35 at 3 ms / gain 40 and 46-67 at 4 ms / gain 60.
+   *
+   * <p>5 Dec: 3 ms / gain 50 cut the clipping (frame mean 170-190 to 120-155) but the clipping was background:
+   * tag margins at 40-80 in fell from 141-152 (left) and 118-127 (right) at 4 ms / gain 60 to 78-135 and 55-104.
    */
   public static int COMP_EXPOSURE_MS = 4;
   public static int COMP_GAIN = 60;

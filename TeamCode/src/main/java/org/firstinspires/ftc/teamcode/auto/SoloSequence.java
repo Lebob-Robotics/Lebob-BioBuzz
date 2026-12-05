@@ -28,8 +28,9 @@ import org.firstinspires.ftc.teamcode.field.Cell;
  *       back, shoot the other Cell again, to tip it, then park.
  * </ol>
  *
- * <p>It parks at {@link AutoField#EDGE_PARK}, beside the loading zone and just over its line, leaving the zone to a
- * partner. Parked, it shoots nothing: square to our wall it does not face a Cell.
+ * <p>It parks at Volley Tuning's PARK spot in the loading zone's middle ({@link AutoField#parkSpot}), turned to the
+ * Cell that is up, the intake running on the way for any ball it passes, and shoots what it holds from there without
+ * moving on. At {@link AutoField#EDGE_PARK}, beside the zone, it was only 9 cm along and 5-12 cm out into it (2-4 Dec).
  *
  * <p>With no partner ({@link #SoloSequence(double, boolean)}), the not-tipped route ends instead by taking the
  * partner's 4 preloads, put at the loading zone's middle against our wall, intake first into the wall through them,
@@ -62,7 +63,7 @@ public final class SoloSequence implements AutoPlan<SoloSequence.Step> {
     DRIVE_TO_PARK(false), PARKED(false),
     /** No partner: square to our wall above its preloads, then intake first into the wall through them. */
     DRIVE_TO_PARTNER_BALLS(false), TAKE_PARTNER_BALLS(false),
-    /** No partner: at Volley Tuning's PARK spot ({@link AutoField#parkSpot}), into the Cell that is up. */
+    /** At Volley Tuning's PARK spot ({@link AutoField#parkSpot}), where it parks, into the Cell that is up. */
     SHOOT_PARK(true);
 
     /** A volley is shot here, once the robot has stopped at the step's spot. */
@@ -86,6 +87,11 @@ public final class SoloSequence implements AutoPlan<SoloSequence.Step> {
   public static double PARK_FROM_NEAR_BY_S = 25.7;
   /** No Flower is started after this: its drive, the arm and the dwell would not leave time for a volley. */
   public static double LATEST_FLOWER_S = 21.0;
+  /**
+   * The Move auto's volleys end once the feeder has found no ball this long after one went, not EMPTY_S. In the Solo
+   * Autos' real volleys from 29 Nov to 3 Dec the longest gap from one ball to the next was 0.95 s.
+   */
+  public static double MOVE_EMPTY_AFTER_BALL_S = 1.2;
   /**
    * The partner's preloads are not started after this. Started by it, the robot is at the park by about 27.3 s
    * (SoloAutoSimTest); started at 23.5 s, as usual, the last of them leaves at 28.0 s.
@@ -137,6 +143,14 @@ public final class SoloSequence implements AutoPlan<SoloSequence.Step> {
     this.partnerBalls = partnerBalls;
   }
 
+  /** @param quickLeave each volley ends MOVE_EMPTY_AFTER_BALL_S after its last ball, not EMPTY_S */
+  public SoloSequence(double startS, boolean partnerBalls, boolean quickLeave) {
+    this(startS, partnerBalls);
+    if (quickLeave) {
+      tracker.setEmptyAfterBallS(MOVE_EMPTY_AFTER_BALL_S);
+    }
+  }
+
   /** The Cell beside our Garden, up at the start: red AUDIENCE, blue SCORING. */
   public static Cell nearCell(Alliance alliance) {
     double startX = AutoField.forAlliance(START, alliance)[0];
@@ -162,17 +176,17 @@ public final class SoloSequence implements AutoPlan<SoloSequence.Step> {
     return AutoField.shotSpot(alliance, nearCell(alliance));
   }
 
-  /** Where it parks, for the alliance: {@link AutoField#EDGE_PARK}. */
-  public static double[] parkSpot(Alliance alliance) {
-    return AutoField.edgePark(alliance);
+  /** Where it parks, for the alliance, turned to this Cell to shoot: Volley Tuning's PARK spot. */
+  public static double[] parkSpot(Alliance alliance, Cell cell) {
+    return AutoField.parkSpot(alliance, cell);
   }
 
   /**
-   * The bend for the drive to the park from here (red coordinates), or null for a straight one: bent over our wall's
-   * Flower only where the straight drive would cross its keep-out.
+   * The bend for the drive to the park from here to there (red coordinates), or null for a straight one: bent over
+   * our wall's Flower only where the straight drive would cross its keep-out.
    */
-  public static double[] parkControl(double[] redFrom) {
-    return crossesWallFlower(redFrom, parkSpot(Alliance.RED)) ? PARK_ENTRY_CONTROL : null;
+  public static double[] parkControl(double[] redFrom, double[] redTo) {
+    return crossesWallFlower(redFrom, redTo) ? PARK_ENTRY_CONTROL : null;
   }
 
   /** Full-power speeds driving along the robot (forward or back) and across it, from the regionals logs. */
@@ -244,10 +258,15 @@ public final class SoloSequence implements AutoPlan<SoloSequence.Step> {
       case SHOOT_PRELOAD:
       case SHOOT_NEAR:
       case SHOOT_FAR:
-      case SHOOT_PARK:
         if (tracker.volleyEnded(nowS)) {
           lastVolleyEmptied = tracker.volleyDone(nowS);
           next(nowS);
+        }
+        break;
+      case SHOOT_PARK: // Parked where it shot: it stays
+        if (tracker.volleyEnded(nowS)) {
+          lastVolleyEmptied = tracker.volleyDone(nowS);
+          enter(Step.PARKED, nowS);
         }
         break;
       case FACE_GARDEN: // pathDone here: clear of the wall and facing along the Pollen line
@@ -301,9 +320,9 @@ public final class SoloSequence implements AutoPlan<SoloSequence.Step> {
           }
         }
         break;
-      case DRIVE_TO_PARK:
+      case DRIVE_TO_PARK: // At the park, turned to the Cell: it shoots from there
         if (pathDone) {
-          enter(Step.PARKED, nowS);
+          enter(Step.SHOOT_PARK, nowS);
         }
         break;
       case DRIVE_TO_PARTNER_BALLS:
@@ -351,6 +370,7 @@ public final class SoloSequence implements AutoPlan<SoloSequence.Step> {
       route.addAll(Arrays.asList(Step.DRIVE_TO_PARTNER_BALLS, Step.TAKE_PARTNER_BALLS, Step.SHOOT_PARK));
     } else {
       route.add(Step.DRIVE_TO_PARK);
+      route.add(Step.SHOOT_PARK);
     }
     route.add(Step.PARKED);
     next(nowS);
@@ -367,6 +387,7 @@ public final class SoloSequence implements AutoPlan<SoloSequence.Step> {
       route.subList(at + 1, route.size()).clear();
       route.add(Step.SHOOT_FAR);
       route.add(Step.DRIVE_TO_PARK);
+      route.add(Step.SHOOT_PARK);
       route.add(Step.PARKED);
     }
     next(nowS);
@@ -441,7 +462,7 @@ public final class SoloSequence implements AutoPlan<SoloSequence.Step> {
   }
 
   private void enter(Step following, double nowS) {
-    if (following == Step.SHOOT_PARK) {
+    if (following == Step.DRIVE_TO_PARK || following == Step.SHOOT_PARK) {
       parkVolleyNear = !nearDown();
     }
     parking |= following == Step.DRIVE_TO_PARK || following == Step.PARKED || following == Step.SHOOT_PARK;
@@ -467,7 +488,8 @@ public final class SoloSequence implements AutoPlan<SoloSequence.Step> {
 
   /**
    * The intake runs taking the Garden and the Flowers, through each volley after a pickup and the check's drive
-   * (the Garden's balls sat in the intake's mouth with it off), and once stopped for the preloads.
+   * (the Garden's balls sat in the intake's mouth with it off), on the drive to park for any ball on the way, and once
+   * stopped for the preloads.
    */
   @Override
   public boolean intake() {
@@ -477,7 +499,6 @@ public final class SoloSequence implements AutoPlan<SoloSequence.Step> {
       case DRIVE_TO_WALL_FLOWER:
       case DRIVE_TO_REAR_FLOWER:
       case DRIVE_TO_PARTNER_BALLS:
-      case DRIVE_TO_PARK:
       case PARKED:
         return false;
       default:
@@ -556,15 +577,15 @@ public final class SoloSequence implements AutoPlan<SoloSequence.Step> {
     return farTipFromTags;
   }
 
-  /** The park volley's Cell, the one up: decided on leaving the partner's preloads, the likely one before. */
+  /** The park volley's Cell, the one up: decided setting off to the park and again there, the likely one before. */
   public Cell parkVolleyCell(Alliance alliance) {
     boolean near = parkVolleyNear != null ? parkVolleyNear : !nearDown();
     return near ? nearCell(alliance) : parkCell(alliance);
   }
 
-  /** Where it ends, for the alliance: {@link #parkSpot}, or after a park volley the spot it was shot from. */
+  /** Where it parks and shoots from, for the alliance: {@link #parkSpot} turned to {@link #parkVolleyCell}. */
   public double[] parkedSpot(Alliance alliance) {
-    return parkVolleyNear == null ? parkSpot(alliance) : AutoField.parkSpot(alliance, parkVolleyCell(alliance));
+    return parkSpot(alliance, parkVolleyCell(alliance));
   }
 
   /**
@@ -574,6 +595,9 @@ public final class SoloSequence implements AutoPlan<SoloSequence.Step> {
   public Step nextVolley() {
     if (step == Step.SHOOT_PRELOAD || step == Step.SHOOT_PARK) {
       return step;
+    }
+    if (step == Step.DRIVE_TO_PARK) {
+      return Step.SHOOT_PARK;
     }
     if (tipped == null) {
       boolean likely = tagsSayTipped != null ? tagsSayTipped : predictedTipped;

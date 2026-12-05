@@ -72,7 +72,7 @@ public class SoloSequenceTest {
         Step.DRIVE_TO_WALL_FLOWER, Step.LOWER_ARM_WALL, Step.INTAKE_WALL_FLOWER, Step.BACK_FROM_WALL_FLOWER,
         Step.SHOOT_FAR,
         Step.DRIVE_TO_REAR_FLOWER, Step.LOWER_ARM_REAR, Step.INTAKE_REAR_FLOWER, Step.BACK_FROM_REAR_FLOWER,
-        Step.SHOOT_FAR, Step.DRIVE_TO_PARK, Step.PARKED), seen);
+        Step.SHOOT_FAR, Step.DRIVE_TO_PARK, Step.SHOOT_PARK, Step.PARKED), seen);
   }
 
   @Test
@@ -91,7 +91,7 @@ public class SoloSequenceTest {
         Step.DRIVE_TO_REAR_FLOWER, Step.LOWER_ARM_REAR, Step.INTAKE_REAR_FLOWER, Step.BACK_FROM_REAR_FLOWER,
         Step.SHOOT_FAR,
         Step.DRIVE_TO_WALL_FLOWER, Step.LOWER_ARM_WALL, Step.INTAKE_WALL_FLOWER, Step.BACK_FROM_WALL_FLOWER,
-        Step.SHOOT_NEAR, Step.DRIVE_TO_PARK, Step.PARKED), seen);
+        Step.SHOOT_NEAR, Step.DRIVE_TO_PARK, Step.SHOOT_PARK, Step.PARKED), seen);
   }
 
   @Test
@@ -107,7 +107,7 @@ public class SoloSequenceTest {
         Step.DRIVE_TO_REAR_FLOWER, Step.LOWER_ARM_REAR, Step.INTAKE_REAR_FLOWER, Step.BACK_FROM_REAR_FLOWER,
         Step.SHOOT_FAR,
         Step.DRIVE_TO_WALL_FLOWER, Step.LOWER_ARM_WALL, Step.INTAKE_WALL_FLOWER, Step.BACK_FROM_WALL_FLOWER,
-        Step.SHOOT_FAR, Step.DRIVE_TO_PARK, Step.PARKED), seen);
+        Step.SHOOT_FAR, Step.DRIVE_TO_PARK, Step.SHOOT_PARK, Step.PARKED), seen);
   }
 
   @Test
@@ -256,6 +256,39 @@ public class SoloSequenceTest {
   }
 
   @Test
+  public void itIntakesOnTheWayToTheParkThenShootsFromWhereItParksAndStays() {
+    seq.tipCheck(false, false);
+    quickTo(Step.DRIVE_TO_PARK);
+    assertTrue("for any ball on the way", seq.intake());
+    assertFalse(seq.shoot(t));
+    assertEquals(Step.SHOOT_PARK, seq.nextVolley());
+    for (Alliance a : Alliance.values()) {
+      Cell up = seq.parkVolleyCell(a);
+      assertArrayEquals("driving to the spot it shoots from", AutoField.parkSpot(a, up), seq.parkedSpot(a), 1e-9);
+    }
+    double[] driving = seq.parkedSpot(Alliance.RED);
+    loop(true, false, false, false);
+    assertEquals(Step.SHOOT_PARK, seq.step());
+    loop(true, false, false, false);
+    assertTrue(seq.shoot(t));
+    assertArrayEquals("no drive on", driving, seq.parkedSpot(Alliance.RED), 1e-9);
+    quickTo(Step.PARKED);
+    assertArrayEquals("parked where it shot", driving, seq.parkedSpot(Alliance.RED), 1e-9);
+  }
+
+  @Test
+  public void theParkIsInTheLoadingZoneTurnedToEitherCell() {
+    double[] zone = AutoField.LOADING_ZONE;
+    for (Cell c : Cell.values()) {
+      double[] p = SoloSequence.parkSpot(Alliance.RED, c);
+      assertTrue(c + ": over the zone's middle", p[0] > zone[0] && p[0] < zone[1]);
+      double reach = AutoField.ROBOT_HALF_M * (Math.abs(Math.sin(p[2])) + Math.abs(Math.cos(p[2])));
+      assertTrue(c + ": into the zone", p[1] - reach < zone[3] - 0.10);
+      assertTrue(c + ": off our wall", p[1] - reach > -AutoField.FIELD_HALF_M + 0.05);
+    }
+  }
+
+  @Test
   public void parkedItShootsNothingWithTheIntakeOff() {
     seq.tipCheck(false, false);
     quickTo(Step.PARKED);
@@ -352,9 +385,10 @@ public class SoloSequenceTest {
     seq.tipCheck(false, true); // The far Cell tipped back
     quickTo(Step.PARKED);
     assertFalse(seen.contains(Step.DRIVE_TO_PARTNER_BALLS));
-    assertEquals(Arrays.asList(Step.SHOOT_NEAR, Step.DRIVE_TO_PARK, Step.PARKED),
-        seen.subList(seen.size() - 3, seen.size()));
-    assertArrayEquals(SoloSequence.parkSpot(Alliance.BLUE), seq.parkedSpot(Alliance.BLUE), 1e-9);
+    assertEquals(Arrays.asList(Step.SHOOT_NEAR, Step.DRIVE_TO_PARK, Step.SHOOT_PARK, Step.PARKED),
+        seen.subList(seen.size() - 4, seen.size()));
+    assertArrayEquals(AutoField.parkSpot(Alliance.BLUE, seq.parkVolleyCell(Alliance.BLUE)),
+        seq.parkedSpot(Alliance.BLUE), 1e-9);
   }
 
   @Test
@@ -381,7 +415,8 @@ public class SoloSequenceTest {
         }
       }
       assertEquals(late ? "late" : "a ball still in", Step.DRIVE_TO_PARK, seq.step());
-      assertArrayEquals(SoloSequence.parkSpot(Alliance.RED), seq.parkedSpot(Alliance.RED), 1e-9);
+      assertArrayEquals(AutoField.parkSpot(Alliance.RED, seq.parkVolleyCell(Alliance.RED)),
+          seq.parkedSpot(Alliance.RED), 1e-9);
     }
   }
 
@@ -428,7 +463,7 @@ public class SoloSequenceTest {
       double[] far = AutoField.autoAimPoint(a, SoloSequence.parkCell(a));
       assertTrue(a + ": near Cell nearer the start",
           Math.hypot(near[0] - start[0], near[1] - start[1]) < Math.hypot(far[0] - start[0], far[1] - start[1]));
-      double[] park = SoloSequence.parkSpot(a);
+      double[] park = SoloSequence.parkSpot(a, SoloSequence.parkCell(a));
       assertTrue(a + ": park Cell nearer the park",
           Math.hypot(far[0] - park[0], far[1] - park[1]) < Math.hypot(near[0] - park[0], near[1] - park[1]));
     }
@@ -464,11 +499,12 @@ public class SoloSequenceTest {
 
   @Test
   public void theDriveToTheParkBendsOnlyWhereStraightWouldCrossOurWallsFlower() {
-    double[] park = SoloSequence.parkSpot(Alliance.RED);
-    assertNull("from the preload spot: straight", SoloSequence.parkControl(SoloSequence.preloadSpot(Alliance.RED)));
+    double[] park = SoloSequence.parkSpot(Alliance.RED, SoloSequence.parkCell(Alliance.RED));
+    assertNull("from the preload spot: straight",
+        SoloSequence.parkControl(SoloSequence.preloadSpot(Alliance.RED), park));
     double[] corner = {1.43, -1.43, 0}; // The Garden's corner, where the tip check decides
     assertTrue(SoloSequence.crossesWallFlower(corner, park));
-    double[] c = SoloSequence.parkControl(corner);
+    double[] c = SoloSequence.parkControl(corner, park);
     assertSame(SoloSequence.PARK_ENTRY_CONTROL, c);
     double[] keepOut = AutoField.WALL_FLOWER_KEEP_OUT;
     for (int i = 0; i <= 200; i++) {

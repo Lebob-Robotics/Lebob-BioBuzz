@@ -6,13 +6,14 @@
 #   tools/deploy.sh           build and push TeamCode; refuses while an OpMode is writing its log
 #   tools/deploy.sh --force   push even while an OpMode runs
 #
-# Overrides: ROBOT_IP, ROBOT_ADB_PORT, ADB. Other arguments go to Gradle.
+# Overrides: ROBOT_IP, ROBOT_ADB_PORT, ADB, and ROBOT_SERIAL for a hub on USB (its adb serial, as `adb devices` lists
+# it; no Wi-Fi needed). Other arguments go to Gradle.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 SECONDS=0
 
 ROBOT_IP="${ROBOT_IP:-192.168.43.1}"
-SERIAL="$ROBOT_IP:${ROBOT_ADB_PORT:-5555}"
+SERIAL="${ROBOT_SERIAL:-$ROBOT_IP:${ROBOT_ADB_PORT:-5555}}"
 force=0
 if [ "${1:-}" = "--force" ]; then force=1; shift; fi
 
@@ -28,13 +29,13 @@ if [ -z "${ADB:-}" ]; then
   if [ -n "$sdk" ] && [ -x "$sdk/platform-tools/adb" ]; then ADB="$sdk/platform-tools/adb"; else ADB=adb; fi
 fi
 
-if ! ping -c1 -W2 "$ROBOT_IP" >/dev/null 2>&1; then
+if [ -z "${ROBOT_SERIAL:-}" ] && ! ping -c1 -W2 "$ROBOT_IP" >/dev/null 2>&1; then
   echo "Can't reach the robot at $ROBOT_IP. Join the 29550-RC Wi-Fi (tools/start_robot.sh does) and try again."
   exit 1
 fi
 
 state="$("$ADB" -s "$SERIAL" get-state 2>/dev/null || true)"
-if [ "$state" != device ]; then
+if [ "$state" != device ] && [ -z "${ROBOT_SERIAL:-}" ]; then
   "$ADB" disconnect "$SERIAL" >/dev/null 2>&1 || true
   case "$(timeout 10 "$ADB" connect "$SERIAL" 2>&1 || true)" in
     *"connected to"*) timeout 5 "$ADB" -s "$SERIAL" wait-for-device >/dev/null 2>&1 || true ;;

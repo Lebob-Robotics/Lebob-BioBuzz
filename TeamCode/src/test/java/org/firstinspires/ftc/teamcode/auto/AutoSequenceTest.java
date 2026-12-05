@@ -202,20 +202,34 @@ public class AutoSequenceTest {
   }
 
   @Test
-  public void inAFlowerItWigglesBothWaysFromFacingIt() {
+  public void inAFlowerItWigglesOnceThenWaitsFacingIt() {
     assertEquals("no jump going in", 0.0, AutoSequence.flowerWiggle(0)[0], 1e-9);
     double left = 0;
     double right = 0;
-    for (double s = 0; s < AutoSequence.FLOWER_DWELL_S; s += 0.005) {
+    assertTrue("turns left first", AutoSequence.flowerWiggle(0)[1] > 0);
+    int swings = 0;
+    double side = 0; // The side of the last swing out past half the wiggle
+    for (double s = 0; s < AutoSequence.wiggleS() - 1e-3; s += 0.005) {
       double[] w = AutoSequence.flowerWiggle(s);
       left = Math.max(left, w[0]);
       right = Math.min(right, w[0]);
       double[] next = AutoSequence.flowerWiggle(s + 1e-4);
       assertEquals("rate at " + s, (next[0] - w[0]) / 1e-4, w[1], 0.01);
+      if (Math.abs(w[0]) > AutoSequence.WIGGLE_RAD / 2 && Math.signum(w[0]) != side) {
+        side = Math.signum(w[0]);
+        swings++;
+      }
     }
+    assertEquals("left, right, left", 3, swings);
     assertEquals(AutoSequence.WIGGLE_RAD, left, 1e-3);
     assertEquals(-AutoSequence.WIGGLE_RAD, right, 1e-3);
-    assertTrue("a whole wiggle while it waits in it", AutoSequence.FLOWER_DWELL_S >= AutoSequence.WIGGLE_PERIOD_S);
+    assertEquals("back to facing it", 0.0, AutoSequence.flowerWiggle(AutoSequence.wiggleS() - 1e-9)[0], 1e-6);
+    for (double s = AutoSequence.wiggleS(); s < AutoSequence.FLOWER_INTAKE_S; s += 0.005) {
+      double[] w = AutoSequence.flowerWiggle(s);
+      assertEquals("waits facing it at " + s, 0.0, w[0], 0.0);
+      assertEquals("still at " + s, 0.0, w[1], 0.0);
+    }
+    assertTrue("the whole wiggle while it waits in it", AutoSequence.FLOWER_DWELL_S >= AutoSequence.wiggleS());
   }
 
   @Test

@@ -12,6 +12,7 @@ final class StepTracker {
   private int ballsThisVolley = 0;
   private int ballsShot = 0;
   private boolean newStep = true;
+  private double emptyAfterBallS = Double.NaN;
 
   StepTracker(double startS) {
     stepStartS = startS;
@@ -73,9 +74,15 @@ final class StepTracker {
     return volleyDone(nowS) || nowS - arrivedAtS >= AutoSequence.VOLLEY_WAIT_S;
   }
 
+  /** Once a ball of the volley has gone, the feeder finding none this long ends it, instead of EMPTY_S. */
+  void setEmptyAfterBallS(double seconds) {
+    emptyAfterBallS = seconds;
+  }
+
   boolean volleyDone(double nowS) {
+    double emptyS = ballsThisVolley > 0 && !Double.isNaN(emptyAfterBallS) ? emptyAfterBallS : AutoSequence.EMPTY_S;
     return ballsThisVolley >= AutoSequence.BALLS_PER_VOLLEY
-        || (!Double.isNaN(emptySinceS) && nowS - emptySinceS >= AutoSequence.EMPTY_S);
+        || (!Double.isNaN(emptySinceS) && nowS - emptySinceS >= emptyS);
   }
 
   /** True once after each change of step, including the first: the moment to start that step's drive. */

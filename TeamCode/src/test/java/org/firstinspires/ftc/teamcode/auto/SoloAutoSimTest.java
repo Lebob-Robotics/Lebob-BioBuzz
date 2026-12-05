@@ -67,10 +67,10 @@ public class SoloAutoSimTest {
     FieldPose at;
     double locked = Double.NaN;
 
-    Probe(Alliance alliance, boolean noPartner) {
-      super(alliance, noPartner);
+    Probe(Alliance alliance, boolean noPartner, boolean moving) {
+      super(alliance, noPartner, moving);
       follower = new Follower(localizer, drivetrain, Constants.algorithm());
-      plan = new SoloSequence(0, noPartner);
+      plan = new SoloSequence(0, noPartner, moving);
     }
 
     @Override
@@ -103,6 +103,9 @@ public class SoloAutoSimTest {
     double decidedS = Double.NaN;
     double recheckedS = Double.NaN;
     double worstAimDeg;
+    /** The fastest a ball left at, and the most of that across the line to the Cell. */
+    double worstBallMps;
+    double worstBallSidewaysMps;
     int shot;
     int picked;
     Boolean tipped;
@@ -113,6 +116,8 @@ public class SoloAutoSimTest {
   private double volleySlowdown = 1;
   /** No partner: its 4 preloads lie at the loading zone's middle against our wall. */
   private boolean noPartner = false;
+  /** The Move auto: volleys from a run-in, left soon after their last ball. */
+  private boolean moving = false;
   /** No partner: the near Cell is down by the tags at its preloads, null for no tags then. */
   private Boolean nearDownAtPartnerBalls = false;
   private double x;
@@ -135,7 +140,7 @@ public class SoloAutoSimTest {
    * @param farTipped tipped, the far Cell has tipped back by the tags at the recheck, null for no tags then
    */
   private Run run(Alliance alliance, Boolean tags, boolean predicted, Boolean farTipped) {
-    Probe auto = new Probe(alliance, noPartner);
+    Probe auto = new Probe(alliance, noPartner, moving);
     double[] start = AutoField.forAlliance(SoloSequence.START, alliance);
     x = start[0];
     y = start[1];
@@ -198,6 +203,12 @@ public class SoloAutoSimTest {
           run.balls.add(new double[] {t, x, y, aim[0], aim[1]});
           double off = Angles.normalize(h + Math.PI - Math.atan2(aim[1] - y, aim[0] - x));
           run.worstAimDeg = Math.max(run.worstAimDeg, Math.toDegrees(Math.abs(off)));
+          double vx = vForward * Math.cos(h) - vLeft * Math.sin(h);
+          double vy = vForward * Math.sin(h) + vLeft * Math.cos(h);
+          double toCell = Math.atan2(aim[1] - y, aim[0] - x);
+          run.worstBallMps = Math.max(run.worstBallMps, Math.hypot(vx, vy));
+          run.worstBallSidewaysMps = Math.max(run.worstBallSidewaysMps,
+              Math.abs(-vx * Math.sin(toCell) + vy * Math.cos(toCell)));
         }
       }
       if (intaking && !filled && inStepS >= FLOWER_FILL_S) {
@@ -214,6 +225,7 @@ public class SoloAutoSimTest {
         run.picked += 4 - held;
         held = 4;
       }
+      auto.updateDrive(); // As BaseAuto, before the arrival
       boolean arrived = auto.stepArrived(step, auto.plan.isFacingStep(), inStepS, speed);
       // Never full: at regionals every Flower ran its dwell, 1.86 to 2.04 s in it (here about 2.15 s)
       auto.plan.update(t, arrived, ballLeft, held == 0, false);
@@ -360,7 +372,7 @@ public class SoloAutoSimTest {
       Run run = run(a, false, false);
       assertEquals(Boolean.FALSE, run.tipped);
       assertFullRun(a + " not tipped", a, run,
-          Arrays.asList(Step.SHOOT_PRELOAD, Step.SHOOT_NEAR, Step.SHOOT_FAR, Step.SHOOT_FAR), 16);
+          Arrays.asList(Step.SHOOT_PRELOAD, Step.SHOOT_NEAR, Step.SHOOT_FAR, Step.SHOOT_FAR, Step.SHOOT_PARK), 16);
     }
   }
 
@@ -371,7 +383,7 @@ public class SoloAutoSimTest {
       assertEquals(Boolean.TRUE, run.tipped);
       assertEquals(Boolean.TRUE, run.farTipped);
       assertFullRun(a + " tipped", a, run,
-          Arrays.asList(Step.SHOOT_PRELOAD, Step.SHOOT_FAR, Step.SHOOT_FAR, Step.SHOOT_NEAR), 16);
+          Arrays.asList(Step.SHOOT_PRELOAD, Step.SHOOT_FAR, Step.SHOOT_FAR, Step.SHOOT_NEAR, Step.SHOOT_PARK), 16);
     }
   }
 
@@ -381,7 +393,7 @@ public class SoloAutoSimTest {
       Run run = run(a, true, false, false);
       assertEquals(Boolean.FALSE, run.farTipped);
       assertFullRun(a + " tipped, far Cell still up", a, run,
-          Arrays.asList(Step.SHOOT_PRELOAD, Step.SHOOT_FAR, Step.SHOOT_FAR, Step.SHOOT_FAR), 16);
+          Arrays.asList(Step.SHOOT_PRELOAD, Step.SHOOT_FAR, Step.SHOOT_FAR, Step.SHOOT_FAR, Step.SHOOT_PARK), 16);
     }
   }
 
@@ -391,7 +403,7 @@ public class SoloAutoSimTest {
       for (boolean nearDown : new boolean[] {false, true}) {
         Run run = run(a, true, nearDown, null);
         assertEquals(a + " near Cell down " + nearDown, !nearDown, run.farTipped);
-        assertTrue(a + " parked at " + run.parkedS, run.parkedS <= 28.5);
+        assertParkedInTime(a + " ", run);
         assertEquals(16, run.shot);
       }
     }
@@ -416,13 +428,18 @@ public class SoloAutoSimTest {
   }
 
   @Test
-  public void noPartnerTippedShootsEveryBallAndParksAtTheEdge() {
+  public void noPartnerTippedShootsEveryBallAndParksInTheZone() {
     noPartner = true;
     for (Alliance a : Alliance.values()) {
       Run run = run(a, true, false);
       assertFullRun(a + " no partner, tipped", a, run,
-          Arrays.asList(Step.SHOOT_PRELOAD, Step.SHOOT_FAR, Step.SHOOT_FAR, Step.SHOOT_NEAR), 16);
-      assertArrayEquals(SoloSequence.parkSpot(a), run.end, 0.03);
+          Arrays.asList(Step.SHOOT_PRELOAD, Step.SHOOT_FAR, Step.SHOOT_FAR, Step.SHOOT_NEAR, Step.SHOOT_PARK), 16);
+      double end = Double.MAX_VALUE;
+      for (Cell c : Cell.values()) {
+        double[] p = SoloSequence.parkSpot(a, c);
+        end = Math.min(end, Math.hypot(run.end[0] - p[0], run.end[1] - p[1]));
+      }
+      assertTrue(a + ": " + end + " m from the park", end <= 0.03);
     }
   }
 
@@ -505,7 +522,7 @@ public class SoloAutoSimTest {
     j.append("\"spots\": [").append(spot("start", AutoField.forAlliance(SoloSequence.START, a))).append(", ")
         .append(spot(tunedName(tuned, a, near, AutoField.shotSpot(a, near)), AutoField.shotSpot(a, near)))
         .append(", ").append(spot(tunedName(tuned, a, far, AutoField.shotSpot(a, far)), AutoField.shotSpot(a, far)))
-        .append(", ").append(spot("park", SoloSequence.parkSpot(a)))
+        .append(", ").append(spot("park", SoloSequence.parkSpot(a, near)))
         .append(", ").append(spot(tunedName(tuned, a, far, AutoField.parkSpot(a, far)), AutoField.parkSpot(a, far)))
         .append("]\n},\n");
     j.append("\"runs\": [\n");
@@ -580,9 +597,50 @@ public class SoloAutoSimTest {
             Run run = run(a, tipped, tipped, farTipped);
             String what = String.format(Locale.US, "%s tipped %b far %b volleys x%.2f%n%s", a, tipped, farTipped,
                 volleySlowdown, run.timeline);
-            assertTrue(what + "parked at " + run.parkedS, run.parkedS <= 28.5);
+            assertParkedInTime(what, run);
           }
         }
+      }
+    }
+  }
+
+  @Test
+  public void theMoveAutoShootsEveryBallOnASlowStraightRunInAndParks() {
+    for (boolean tipped : new boolean[] {false, true}) {
+      for (Boolean farTipped : new Boolean[] {true, false}) {
+        moving = false;
+        Run standing = run(Alliance.RED, tipped, tipped, farTipped);
+        moving = true;
+        Run run = run(Alliance.RED, tipped, tipped, farTipped);
+        String what = String.format(Locale.US, "tipped %b far %b%n%s", tipped, farTipped, run.timeline);
+        assertEquals(what, 16, run.shot);
+        assertParkedInTime(what, run);
+        assertParkAndLeave(what, Alliance.RED, run.end);
+        assertTrue(what + "a ball left at " + run.worstBallMps + " m/s", run.worstBallMps <= 0.40);
+        assertTrue(what + "a ball left " + run.worstBallSidewaysMps + " m/s across",
+            run.worstBallSidewaysMps <= 0.10);
+        double lastBall = run.balls.get(run.balls.size() - 1)[0];
+        double standingLast = standing.balls.get(standing.balls.size() - 1)[0];
+        System.out.printf(Locale.US, "MOVE tipped %b far %b: last ball %.2f s (standing %.2f), at the park %.2f s"
+            + " (standing %.2f), fastest ball %.2f m/s%n", tipped, farTipped, lastBall, standingLast,
+            run.atParkS, standing.atParkS, run.worstBallMps);
+        assertTrue(what + "last ball " + lastBall + " s, standing " + standingLast, lastBall <= standingLast);
+      }
+    }
+  }
+
+  @Test
+  public void theRunInsStayOnTheFieldOutOfTheHive() {
+    for (Alliance a : Alliance.values()) {
+      for (Cell c : Cell.values()) {
+        double[] spot = AutoField.shotSpot(a, c);
+        double[] aim = AutoField.autoAimPoint(a, c);
+        double[] s = SoloAuto.runInStart(spot);
+        assertEquals(a + " " + c, SoloAuto.RUN_IN_M, Math.hypot(s[0] - spot[0], s[1] - spot[1]), 1e-9);
+        assertEquals(a + " " + c + ": straight out from the Cell", SoloAuto.RUN_IN_M,
+            Math.hypot(s[0] - aim[0], s[1] - aim[1]) - Math.hypot(spot[0] - aim[0], spot[1] - aim[1]), 0.02);
+        assertTrue(a + " " + c + ": on the field",
+            Math.max(Math.abs(s[0]), Math.abs(s[1])) < AutoField.AT_WALL_M - 0.05);
       }
     }
   }
@@ -593,7 +651,7 @@ public class SoloAutoSimTest {
       for (boolean predicted : new boolean[] {false, true}) {
         Run run = run(a, null, predicted);
         assertEquals(predicted, run.tipped);
-        assertTrue(a + " parked at " + run.parkedS, run.parkedS <= 28.5);
+        assertParkedInTime(a + " ", run);
       }
     }
   }
