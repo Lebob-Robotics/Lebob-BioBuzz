@@ -165,18 +165,20 @@
         fill="${past || now ? '#111' : '#999'}"`));
       y += 17;
     };
-    const shared = segs[0].filter((s) => s.t0 < data.splitS - 1e-6);
-    o.push(text(PANEL_X, y, 'Every run', `font-weight="bold" fill="${SHARED}"`));
-    y += 20;
-    shared.forEach((s) => row(s, SHARED));
-    y += 4;
-    o.push(text(PANEL_X, y, `Split at ${data.splitS.toFixed(1)} s: ${data.splitWhy || 'the Hive check'}`, `font-size="12"
-      font-style="italic" fill="#555"`));
-    y += 24;
+    if (data.splitS > 0) { // A trace of one run, splitS 0, has no shared part
+      const shared = segs[0].filter((s) => s.t0 < data.splitS - 1e-6);
+      o.push(text(PANEL_X, y, 'Every run', `font-weight="bold" fill="${SHARED}"`));
+      y += 20;
+      shared.forEach((s) => row(s, SHARED));
+      y += 4;
+      o.push(text(PANEL_X, y, `Split at ${data.splitS.toFixed(1)} s: ${data.splitWhy || 'the Hive check'}`,
+        `font-size="12" font-style="italic" fill="#555"`));
+      y += 24;
+    }
     data.runs.forEach((run, i) => {
       const p = at(run, t);
       o.push(text(PANEL_X, y, `${run.name}`, `font-weight="bold" fill="${RUN_COLORS[i]}"`));
-      o.push(text(PANEL_X + 120, y, `${p.shot} of ${run.shot} shot · parked ${run.parkedS.toFixed(1)} s`, `font-size="12"
+      o.push(text(PANEL_X + 120, y, `${p.shot} of ${run.shot} shot · ${data.endLabel || 'parked'} ${run.parkedS.toFixed(1)} s`, `font-size="12"
         fill="#333"`));
       y += 20;
       if (run.parent >= 0) {
@@ -211,8 +213,10 @@
       o.push(`<line x1="${f(tx(v))}" y1="${base}" x2="${f(tx(v))}" y2="${base + 5}" stroke="#555"/>`);
       o.push(text(tx(v), base + 17, `${v} s`, 'text-anchor="middle" font-size="11" fill="#555"'));
     }
-    o.push(`<line x1="${f(tx(data.splitS))}" y1="${y0 - 6}" x2="${f(tx(data.splitS))}" y2="${base + 2}"
-      stroke="${SHARED}" stroke-dasharray="3 2"/>`);
+    if (data.splitS > 0) {
+      o.push(`<line x1="${f(tx(data.splitS))}" y1="${y0 - 6}" x2="${f(tx(data.splitS))}" y2="${base + 2}"
+        stroke="${SHARED}" stroke-dasharray="3 2"/>`);
+    }
     o.push(`<line x1="${f(tx(t))}" y1="${y0 - 8}" x2="${f(tx(t))}" y2="${base + 4}" stroke="#000"
       stroke-width="2.5"/>`);
     let lx = x0;
@@ -272,7 +276,7 @@
     };
     if (t > data.splitS) {
       data.runs.forEach((run, i) => live[i] && o.push(trail(run, start(data, run), t, RUN_COLORS[i])));
-      marker(at(data.runs[0], data.splitS), SHARED, 'split');
+      if (data.splitS > 0) marker(at(data.runs[0], data.splitS), SHARED, 'split');
       data.runs.forEach((run, i) => live[i] && run.parent >= 0 && marker(at(run, run.branchS), RUN_COLORS[i], run.mark));
     }
     if (t <= data.splitS) {

@@ -18,6 +18,11 @@ The synergy auto (`auto/SynergyAuto`, Lebot Synergy Red / Blue) likewise, the pa
     WRITE_SYNERGY_TRACE=1 ./gradlew :TeamCode:testDebugUnitTest --offline --tests '*SynergyAutoSimTest'
     node tools/solo/build.js --name synergy --mp4    # synergy.html and synergy.mp4
 
+The Bees synergy auto (`auto/BeesSynergyAuto`, Lebot Bees Synergy Red / Blue), one run with no split:
+
+    WRITE_BEES_TRACE=1 ./gradlew :TeamCode:testDebugUnitTest --offline --tests '*BeesSynergyAutoSimTest'
+    node tools/solo/build.js --name bees --mp4       # bees.html and bees.mp4
+
 The first writes `solo-trace.js`. `build.js` takes the field from AdvantageScope's assets folder, which AdvantageScope
 fills once it has run online (`SOLO_FIELD_DIR` picks another folder holding `image.png` and `config.json`). The
 outputs are generated, so git ignores them.
